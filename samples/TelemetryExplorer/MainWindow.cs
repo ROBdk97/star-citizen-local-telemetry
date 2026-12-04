@@ -1,8 +1,12 @@
 using System.Runtime.Versioning;
 using Aprillz.MewUI;
 using Aprillz.MewUI.Controls;
-using StarCitizen.LocalTelemetry;
-using StarCitizen.LocalTelemetry.Setup;
+using ROBdk97.ScLocalTelemetry;
+using ROBdk97.ScLocalTelemetry.Actions;
+using ROBdk97.ScLocalTelemetry.Dynamic;
+using ROBdk97.ScLocalTelemetry.Protocol;
+using ROBdk97.ScLocalTelemetry.Setup;
+using ROBdk97.ScLocalTelemetry.Streaming;
 
 namespace TelemetryExplorer;
 
@@ -12,9 +16,10 @@ internal sealed class MainWindow
     private const string AllSections = "(all sections)";
     private const string AllCategories = "(all categories)";
 
-    private readonly StarCitizenTelemetryClient _client;
+    private readonly TelemetrySession _session;
     private readonly Uri _address;
     private readonly TelemetryModel _model = new();
+    private readonly DynamicTelemetryModel _dynamic = new();
     private readonly CancellationTokenSource _stop = new();
 
     private readonly List<FieldRow> _fieldRows = [];
@@ -32,7 +37,9 @@ internal sealed class MainWindow
     private string _category = AllCategories;
     private GameAction? _selectedAction;
     private long _shownVersion = -1;
+    private long _shownDynamicVersion = -1;
     private bool _triggering;
+    private bool _loadingActions;
 
     private Window _window = null!;
     private TextBlock _status = null!;
@@ -41,8 +48,13 @@ internal sealed class MainWindow
     private TextBlock _selectedText = null!;
     private NumericUpDown _hold = null!;
     private Button _triggerButton = null!;
+    private Button _refreshActionsButton = null!;
     private ComboBox _categoryBox = null!;
     private IReadOnlyList<string> _shownSections = [];
+    private TextBox _dynamicPath = null!;
+    private TextBlock _dynamicSchema = null!;
+    private TextBlock _dynamicStatus = null!;
+    private MultiLineTextBox _dynamicJson = null!;
 
     private StarCitizenInstallation? _installation;
     private GameChannel? _setupChannel;
@@ -54,9 +66,9 @@ internal sealed class MainWindow
     private Button _enableButton = null!;
     private Button _disableButton = null!;
 
-    public MainWindow(StarCitizenTelemetryClient client, Uri address)
+    public MainWindow(TelemetrySession session, Uri address)
     {
-        _client = client;
+        _session = session;
         _address = address;
         _fieldsView = new ItemsView<FieldRow>(_fieldRows, r => r.Path, r => r.Path);
         _actionsView = new ItemsView<GameAction>(_actionRows, a => a.Name, a => a.Name);
@@ -76,16 +88,22 @@ internal sealed class MainWindow
                     .Tab("Actions", BuildActionsTab())
                     .Tab("Log", BuildLogTab())
                     .Tab("Raw JSON", BuildJsonTab())
+                    .Tab("Dynamic", BuildDynamicTab())
                     .Tab("Setup", BuildSetupTab())));
 
         _window.Loaded += () =>
         {
-            _ = Task.Run(StreamAsync);
+            _ = WatchSessionAsync();
             _ = LoadActionsAsync();
             _ = LocateGameAsync();
             new DispatcherTimer().IntervalMs(250).OnTick(Refresh).Start();
         };
-        _window.Closed += () => _stop.Cancel();
+        _window.Closed += () =>
+        {
+            _stop.Cancel();
+            _dynamic.Dispose();
+            _model.StreamStopped("Stopped");
+        };
         ApplyActionFilter();
         return _window;
     }
@@ -141,6 +159,7 @@ internal sealed class MainWindow
         _hold.IsEnabled = false;
         _triggerButton = new Button().Content("Trigger").OnClick(() => _ = TriggerSelectedAsync());
         _triggerButton.IsEnabled = false;
+        _refreshActionsButton = new Button().Content("Refresh actions").OnClick(() => _ = LoadActionsAsync());
 
         var grid = new GridView()
             .ZebraStriping()
@@ -165,7 +184,8 @@ internal sealed class MainWindow
                     _actionFilter = text;
                     ApplyActionFilter();
                 }),
-                _categoryBox),
+                _categoryBox,
+                _refreshActionsButton),
             new StackPanel().Horizontal().Spacing(8).DockTo(Dock.Bottom).Children(
                 _selectedText,
                 new TextBlock().Text("Hold (ms):"),
@@ -190,6 +210,49 @@ internal sealed class MainWindow
         return new DockPanel().Spacing(6).Children(
             new Button().Content("Refresh").OnClick(() => _json.Text = _model.GetSnapshot().Json).DockTo(Dock.Top),
             _json);
+    }
+
+    private Element BuildDynamicTab()
+    {
+        _dynamicPath = new TextBox().Width(560).Placeholder(@"C:\Program Files\Roberts Space Industries\StarCitizen\PTU\Bin64\StarCitizen.exe");
+        _dynamicSchema = new TextBlock().Text("No schema selected");
+        _dynamicStatus = new TextBlock().Text("Stopped");
+        _dynamicJson = new MultiLineTextBox().IsReadOnly(true).FontFamily("Consolas");
+        return new DockPanel().Spacing(6).Children(
+            new StackPanel().Spacing(6).DockTo(Dock.Top).Children(
+                new StackPanel().Horizontal().Spacing(8).Children(
+                    new Button().Content("Start selected channel").OnClick(StartDynamicChannel),
+                    new Button().Content("Stop").OnClick(() => _dynamic.Stop()),
+                    new TextBlock().Text("Select the channel on the Setup tab.")),
+                new StackPanel().Horizontal().Spacing(8).Children(
+                    _dynamicPath,
+                    new Button().Content("Start executable").OnClick(StartDynamicExecutable)),
+                _dynamicSchema,
+                _dynamicStatus,
+                new TextBlock().Text("Shows the latest raw frame from the shared session; missing sections are not merged.")),
+            _dynamicJson);
+    }
+
+    private void StartDynamicChannel()
+    {
+        if (_setupChannel is not { } channel || _installation is not { } installation)
+        {
+            _dynamic.Stop("Choose an installed channel on the Setup tab first.");
+            return;
+        }
+        _dynamic.Start($"{channel.Name} ({channel.ExecutablePath})",
+            token => DynamicTelemetrySchema.FromChannelAsync(channel.Name, installation.RootPath, token), _session);
+    }
+
+    private void StartDynamicExecutable()
+    {
+        var path = _dynamicPath.Text.Trim().Trim('"');
+        if (path.Length == 0)
+        {
+            _dynamic.Stop("Enter the path to StarCitizen.exe.");
+            return;
+        }
+        _dynamic.Start(path, _ => Task.FromResult(DynamicTelemetrySchema.FromExecutable(path)), _session);
     }
 
     private Element BuildSetupTab()
@@ -311,46 +374,51 @@ internal sealed class MainWindow
         ShowSetupStatus();
     }
 
-    private async Task StreamAsync()
+    private async Task LoadActionsAsync()
     {
+        if (_loadingActions) return;
+        _loadingActions = true;
+        _refreshActionsButton.IsEnabled = false;
         try
         {
-            await foreach (var streamEvent in _client.ObserveTelemetryAsync(cancellationToken: _stop.Token))
-                _model.Apply(streamEvent);
+            var catalog = await ActionCatalog.LoadAsync(_session.GetActionsAsync, _stop.Token);
+            if (_stop.IsCancellationRequested) return;
+            _actions = catalog.Actions;
+            _actionSource = catalog.Source;
+            if (catalog.Error is { } error)
+                _model.LogAction("ListTriggerableActions", null, null, $"failed, using built-in catalog: {error}");
+
+            string[] categories = [AllCategories, .. _actions.Select(a => a.Category).Distinct().Order(StringComparer.Ordinal)];
+            _categoryBox.Items(categories).SelectedIndex(0);
+            _category = AllCategories;
+            SelectAction(null);
+            ApplyActionFilter();
         }
         catch (OperationCanceledException) when (_stop.IsCancellationRequested)
         {
         }
-        catch (Exception ex)
+        finally
         {
-            _model.SetStatus($"Stream stopped: {ex.Message}");
+            _loadingActions = false;
+            if (!_stop.IsCancellationRequested) _refreshActionsButton.IsEnabled = true;
         }
-    }
-
-    private async Task LoadActionsAsync()
-    {
-        try
-        {
-            _actions = await _client.GetActionsAsync(_stop.Token);
-            _actionSource = "from game";
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            _model.LogAction("ListTriggerableActions", null, null, $"failed, using built-in catalog: {ex.Message}");
-        }
-
-        string[] categories = [AllCategories, .. _actions.Select(a => a.Category).Distinct().Order(StringComparer.Ordinal)];
-        _categoryBox.Items(categories).SelectedIndex(0);
-        _category = AllCategories;
-        ApplyActionFilter();
     }
 
     private void Refresh()
     {
+        var dynamicSnapshot = _dynamic.GetSnapshot();
+        if (dynamicSnapshot.Version != _shownDynamicVersion)
+        {
+            _shownDynamicVersion = dynamicSnapshot.Version;
+            _dynamicSchema.Text = dynamicSnapshot.Schema;
+            _dynamicStatus.Text = $"{dynamicSnapshot.Status}  •  {dynamicSnapshot.FrameCount} frames";
+            _dynamicJson.Text = dynamicSnapshot.Json;
+        }
         var snapshot = _model.GetSnapshot();
         var age = snapshot.LastFrameAt is { } at ? $"{(DateTimeOffset.UtcNow - at).TotalSeconds:0.0}s ago" : "never";
+        var stale = snapshot.StaleSections == TelemetrySections.None ? "" : $"  •  stale: {snapshot.StaleSections}";
         _status.Text = $"{_address}  •  {snapshot.Status}  •  {snapshot.FrameCount} frames, last {age}  •  " +
-                       $"{_actions.Count} actions ({_actionSource})";
+                       $"{_actions.Count} actions ({_actionSource}){stale}";
         if (snapshot.Version == _shownVersion) return;
         _shownVersion = snapshot.Version;
 
@@ -408,7 +476,7 @@ internal sealed class MainWindow
         _triggerButton.IsEnabled = false;
         try
         {
-            var result = await _client.TriggerActionAsync(action.Name, hold, _stop.Token);
+            var result = await _session.TriggerActionAsync(action.Name, hold, _stop.Token);
             _model.LogAction(action.Name, hold, result);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -426,5 +494,34 @@ internal sealed class MainWindow
     {
         var seconds = (DateTimeOffset.UtcNow - row.LastChanged).TotalSeconds;
         return seconds < 2 ? "● now" : seconds < 60 ? $"{seconds:0}s ago" : row.LastChanged.ToLocalTime().ToString("HH:mm:ss");
+    }
+
+    private async Task WatchSessionAsync()
+    {
+        try
+        {
+            await using var updates = _session.WatchAsync(_stop.Token).GetAsyncEnumerator(_stop.Token);
+            if (!await updates.MoveNextAsync()) return;
+            await _session.StartAsync(_stop.Token);
+            ApplySessionUpdate(updates.Current);
+            while (await updates.MoveNextAsync())
+            {
+                ApplySessionUpdate(updates.Current);
+            }
+        }
+        catch (OperationCanceledException) when (_stop.IsCancellationRequested)
+        {
+        }
+        catch (Exception ex)
+        {
+            _model.StreamStopped($"Stream stopped: {ex.Message}");
+            _dynamic.StreamStopped(ex.Message);
+        }
+    }
+
+    private void ApplySessionUpdate(TelemetrySessionUpdate update)
+    {
+        _model.Apply(update.Snapshot);
+        _dynamic.Apply(update);
     }
 }

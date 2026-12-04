@@ -3,7 +3,10 @@ using System.Globalization;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using StarCitizen.LocalTelemetry;
+using ROBdk97.ScLocalTelemetry;
+using ROBdk97.ScLocalTelemetry.Actions;
+using ROBdk97.ScLocalTelemetry.Protocol;
+using ROBdk97.ScLocalTelemetry.Streaming;
 
 namespace TelemetryExplorer;
 
@@ -19,7 +22,10 @@ public sealed record ModelSnapshot(
     IReadOnlyList<string> Sections,
     IReadOnlyList<FieldRow> Fields,
     IReadOnlyList<LogEntry> Log,
-    string Json);
+    string Json)
+{
+    public TelemetrySections StaleSections { get; init; }
+}
 
 /// <summary>Thread-safe, UI-free state for the explorer. The stream writes it; the UI polls snapshots.</summary>
 public sealed class TelemetryModel(TimeProvider? timeProvider = null)
@@ -43,6 +49,7 @@ public sealed class TelemetryModel(TimeProvider? timeProvider = null)
     private bool _disconnectLogged;
     private long _frameCount;
     private DateTimeOffset? _lastFrameAt;
+    private TelemetrySections _staleSections;
     private ModelSnapshot? _cached;
 
     public long Version
@@ -50,37 +57,47 @@ public sealed class TelemetryModel(TimeProvider? timeProvider = null)
         get { lock (_gate) return _version; }
     }
 
-    public void Apply(TelemetryStreamEvent streamEvent)
+    public void Apply(TelemetrySnapshot snapshot)
     {
-        ArgumentNullException.ThrowIfNull(streamEvent);
+        ArgumentNullException.ThrowIfNull(snapshot);
         lock (_gate)
         {
-            switch (streamEvent.Kind)
+            switch (snapshot.Status)
             {
                 case TelemetryStreamEventKind.Connecting:
                     _status = "Connecting…";
                     break;
                 case TelemetryStreamEventKind.Connected:
+                    if (_status != "Connected") AddLog("Connection", "Connected");
                     _status = "Connected";
                     _disconnectLogged = false;
-                    AddLog("Connection", "Connected");
                     break;
                 case TelemetryStreamEventKind.Disconnected:
-                    _status = $"Disconnected ({streamEvent.Reason}), retrying…";
-                    if (!_disconnectLogged)
+                    _status = snapshot.Reason is null ? "Not connected" : $"Disconnected ({snapshot.Reason}), retrying…";
+                    if (snapshot.Reason is not null && !_disconnectLogged)
                     {
-                        AddLog("Connection", $"Disconnected: {streamEvent.Reason}");
+                        AddLog("Connection", $"Disconnected: {snapshot.Reason}");
                         _disconnectLogged = true;
                     }
                     break;
-                case TelemetryStreamEventKind.SchemaMismatch:
-                    AddLog("Schema", $"{streamEvent.Mismatch} (schema is for StarCitizen.exe {TelemetrySchema.BundledGameVersion})");
-                    break;
-                case TelemetryStreamEventKind.Frame when streamEvent.Frame is { } frame:
-                    ApplyFrame(frame);
-                    break;
             }
 
+            if (snapshot.Mismatch is { } mismatch)
+                AddLog("Schema", $"{mismatch} (schema is for StarCitizen.exe {TelemetrySchema.BundledGameVersion})");
+            if (snapshot.IsFrame)
+            {
+                _frameCount++;
+                foreach (var gameEvent in snapshot.Events) AddLog("Game event", gameEvent.ToString());
+            }
+            _lastFrameAt = snapshot.LastFrameAt;
+            _staleSections = snapshot.StaleSections;
+            ReplaceSection(nameof(snapshot.Vehicle), snapshot.Vehicle);
+            ReplaceSection(nameof(snapshot.Weapons), snapshot.Weapons);
+            ReplaceSection(nameof(snapshot.Actor), snapshot.Actor);
+            ReplaceSection(nameof(snapshot.ForceFeedback), snapshot.ForceFeedback);
+            ReplaceSection(nameof(snapshot.Turret), snapshot.Turret);
+            ReplaceSection(nameof(snapshot.Game), snapshot.Game);
+            ReplaceSection(nameof(snapshot.Header), snapshot.Header);
             Changed();
         }
     }
@@ -96,11 +113,15 @@ public sealed class TelemetryModel(TimeProvider? timeProvider = null)
         }
     }
 
-    public void SetStatus(string status)
+    public void StreamStopped(string status)
     {
         lock (_gate)
         {
             _status = status;
+            _sections.Clear();
+            _fields.Clear();
+            _lastFrameAt = null;
+            _staleSections = TelemetrySections.None;
             Changed();
         }
     }
@@ -117,26 +138,16 @@ public sealed class TelemetryModel(TimeProvider? timeProvider = null)
                 [.. _sections.Keys],
                 [.. _fields.Values],
                 [.. _log],
-                JsonSerializer.Serialize(_sections, JsonOptions));
+                JsonSerializer.Serialize(_sections, JsonOptions))
+            { StaleSections = _staleSections };
         }
-    }
-
-    private void ApplyFrame(TelemetryFrame frame)
-    {
-        _frameCount++;
-        _lastFrameAt = frame.ReceivedAt;
-        Section(nameof(frame.Vehicle), frame.Vehicle);
-        Section(nameof(frame.Weapons), frame.Weapons);
-        Section(nameof(frame.Actor), frame.Actor);
-        Section(nameof(frame.ForceFeedback), frame.ForceFeedback);
-        Section(nameof(frame.Turret), frame.Turret);
-        foreach (var gameEvent in frame.Events) AddLog("Game event", gameEvent.ToString());
     }
 
     // Sections absent from a frame keep their last known values, because the game sends partial frames.
     private void Section(string name, object? value)
     {
         if (value is null) return;
+        if (_sections.TryGetValue(name, out var previous) && ReferenceEquals(previous, value)) return;
         _sections[name] = value;
         var now = _time.GetUtcNow();
         var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -149,6 +160,18 @@ public sealed class TelemetryModel(TimeProvider? timeProvider = null)
 
         foreach (var stale in _fields.Keys.Where(k => k.StartsWith(name + ".", StringComparison.Ordinal) && !seen.Contains(k)).ToList())
             _fields.Remove(stale);
+    }
+
+    private void ReplaceSection(string name, object? value)
+    {
+        if (value is not null)
+        {
+            Section(name, value);
+            return;
+        }
+        _sections.Remove(name);
+        foreach (var key in _fields.Keys.Where(key => key.StartsWith(name + ".", StringComparison.Ordinal)).ToArray())
+            _fields.Remove(key);
     }
 
     private void AddLog(string kind, string text)

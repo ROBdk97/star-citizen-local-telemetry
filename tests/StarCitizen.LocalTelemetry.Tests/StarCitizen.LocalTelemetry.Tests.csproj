@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
+    <AssemblyName>ROBdk97.ScLocalTelemetry.Tests</AssemblyName>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
@@ -20,7 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\samples\TelemetryExplorer\TelemetryExplorer.csproj" />
-    <ProjectReference Include="..\..\src\StarCitizen.LocalTelemetry\StarCitizen.LocalTelemetry.csproj" />
+    <ProjectReference Include="..\..\src\ROBdk97.ScLocalTelemetry\ROBdk97.ScLocalTelemetry.csproj" />
     <ProjectReference Include="..\..\tools\GameActionsGenerator\GameActionsGenerator.csproj" />
   </ItemGroup>
 

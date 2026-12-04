@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\StarCitizen.LocalTelemetry\StarCitizen.LocalTelemetry.csproj" />
+    <ProjectReference Include="..\..\src\ROBdk97.ScLocalTelemetry\ROBdk97.ScLocalTelemetry.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

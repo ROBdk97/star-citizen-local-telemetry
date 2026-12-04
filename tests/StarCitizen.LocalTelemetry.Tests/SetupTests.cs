@@ -1,7 +1,7 @@
 using System.Text;
-using StarCitizen.LocalTelemetry.Setup;
+using ROBdk97.ScLocalTelemetry.Setup;
 
-namespace StarCitizen.LocalTelemetry.Tests;
+namespace ROBdk97.ScLocalTelemetry.Tests;
 
 public sealed class SetupTests : IDisposable
 {
@@ -95,6 +95,52 @@ public sealed class SetupTests : IDisposable
         Assert.True(TelemetrySetup.WriteUserCfg(cfg, true).Changed);
 
         Assert.Equal([.. Encoding.UTF8.Preamble, .. "r_VSync=0\n#comment\nserver.game.telemetry.enabled=1\n"u8], File.ReadAllBytes(cfg));
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void ChangesPreserveUnicodeEncodingAndBackUpEachVersion(bool bigEndian, bool utf32)
+    {
+        var cfg = Path.Combine(_root, "user.cfg");
+        Encoding encoding = utf32 ? new UTF32Encoding(bigEndian, true, true) : new UnicodeEncoding(bigEndian, true, true);
+        const string original = "r_Name=Andromeda\r\n";
+        File.WriteAllBytes(cfg, [.. encoding.GetPreamble(), .. encoding.GetBytes(original)]);
+
+        var enabled = TelemetrySetup.WriteUserCfg(cfg, true);
+        Assert.Equal(cfg + ".bak", enabled.BackupPath);
+        Assert.Equal(original, File.ReadAllText(enabled.BackupPath!));
+        Assert.Equal([.. encoding.GetPreamble(), .. encoding.GetBytes(original + "server.game.telemetry.enabled=1\r\n")], File.ReadAllBytes(cfg));
+
+        var disabled = TelemetrySetup.WriteUserCfg(cfg, false);
+        Assert.Equal(cfg + ".bak.1", disabled.BackupPath);
+        Assert.Equal(original + "server.game.telemetry.enabled=1\r\n", File.ReadAllText(disabled.BackupPath!));
+        Assert.Equal([.. encoding.GetPreamble(), .. encoding.GetBytes(original + "server.game.telemetry.enabled=0\r\n")], File.ReadAllBytes(cfg));
+    }
+
+    [Fact]
+    public void InvalidEncodingIsRejectedWithoutChangingTheFile()
+    {
+        var cfg = Path.Combine(_root, "user.cfg");
+        byte[] original = [0xff, 0x61, 0x62];
+        File.WriteAllBytes(cfg, original);
+
+        Assert.Throws<DecoderFallbackException>(() => TelemetrySetup.WriteUserCfg(cfg, true));
+        Assert.Equal(original, File.ReadAllBytes(cfg));
+        Assert.False(File.Exists(cfg + ".bak"));
+    }
+
+    [Fact]
+    public void SetupFailureReportsAnAlreadyChangedEnvironment()
+    {
+        var channel = new GameChannel("PTU", _root, null);
+        var error = Assert.Throws<InvalidOperationException>(() => TelemetrySetup.UpdateConfiguration(
+            channel, true, true, _ => true, (_, _) => throw new IOException("cfg denied")));
+        Assert.Contains("environment variable was changed", error.Message);
+        Assert.Contains("remains in effect", error.Message);
+        Assert.IsType<IOException>(error.InnerException);
     }
 
     [Fact]

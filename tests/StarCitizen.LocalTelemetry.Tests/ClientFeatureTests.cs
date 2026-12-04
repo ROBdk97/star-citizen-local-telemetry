@@ -4,11 +4,28 @@ using Grpc.Core;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Sc.Game.Telemetry.V1;
+using ROBdk97.ScLocalTelemetry.Client;
+using ROBdk97.ScLocalTelemetry.Models;
+using ROBdk97.ScLocalTelemetry.Protocol;
+using ROBdk97.ScLocalTelemetry.Streaming;
+using ROBdk97.ScLocalTelemetry.Actions;
+using Availability = ROBdk97.ScLocalTelemetry.Models.Availability;
+using VehicleType = ROBdk97.ScLocalTelemetry.Models.VehicleType;
 
-namespace StarCitizen.LocalTelemetry.Tests;
+namespace ROBdk97.ScLocalTelemetry.Tests;
 
 public class ClientFeatureTests
 {
+    [Fact]
+    public void PublicTypesUseTheNewNamespaceAndAssemblyName()
+    {
+        var client = typeof(StarCitizenTelemetryClient);
+        Assert.Equal("ROBdk97.ScLocalTelemetry.Client.StarCitizenTelemetryClient", client.FullName);
+        Assert.Equal("ROBdk97.ScLocalTelemetry.Setup.TelemetrySetup", typeof(Setup.TelemetrySetup).FullName);
+        Assert.Equal("ROBdk97.ScLocalTelemetry", client.Assembly.GetName().Name);
+        Assert.Null(client.Assembly.GetType("ROBdk97.ScLocalTelemetry.StarCitizenTelemetryClient"));
+    }
+
     [Fact]
     public async Task SchemaMismatchesAreReportedOnceAndLogged()
     {
@@ -47,7 +64,7 @@ public class ClientFeatureTests
     [Fact]
     public void BundledGameVersionMatchesProtoHeader()
     {
-        var proto = File.ReadAllText(Path.Combine(FindRepoRoot(), "src", "StarCitizen.LocalTelemetry", "Protos", "sc_telemetry_types.proto"));
+        var proto = File.ReadAllText(Path.Combine(FindRepoRoot(), "src", "ROBdk97.ScLocalTelemetry", "Protos", "sc_telemetry_types.proto"));
         var version = Regex.Match(proto, @"file version (\d+\.\d+\.\d+\.\d+)").Groups[1].Value;
 
         Assert.Equal(Version.Parse(version), TelemetrySchema.BundledGameVersion);
@@ -96,6 +113,37 @@ public class ClientFeatureTests
         }
 
         Assert.Equal(GameToggles.Known.SelectMany(toggle => new[] { (toggle.OnAction, (TimeSpan?)null), (toggle.OffAction, (TimeSpan?)null) }), fake.Triggered);
+    }
+
+    [Fact]
+    public async Task ActionHelpersMatchToggleCatalog()
+    {
+        var fake = new FakeTelemetryClient();
+        (string Id, Func<bool, Task<ActionResult>> Send)[] helpers =
+        [
+            ("lights", on => fake.SetLightsAsync(on)),
+            ("gear", on => fake.SetLandingGearAsync(on)),
+            ("vtol", on => fake.SetVtolAsync(on)),
+            ("decoupled", on => fake.SetDecoupledAsync(on)),
+            ("gsafe", on => fake.SetGSafeAsync(on)),
+            ("proximity", on => fake.SetProximityAssistAsync(on)),
+            ("mastermode", on => fake.SetMasterModeAsync(on ? MasterMode.Navigation : MasterMode.Scm)),
+            ("power", on => fake.SetPowerAsync(on)),
+            ("shields", on => fake.SetShieldPowerAsync(on)),
+            ("weapons", on => fake.SetWeaponPowerAsync(on)),
+            ("engines", on => fake.SetThrusterPowerAsync(on)),
+            ("doors", on => fake.SetDoorsOpenAsync(on)),
+            ("locks", on => fake.SetDoorsLockedAsync(on)),
+            ("nightvision", on => fake.SetLightAmplificationAsync(on))
+        ];
+        foreach (var (id, send) in helpers)
+        {
+            var toggle = Assert.Single(GameToggles.Known, item => item.Id == id);
+            await send(true);
+            await send(false);
+            Assert.Equal((toggle.OnAction, (TimeSpan?)null), fake.Triggered[^2]);
+            Assert.Equal((toggle.OffAction, (TimeSpan?)null), fake.Triggered[^1]);
+        }
     }
 
     [Theory]
@@ -185,7 +233,7 @@ public class ClientFeatureTests
     {
         for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
         {
-            if (File.Exists(Path.Combine(dir.FullName, "StarCitizen.LocalTelemetry.slnx"))) return dir.FullName;
+            if (File.Exists(Path.Combine(dir.FullName, "ROBdk97.ScLocalTelemetry.slnx"))) return dir.FullName;
         }
 
         throw new DirectoryNotFoundException("Repository root not found.");

@@ -1,0 +1,1355 @@
+#nullable enable
+const ROBdk97.ScLocalTelemetry.GameActions.LightsController.Category = "lights_controller" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.LightsController.Lights = "v_lights" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.LightsController.LightsOff = "v_lights_off" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.LightsController.LightsOn = "v_lights_on" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.Player.Category = "player" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.Player.Mobiglas = "mobiglas" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.Player.Starmap = "v_starmap" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.Player.ToggleFlashlight = "toggle_flashlight" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.Player.VisorWipe = "visor_wipe" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Agree = "emote_agree" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Angry = "emote_angry" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Atease = "emote_atease" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Attention = "emote_attention" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Blah = "emote_blah" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Bored = "emote_bored" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Bow = "emote_bow" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Burp = "emote_burp" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Category = "player_emotes" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Cheer = "emote_cheer" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Chicken = "emote_chicken" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Clap = "emote_clap" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Come = "emote_come" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Cry = "emote_cry" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Dance = "emote_dance" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Disagree = "emote_disagree" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Failure = "emote_failure" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Flex = "emote_flex" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Flirt = "emote_flirt" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Gasp = "emote_gasp" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Gloat = "emote_gloat" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Greet = "emote_greet" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Laugh = "emote_laugh" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Launch = "emote_launch" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Point = "emote_point" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Rude = "emote_rude" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Salute = "emote_salute" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Sit = "emote_sit" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Sleep = "emote_sleep" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Smell = "emote_smell" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Taunt = "emote_taunt" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Threaten = "emote_threaten" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Wait = "emote_wait" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Wave = "emote_wave" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes.Whistle = "emote_whistle" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SeatGeneral.Category = "seat_general" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SeatGeneral.Eject = "v_eject" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SeatGeneral.EmergencyExit = "v_emergency_exit" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SeatGeneral.EnterRemoteTurret1 = "v_enter_remote_turret_1" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SeatGeneral.EnterRemoteTurret2 = "v_enter_remote_turret_2" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SeatGeneral.EnterRemoteTurret3 = "v_enter_remote_turret_3" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SeatGeneral.LightAmplificationOff = "v_light_amplification_off" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SeatGeneral.LightAmplificationOn = "v_light_amplification_on" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SeatGeneral.LightAmplificationToggle = "v_light_amplification_toggle" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SeatGeneral.OperatorModeCycleBack = "v_operator_mode_cycle_back" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SeatGeneral.OperatorModeCycleForward = "v_operator_mode_cycle_forward" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SeatGeneral.SetFlightMode = "v_set_flight_mode" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SeatGeneral.SetGunsMode = "v_set_guns_mode" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SeatGeneral.SetMiningMode = "v_set_mining_mode" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SeatGeneral.SetQuantumMode = "v_set_quantum_mode" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SeatGeneral.SetRefuelMode = "v_set_refuel_mode" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SeatGeneral.SetSalvageMode = "v_set_salvage_mode" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SeatGeneral.SetScanMode = "v_set_scan_mode" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipDocking.Category = "spaceship_docking" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipDocking.ToggleDockingRequest = "v_toggle_docking_request" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipGeneral.Category = "spaceship_general" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipGeneral.CloseAllDoors = "v_close_all_doors" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipGeneral.FlightReady = "v_flightready" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipGeneral.LockAllDoors = "v_lock_all_doors" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipGeneral.LockAllPorts = "v_lock_all_ports" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipGeneral.OpenAllDoors = "v_open_all_doors" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipGeneral.SelfDestruct = "v_self_destruct" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipGeneral.ToggleAllDoorlocks = "v_toggle_all_doorlocks" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipGeneral.ToggleAllDoors = "v_toggle_all_doors" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipGeneral.ToggleAllPortlocks = "v_toggle_all_portlocks" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipGeneral.UnlockAllDoors = "v_unlock_all_doors" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipGeneral.UnlockAllPorts = "v_unlock_all_ports" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.AtcRequest = "v_atc_request" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.Category = "spaceship_movement" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.DeployLandingSystem = "v_deploy_landing_system" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.FlightAdvancedHudOff = "v_flight_advanced_hud_off" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.FlightAdvancedHudOn = "v_flight_advanced_hud_on" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.FlightAdvancedHudToggle = "v_flight_advanced_hud_toggle" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsGsafeOff = "v_ifcs_gsafe_off" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsGsafeOn = "v_ifcs_gsafe_on" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsProximityAssistOff = "v_ifcs_proximity_assist_off" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsProximityAssistOn = "v_ifcs_proximity_assist_on" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsProximityAssistToggle = "v_ifcs_proximity_assist_toggle" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsResetGmeterMax = "v_ifcs_reset_gmeter_max" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsToggleEsp = "v_ifcs_toggle_esp" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsToggleGforceSafety = "v_ifcs_toggle_gforce_safety" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsVectorDecouplingOff = "v_ifcs_vector_decoupling_off" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsVectorDecouplingOn = "v_ifcs_vector_decoupling_on" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsVectorDecouplingToggle = "v_ifcs_vector_decoupling_toggle" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.MasterModeCycle = "v_master_mode_cycle" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.MasterModeSetNav = "v_master_mode_set_nav" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.MasterModeSetScm = "v_master_mode_set_scm" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.RetractLandingSystem = "v_retract_landing_system" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.ToggleLandingSystem = "v_toggle_landing_system" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.TransformCycle = "v_transform_cycle" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.TransformDeploy = "v_transform_deploy" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.TransformRetract = "v_transform_retract" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.VtolOff = "v_vtol_off" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.VtolOn = "v_vtol_on" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.VtolToggle = "v_vtol_toggle" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipPower.Category = "spaceship_power" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipPower.PowerSetOff = "v_power_set_off" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipPower.PowerSetOn = "v_power_set_on" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipPower.PowerSetShieldsOff = "v_power_set_shields_off" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipPower.PowerSetShieldsOn = "v_power_set_shields_on" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipPower.PowerSetThrustersOff = "v_power_set_thrusters_off" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipPower.PowerSetThrustersOn = "v_power_set_thrusters_on" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipPower.PowerSetWeaponsOff = "v_power_set_weapons_off" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipPower.PowerSetWeaponsOn = "v_power_set_weapons_on" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipPower.PowerToggle = "v_power_toggle" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipPower.PowerToggleShields = "v_power_toggle_shields" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipPower.PowerToggleThrusters = "v_power_toggle_thrusters" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipPower.PowerToggleWeapons = "v_power_toggle_weapons" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipQuantum.Category = "spaceship_quantum" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipQuantum.ToggleQdriveEngagement = "v_toggle_qdrive_engagement" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipRadar.Category = "spaceship_radar" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipRadar.InvokePing = "v_invoke_ping" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipTargetHailing.Category = "spaceship_target_hailing" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipTargetHailing.TargetHail = "v_target_hail" -> string!
+const ROBdk97.ScLocalTelemetry.Setup.TelemetrySetup.ConsoleVariable = "server.game.telemetry.enabled" -> string!
+const ROBdk97.ScLocalTelemetry.Setup.TelemetrySetup.EnvironmentVariable = "GRPC_CLIENT_SERVER_ENABLED" -> string!
+override ROBdk97.ScLocalTelemetry.Actions.ActionResult.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Actions.ActionResult.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Actions.ActionResult.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Actions.GameAction.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Actions.GameAction.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Actions.GameAction.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.ActorEnvironment.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.ActorEnvironment.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.ActorEnvironment.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.ActorLocationTelemetry.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.ActorLocationTelemetry.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.ActorLocationTelemetry.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.ActorStatus.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.ActorStatus.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.ActorStatus.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.ActorTelemetry.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.ActorTelemetry.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.ActorTelemetry.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.ActorVitals.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.ActorVitals.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.ActorVitals.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.Annunciators.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.Annunciators.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.Annunciators.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.Availability.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.Availability.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.Availability.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.AxisFeedback.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.AxisFeedback.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.AxisFeedback.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.BoostStatus.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.BoostStatus.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.BoostStatus.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.ContractTelemetry.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.ContractTelemetry.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.ContractTelemetry.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.Countermeasure.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.Countermeasure.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.Countermeasure.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.DoorStatus.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.DoorStatus.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.DoorStatus.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.FeedbackAxes.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.FeedbackAxes.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.FeedbackAxes.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.FlightInstruments.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.FlightInstruments.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.FlightInstruments.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.FlightSettings.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.FlightSettings.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.FlightSettings.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.FlightTelemetry.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.FlightTelemetry.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.FlightTelemetry.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.GameTelemetry.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.GameTelemetry.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.GameTelemetry.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.Gauge.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.Gauge.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.Gauge.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.MasterModeStatus.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.MasterModeStatus.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.MasterModeStatus.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.NetworkTelemetry.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.NetworkTelemetry.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.NetworkTelemetry.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.PowerStatus.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.PowerStatus.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.PowerStatus.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.QuantumTravelTelemetry.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.QuantumTravelTelemetry.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.QuantumTravelTelemetry.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.ServerTelemetry.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.ServerTelemetry.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.ServerTelemetry.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.ShieldStatus.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.ShieldStatus.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.ShieldStatus.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.TelemetryFrame.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.TelemetryFrame.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.TelemetryFrame.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.TelemetryHeader.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.TelemetryHeader.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.TelemetryHeader.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.TelemetryLocation.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.TelemetryLocation.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.TelemetryLocation.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.TrackedContractTelemetry.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.TrackedContractTelemetry.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.TrackedContractTelemetry.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.TurretTelemetry.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.TurretTelemetry.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.TurretTelemetry.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.ValueList<T>.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.ValueList<T>.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.ValueList<T>.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.VideoMemoryTelemetry.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.VideoMemoryTelemetry.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.VideoMemoryTelemetry.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.Weapon.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.Weapon.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.Weapon.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.WeaponSettings.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.WeaponSettings.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.WeaponSettings.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Protocol.GameVersionCheck.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Protocol.GameVersionCheck.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Protocol.GameVersionCheck.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatch.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatch.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatch.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Setup.GameChannel.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Setup.GameChannel.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Setup.GameChannel.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Setup.StarCitizenInstallation.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Setup.StarCitizenInstallation.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Setup.StarCitizenInstallation.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupResult.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupResult.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupResult.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupStatus.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupStatus.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupStatus.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Setup.UserCfgChange.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Setup.UserCfgChange.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Setup.UserCfgChange.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Streaming.TelemetryChange.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Streaming.TelemetryChange.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Streaming.TelemetryChange.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Streaming.TelemetrySectionTimestamps.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Streaming.TelemetrySectionTimestamps.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Streaming.TelemetrySectionTimestamps.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEvent.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEvent.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEvent.ToString() -> string!
+ROBdk97.ScLocalTelemetry.Actions.ActionResult
+ROBdk97.ScLocalTelemetry.Actions.ActionResult.<Clone>$() -> ROBdk97.ScLocalTelemetry.Actions.ActionResult!
+ROBdk97.ScLocalTelemetry.Actions.ActionResult.ActionResult(ROBdk97.ScLocalTelemetry.Actions.ActionStatus Status, string! Message) -> void
+ROBdk97.ScLocalTelemetry.Actions.ActionResult.Deconstruct(out ROBdk97.ScLocalTelemetry.Actions.ActionStatus Status, out string! Message) -> void
+ROBdk97.ScLocalTelemetry.Actions.ActionResult.Equals(ROBdk97.ScLocalTelemetry.Actions.ActionResult? other) -> bool
+ROBdk97.ScLocalTelemetry.Actions.ActionResult.IsSuccess.get -> bool
+ROBdk97.ScLocalTelemetry.Actions.ActionResult.Message.get -> string!
+ROBdk97.ScLocalTelemetry.Actions.ActionResult.Message.init -> void
+ROBdk97.ScLocalTelemetry.Actions.ActionResult.Status.get -> ROBdk97.ScLocalTelemetry.Actions.ActionStatus
+ROBdk97.ScLocalTelemetry.Actions.ActionResult.Status.init -> void
+ROBdk97.ScLocalTelemetry.Actions.ActionStatus
+ROBdk97.ScLocalTelemetry.Actions.ActionStatus.Failed = 5 -> ROBdk97.ScLocalTelemetry.Actions.ActionStatus
+ROBdk97.ScLocalTelemetry.Actions.ActionStatus.Filtered = 7 -> ROBdk97.ScLocalTelemetry.Actions.ActionStatus
+ROBdk97.ScLocalTelemetry.Actions.ActionStatus.HoldNotAllowed = 6 -> ROBdk97.ScLocalTelemetry.Actions.ActionStatus
+ROBdk97.ScLocalTelemetry.Actions.ActionStatus.MapInactive = 3 -> ROBdk97.ScLocalTelemetry.Actions.ActionStatus
+ROBdk97.ScLocalTelemetry.Actions.ActionStatus.Ok = 1 -> ROBdk97.ScLocalTelemetry.Actions.ActionStatus
+ROBdk97.ScLocalTelemetry.Actions.ActionStatus.RateLimited = 4 -> ROBdk97.ScLocalTelemetry.Actions.ActionStatus
+ROBdk97.ScLocalTelemetry.Actions.ActionStatus.Unknown = 0 -> ROBdk97.ScLocalTelemetry.Actions.ActionStatus
+ROBdk97.ScLocalTelemetry.Actions.ActionStatus.UnknownAction = 2 -> ROBdk97.ScLocalTelemetry.Actions.ActionStatus
+ROBdk97.ScLocalTelemetry.Actions.GameAction
+ROBdk97.ScLocalTelemetry.Actions.GameAction.<Clone>$() -> ROBdk97.ScLocalTelemetry.Actions.GameAction!
+ROBdk97.ScLocalTelemetry.Actions.GameAction.Category.get -> string!
+ROBdk97.ScLocalTelemetry.Actions.GameAction.Category.init -> void
+ROBdk97.ScLocalTelemetry.Actions.GameAction.Deconstruct(out string! Name, out string! Category, out bool Holdable) -> void
+ROBdk97.ScLocalTelemetry.Actions.GameAction.Equals(ROBdk97.ScLocalTelemetry.Actions.GameAction? other) -> bool
+ROBdk97.ScLocalTelemetry.Actions.GameAction.GameAction(string! Name, string! Category, bool Holdable) -> void
+ROBdk97.ScLocalTelemetry.Actions.GameAction.Holdable.get -> bool
+ROBdk97.ScLocalTelemetry.Actions.GameAction.Holdable.init -> void
+ROBdk97.ScLocalTelemetry.Actions.GameAction.Name.get -> string!
+ROBdk97.ScLocalTelemetry.Actions.GameAction.Name.init -> void
+ROBdk97.ScLocalTelemetry.Actions.GameActionExtensions
+ROBdk97.ScLocalTelemetry.Actions.GameToggle
+ROBdk97.ScLocalTelemetry.Actions.GameToggle.Category.get -> string!
+ROBdk97.ScLocalTelemetry.Actions.GameToggle.GetState(ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry? vehicle, ROBdk97.ScLocalTelemetry.Models.TurretTelemetry? turret = null) -> bool?
+ROBdk97.ScLocalTelemetry.Actions.GameToggle.Id.get -> string!
+ROBdk97.ScLocalTelemetry.Actions.GameToggle.Name.get -> string!
+ROBdk97.ScLocalTelemetry.Actions.GameToggle.OffAction.get -> string!
+ROBdk97.ScLocalTelemetry.Actions.GameToggle.OnAction.get -> string!
+ROBdk97.ScLocalTelemetry.Actions.GameToggle.SetAsync(ROBdk97.ScLocalTelemetry.Client.ITelemetryClient! client, bool on, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Actions.ActionResult!>!
+ROBdk97.ScLocalTelemetry.Actions.GameToggles
+ROBdk97.ScLocalTelemetry.Client.ITelemetryClient
+ROBdk97.ScLocalTelemetry.Client.ITelemetryClient.GetActionsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<ROBdk97.ScLocalTelemetry.Actions.GameAction!>!>!
+ROBdk97.ScLocalTelemetry.Client.ITelemetryClient.ObserveTelemetryAsync(System.TimeSpan? retryDelay = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEvent!>!
+ROBdk97.ScLocalTelemetry.Client.ITelemetryClient.ReadTelemetryAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<ROBdk97.ScLocalTelemetry.Models.TelemetryFrame!>!
+ROBdk97.ScLocalTelemetry.Client.ITelemetryClient.TriggerActionAsync(string! actionName, System.TimeSpan? hold = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Actions.ActionResult!>!
+ROBdk97.ScLocalTelemetry.Client.StarCitizenTelemetryClient
+ROBdk97.ScLocalTelemetry.Client.StarCitizenTelemetryClient.Dispose() -> void
+ROBdk97.ScLocalTelemetry.Client.StarCitizenTelemetryClient.GetActionsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<ROBdk97.ScLocalTelemetry.Actions.GameAction!>!>!
+ROBdk97.ScLocalTelemetry.Client.StarCitizenTelemetryClient.ObserveTelemetryAsync(System.TimeSpan? retryDelay = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEvent!>!
+ROBdk97.ScLocalTelemetry.Client.StarCitizenTelemetryClient.ReadTelemetryAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<ROBdk97.ScLocalTelemetry.Models.TelemetryFrame!>!
+ROBdk97.ScLocalTelemetry.Client.StarCitizenTelemetryClient.SchemaMismatches.get -> System.Collections.Generic.IReadOnlyCollection<ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatch!>!
+ROBdk97.ScLocalTelemetry.Client.StarCitizenTelemetryClient.StarCitizenTelemetryClient() -> void
+ROBdk97.ScLocalTelemetry.Client.StarCitizenTelemetryClient.StarCitizenTelemetryClient(ROBdk97.ScLocalTelemetry.Client.StarCitizenTelemetryOptions! options, Microsoft.Extensions.Logging.ILogger? logger) -> void
+ROBdk97.ScLocalTelemetry.Client.StarCitizenTelemetryClient.StarCitizenTelemetryClient(System.Uri? address) -> void
+ROBdk97.ScLocalTelemetry.Client.StarCitizenTelemetryClient.TriggerActionAsync(string! actionName, System.TimeSpan? hold = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Actions.ActionResult!>!
+ROBdk97.ScLocalTelemetry.Client.StarCitizenTelemetryOptions
+ROBdk97.ScLocalTelemetry.Client.StarCitizenTelemetryOptions.Address.get -> System.Uri!
+ROBdk97.ScLocalTelemetry.Client.StarCitizenTelemetryOptions.Address.set -> void
+ROBdk97.ScLocalTelemetry.Client.StarCitizenTelemetryOptions.DetectSchemaMismatches.get -> bool
+ROBdk97.ScLocalTelemetry.Client.StarCitizenTelemetryOptions.DetectSchemaMismatches.set -> void
+ROBdk97.ScLocalTelemetry.Client.StarCitizenTelemetryOptions.MaximumRetryDelay.get -> System.TimeSpan?
+ROBdk97.ScLocalTelemetry.Client.StarCitizenTelemetryOptions.MaximumRetryDelay.set -> void
+ROBdk97.ScLocalTelemetry.Client.StarCitizenTelemetryOptions.RetryDelay.get -> System.TimeSpan
+ROBdk97.ScLocalTelemetry.Client.StarCitizenTelemetryOptions.RetryDelay.set -> void
+ROBdk97.ScLocalTelemetry.Client.StarCitizenTelemetryOptions.StarCitizenTelemetryOptions() -> void
+ROBdk97.ScLocalTelemetry.Client.TelemetryClientExtensions
+ROBdk97.ScLocalTelemetry.Client.TelemetryServiceCollectionExtensions
+ROBdk97.ScLocalTelemetry.Dynamic.DynamicTelemetryClient
+ROBdk97.ScLocalTelemetry.Dynamic.DynamicTelemetryClient.Dispose() -> void
+ROBdk97.ScLocalTelemetry.Dynamic.DynamicTelemetryClient.DynamicTelemetryClient(ROBdk97.ScLocalTelemetry.Dynamic.DynamicTelemetrySchema! schema, System.Uri? address = null) -> void
+ROBdk97.ScLocalTelemetry.Dynamic.DynamicTelemetryClient.ReadTelemetryAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<System.Collections.Generic.IReadOnlyDictionary<string!, object?>!>!
+ROBdk97.ScLocalTelemetry.Dynamic.DynamicTelemetrySchema
+ROBdk97.ScLocalTelemetry.Dynamic.DynamicTelemetrySchema.FallbackReason.get -> string?
+ROBdk97.ScLocalTelemetry.Dynamic.DynamicTelemetrySchema.IsFallback.get -> bool
+ROBdk97.ScLocalTelemetry.GameActions
+ROBdk97.ScLocalTelemetry.GameActions.LightsController
+ROBdk97.ScLocalTelemetry.GameActions.Player
+ROBdk97.ScLocalTelemetry.GameActions.PlayerEmotes
+ROBdk97.ScLocalTelemetry.GameActions.SeatGeneral
+ROBdk97.ScLocalTelemetry.GameActions.SpaceshipDocking
+ROBdk97.ScLocalTelemetry.GameActions.SpaceshipGeneral
+ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement
+ROBdk97.ScLocalTelemetry.GameActions.SpaceshipPower
+ROBdk97.ScLocalTelemetry.GameActions.SpaceshipQuantum
+ROBdk97.ScLocalTelemetry.GameActions.SpaceshipRadar
+ROBdk97.ScLocalTelemetry.GameActions.SpaceshipTargetHailing
+ROBdk97.ScLocalTelemetry.Models.ActorEnvironment
+ROBdk97.ScLocalTelemetry.Models.ActorEnvironment.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.ActorEnvironment!
+ROBdk97.ScLocalTelemetry.Models.ActorEnvironment.ActorEnvironment(float ExternalTemperature, float AmbientRadiationRate, bool BreathableAtmosphere) -> void
+ROBdk97.ScLocalTelemetry.Models.ActorEnvironment.AmbientRadiationRate.get -> float
+ROBdk97.ScLocalTelemetry.Models.ActorEnvironment.AmbientRadiationRate.init -> void
+ROBdk97.ScLocalTelemetry.Models.ActorEnvironment.BreathableAtmosphere.get -> bool
+ROBdk97.ScLocalTelemetry.Models.ActorEnvironment.BreathableAtmosphere.init -> void
+ROBdk97.ScLocalTelemetry.Models.ActorEnvironment.Deconstruct(out float ExternalTemperature, out float AmbientRadiationRate, out bool BreathableAtmosphere) -> void
+ROBdk97.ScLocalTelemetry.Models.ActorEnvironment.Equals(ROBdk97.ScLocalTelemetry.Models.ActorEnvironment? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.ActorEnvironment.ExternalTemperature.get -> float
+ROBdk97.ScLocalTelemetry.Models.ActorEnvironment.ExternalTemperature.init -> void
+ROBdk97.ScLocalTelemetry.Models.ActorLocationTelemetry
+ROBdk97.ScLocalTelemetry.Models.ActorLocationTelemetry.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.ActorLocationTelemetry!
+ROBdk97.ScLocalTelemetry.Models.ActorLocationTelemetry.ActorLocationTelemetry(ROBdk97.ScLocalTelemetry.Models.ValueList<ROBdk97.ScLocalTelemetry.Models.TelemetryLocation!>! Hierarchy, ROBdk97.ScLocalTelemetry.Models.TelemetryLocation? Jurisdiction, bool ArmisticeZone) -> void
+ROBdk97.ScLocalTelemetry.Models.ActorLocationTelemetry.ArmisticeZone.get -> bool
+ROBdk97.ScLocalTelemetry.Models.ActorLocationTelemetry.ArmisticeZone.init -> void
+ROBdk97.ScLocalTelemetry.Models.ActorLocationTelemetry.Deconstruct(out ROBdk97.ScLocalTelemetry.Models.ValueList<ROBdk97.ScLocalTelemetry.Models.TelemetryLocation!>! Hierarchy, out ROBdk97.ScLocalTelemetry.Models.TelemetryLocation? Jurisdiction, out bool ArmisticeZone) -> void
+ROBdk97.ScLocalTelemetry.Models.ActorLocationTelemetry.Equals(ROBdk97.ScLocalTelemetry.Models.ActorLocationTelemetry? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.ActorLocationTelemetry.Hierarchy.get -> ROBdk97.ScLocalTelemetry.Models.ValueList<ROBdk97.ScLocalTelemetry.Models.TelemetryLocation!>!
+ROBdk97.ScLocalTelemetry.Models.ActorLocationTelemetry.Hierarchy.init -> void
+ROBdk97.ScLocalTelemetry.Models.ActorLocationTelemetry.Jurisdiction.get -> ROBdk97.ScLocalTelemetry.Models.TelemetryLocation?
+ROBdk97.ScLocalTelemetry.Models.ActorLocationTelemetry.Jurisdiction.init -> void
+ROBdk97.ScLocalTelemetry.Models.ActorStatus
+ROBdk97.ScLocalTelemetry.Models.ActorStatus.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.ActorStatus!
+ROBdk97.ScLocalTelemetry.Models.ActorStatus.ActorStatus(ROBdk97.ScLocalTelemetry.Models.LocomotionState Locomotion, ROBdk97.ScLocalTelemetry.Models.CrewRole CrewRole, string! SeatName, long UecBalance) -> void
+ROBdk97.ScLocalTelemetry.Models.ActorStatus.CrewRole.get -> ROBdk97.ScLocalTelemetry.Models.CrewRole
+ROBdk97.ScLocalTelemetry.Models.ActorStatus.CrewRole.init -> void
+ROBdk97.ScLocalTelemetry.Models.ActorStatus.CrimeStat.get -> uint
+ROBdk97.ScLocalTelemetry.Models.ActorStatus.CrimeStat.init -> void
+ROBdk97.ScLocalTelemetry.Models.ActorStatus.Deconstruct(out ROBdk97.ScLocalTelemetry.Models.LocomotionState Locomotion, out ROBdk97.ScLocalTelemetry.Models.CrewRole CrewRole, out string! SeatName, out long UecBalance) -> void
+ROBdk97.ScLocalTelemetry.Models.ActorStatus.Equals(ROBdk97.ScLocalTelemetry.Models.ActorStatus? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.ActorStatus.Location.get -> ROBdk97.ScLocalTelemetry.Models.ActorLocationTelemetry?
+ROBdk97.ScLocalTelemetry.Models.ActorStatus.Location.init -> void
+ROBdk97.ScLocalTelemetry.Models.ActorStatus.Locomotion.get -> ROBdk97.ScLocalTelemetry.Models.LocomotionState
+ROBdk97.ScLocalTelemetry.Models.ActorStatus.Locomotion.init -> void
+ROBdk97.ScLocalTelemetry.Models.ActorStatus.OperatorMode.get -> ROBdk97.ScLocalTelemetry.Models.OperatorMode?
+ROBdk97.ScLocalTelemetry.Models.ActorStatus.OperatorMode.init -> void
+ROBdk97.ScLocalTelemetry.Models.ActorStatus.PlayerName.get -> string!
+ROBdk97.ScLocalTelemetry.Models.ActorStatus.PlayerName.init -> void
+ROBdk97.ScLocalTelemetry.Models.ActorStatus.SeatName.get -> string!
+ROBdk97.ScLocalTelemetry.Models.ActorStatus.SeatName.init -> void
+ROBdk97.ScLocalTelemetry.Models.ActorStatus.TrackedContract.get -> ROBdk97.ScLocalTelemetry.Models.TrackedContractTelemetry?
+ROBdk97.ScLocalTelemetry.Models.ActorStatus.TrackedContract.init -> void
+ROBdk97.ScLocalTelemetry.Models.ActorStatus.UecBalance.get -> long
+ROBdk97.ScLocalTelemetry.Models.ActorStatus.UecBalance.init -> void
+ROBdk97.ScLocalTelemetry.Models.ActorTelemetry
+ROBdk97.ScLocalTelemetry.Models.ActorTelemetry.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.ActorTelemetry!
+ROBdk97.ScLocalTelemetry.Models.ActorTelemetry.ActorTelemetry(ROBdk97.ScLocalTelemetry.Models.ActorVitals? Vitals, ROBdk97.ScLocalTelemetry.Models.ActorStatus? State, ROBdk97.ScLocalTelemetry.Models.ActorEnvironment? Environment) -> void
+ROBdk97.ScLocalTelemetry.Models.ActorTelemetry.Deconstruct(out ROBdk97.ScLocalTelemetry.Models.ActorVitals? Vitals, out ROBdk97.ScLocalTelemetry.Models.ActorStatus? State, out ROBdk97.ScLocalTelemetry.Models.ActorEnvironment? Environment) -> void
+ROBdk97.ScLocalTelemetry.Models.ActorTelemetry.Environment.get -> ROBdk97.ScLocalTelemetry.Models.ActorEnvironment?
+ROBdk97.ScLocalTelemetry.Models.ActorTelemetry.Environment.init -> void
+ROBdk97.ScLocalTelemetry.Models.ActorTelemetry.Equals(ROBdk97.ScLocalTelemetry.Models.ActorTelemetry? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.ActorTelemetry.State.get -> ROBdk97.ScLocalTelemetry.Models.ActorStatus?
+ROBdk97.ScLocalTelemetry.Models.ActorTelemetry.State.init -> void
+ROBdk97.ScLocalTelemetry.Models.ActorTelemetry.Vitals.get -> ROBdk97.ScLocalTelemetry.Models.ActorVitals?
+ROBdk97.ScLocalTelemetry.Models.ActorTelemetry.Vitals.init -> void
+ROBdk97.ScLocalTelemetry.Models.ActorVitals
+ROBdk97.ScLocalTelemetry.Models.ActorVitals.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.ActorVitals!
+ROBdk97.ScLocalTelemetry.Models.ActorVitals.ActorVitals(ROBdk97.ScLocalTelemetry.Models.Gauge? Health, ROBdk97.ScLocalTelemetry.Models.Gauge? Oxygen, ROBdk97.ScLocalTelemetry.Models.Gauge? Hunger, ROBdk97.ScLocalTelemetry.Models.Gauge? Thirst, ROBdk97.ScLocalTelemetry.Models.Gauge? BodyTemperature, float HeartRate, float Gravity, float Pressure, int IntoxicationLevel) -> void
+ROBdk97.ScLocalTelemetry.Models.ActorVitals.BodyTemperature.get -> ROBdk97.ScLocalTelemetry.Models.Gauge?
+ROBdk97.ScLocalTelemetry.Models.ActorVitals.BodyTemperature.init -> void
+ROBdk97.ScLocalTelemetry.Models.ActorVitals.Deconstruct(out ROBdk97.ScLocalTelemetry.Models.Gauge? Health, out ROBdk97.ScLocalTelemetry.Models.Gauge? Oxygen, out ROBdk97.ScLocalTelemetry.Models.Gauge? Hunger, out ROBdk97.ScLocalTelemetry.Models.Gauge? Thirst, out ROBdk97.ScLocalTelemetry.Models.Gauge? BodyTemperature, out float HeartRate, out float Gravity, out float Pressure, out int IntoxicationLevel) -> void
+ROBdk97.ScLocalTelemetry.Models.ActorVitals.Equals(ROBdk97.ScLocalTelemetry.Models.ActorVitals? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.ActorVitals.Gravity.get -> float
+ROBdk97.ScLocalTelemetry.Models.ActorVitals.Gravity.init -> void
+ROBdk97.ScLocalTelemetry.Models.ActorVitals.Health.get -> ROBdk97.ScLocalTelemetry.Models.Gauge?
+ROBdk97.ScLocalTelemetry.Models.ActorVitals.Health.init -> void
+ROBdk97.ScLocalTelemetry.Models.ActorVitals.HeartRate.get -> float
+ROBdk97.ScLocalTelemetry.Models.ActorVitals.HeartRate.init -> void
+ROBdk97.ScLocalTelemetry.Models.ActorVitals.Hunger.get -> ROBdk97.ScLocalTelemetry.Models.Gauge?
+ROBdk97.ScLocalTelemetry.Models.ActorVitals.Hunger.init -> void
+ROBdk97.ScLocalTelemetry.Models.ActorVitals.IntoxicationLevel.get -> int
+ROBdk97.ScLocalTelemetry.Models.ActorVitals.IntoxicationLevel.init -> void
+ROBdk97.ScLocalTelemetry.Models.ActorVitals.Oxygen.get -> ROBdk97.ScLocalTelemetry.Models.Gauge?
+ROBdk97.ScLocalTelemetry.Models.ActorVitals.Oxygen.init -> void
+ROBdk97.ScLocalTelemetry.Models.ActorVitals.Pressure.get -> float
+ROBdk97.ScLocalTelemetry.Models.ActorVitals.Pressure.init -> void
+ROBdk97.ScLocalTelemetry.Models.ActorVitals.Thirst.get -> ROBdk97.ScLocalTelemetry.Models.Gauge?
+ROBdk97.ScLocalTelemetry.Models.ActorVitals.Thirst.init -> void
+ROBdk97.ScLocalTelemetry.Models.Annunciators
+ROBdk97.ScLocalTelemetry.Models.Annunciators.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.Annunciators!
+ROBdk97.ScLocalTelemetry.Models.Annunciators.Annunciators(ROBdk97.ScLocalTelemetry.Models.AnnunciatorState Power, ROBdk97.ScLocalTelemetry.Models.AnnunciatorState Weapons, ROBdk97.ScLocalTelemetry.Models.AnnunciatorState Thrusters, ROBdk97.ScLocalTelemetry.Models.AnnunciatorState Shields, ROBdk97.ScLocalTelemetry.Models.AnnunciatorState Coolers, ROBdk97.ScLocalTelemetry.Models.AnnunciatorState QuantumDrive, ROBdk97.ScLocalTelemetry.Models.AnnunciatorState Radar, ROBdk97.ScLocalTelemetry.Models.AnnunciatorState Proximity, ROBdk97.ScLocalTelemetry.Models.AnnunciatorState Hit, ROBdk97.ScLocalTelemetry.Models.AnnunciatorState Missile) -> void
+ROBdk97.ScLocalTelemetry.Models.Annunciators.Coolers.get -> ROBdk97.ScLocalTelemetry.Models.AnnunciatorState
+ROBdk97.ScLocalTelemetry.Models.Annunciators.Coolers.init -> void
+ROBdk97.ScLocalTelemetry.Models.Annunciators.Deconstruct(out ROBdk97.ScLocalTelemetry.Models.AnnunciatorState Power, out ROBdk97.ScLocalTelemetry.Models.AnnunciatorState Weapons, out ROBdk97.ScLocalTelemetry.Models.AnnunciatorState Thrusters, out ROBdk97.ScLocalTelemetry.Models.AnnunciatorState Shields, out ROBdk97.ScLocalTelemetry.Models.AnnunciatorState Coolers, out ROBdk97.ScLocalTelemetry.Models.AnnunciatorState QuantumDrive, out ROBdk97.ScLocalTelemetry.Models.AnnunciatorState Radar, out ROBdk97.ScLocalTelemetry.Models.AnnunciatorState Proximity, out ROBdk97.ScLocalTelemetry.Models.AnnunciatorState Hit, out ROBdk97.ScLocalTelemetry.Models.AnnunciatorState Missile) -> void
+ROBdk97.ScLocalTelemetry.Models.Annunciators.Equals(ROBdk97.ScLocalTelemetry.Models.Annunciators? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.Annunciators.Hit.get -> ROBdk97.ScLocalTelemetry.Models.AnnunciatorState
+ROBdk97.ScLocalTelemetry.Models.Annunciators.Hit.init -> void
+ROBdk97.ScLocalTelemetry.Models.Annunciators.Missile.get -> ROBdk97.ScLocalTelemetry.Models.AnnunciatorState
+ROBdk97.ScLocalTelemetry.Models.Annunciators.Missile.init -> void
+ROBdk97.ScLocalTelemetry.Models.Annunciators.Power.get -> ROBdk97.ScLocalTelemetry.Models.AnnunciatorState
+ROBdk97.ScLocalTelemetry.Models.Annunciators.Power.init -> void
+ROBdk97.ScLocalTelemetry.Models.Annunciators.Proximity.get -> ROBdk97.ScLocalTelemetry.Models.AnnunciatorState
+ROBdk97.ScLocalTelemetry.Models.Annunciators.Proximity.init -> void
+ROBdk97.ScLocalTelemetry.Models.Annunciators.QuantumDrive.get -> ROBdk97.ScLocalTelemetry.Models.AnnunciatorState
+ROBdk97.ScLocalTelemetry.Models.Annunciators.QuantumDrive.init -> void
+ROBdk97.ScLocalTelemetry.Models.Annunciators.Radar.get -> ROBdk97.ScLocalTelemetry.Models.AnnunciatorState
+ROBdk97.ScLocalTelemetry.Models.Annunciators.Radar.init -> void
+ROBdk97.ScLocalTelemetry.Models.Annunciators.Shields.get -> ROBdk97.ScLocalTelemetry.Models.AnnunciatorState
+ROBdk97.ScLocalTelemetry.Models.Annunciators.Shields.init -> void
+ROBdk97.ScLocalTelemetry.Models.Annunciators.Thrusters.get -> ROBdk97.ScLocalTelemetry.Models.AnnunciatorState
+ROBdk97.ScLocalTelemetry.Models.Annunciators.Thrusters.init -> void
+ROBdk97.ScLocalTelemetry.Models.Annunciators.Weapons.get -> ROBdk97.ScLocalTelemetry.Models.AnnunciatorState
+ROBdk97.ScLocalTelemetry.Models.Annunciators.Weapons.init -> void
+ROBdk97.ScLocalTelemetry.Models.AnnunciatorState
+ROBdk97.ScLocalTelemetry.Models.AnnunciatorState.MajorFlashing = 5 -> ROBdk97.ScLocalTelemetry.Models.AnnunciatorState
+ROBdk97.ScLocalTelemetry.Models.AnnunciatorState.MajorOn = 6 -> ROBdk97.ScLocalTelemetry.Models.AnnunciatorState
+ROBdk97.ScLocalTelemetry.Models.AnnunciatorState.MinorFlashing = 3 -> ROBdk97.ScLocalTelemetry.Models.AnnunciatorState
+ROBdk97.ScLocalTelemetry.Models.AnnunciatorState.MinorOn = 4 -> ROBdk97.ScLocalTelemetry.Models.AnnunciatorState
+ROBdk97.ScLocalTelemetry.Models.AnnunciatorState.Nominal = 1 -> ROBdk97.ScLocalTelemetry.Models.AnnunciatorState
+ROBdk97.ScLocalTelemetry.Models.AnnunciatorState.Off = 2 -> ROBdk97.ScLocalTelemetry.Models.AnnunciatorState
+ROBdk97.ScLocalTelemetry.Models.AnnunciatorState.Unknown = 0 -> ROBdk97.ScLocalTelemetry.Models.AnnunciatorState
+ROBdk97.ScLocalTelemetry.Models.Availability
+ROBdk97.ScLocalTelemetry.Models.Availability.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.Availability!
+ROBdk97.ScLocalTelemetry.Models.Availability.Active.get -> bool
+ROBdk97.ScLocalTelemetry.Models.Availability.Active.init -> void
+ROBdk97.ScLocalTelemetry.Models.Availability.Availability(bool Enabled, bool Active) -> void
+ROBdk97.ScLocalTelemetry.Models.Availability.Deconstruct(out bool Enabled, out bool Active) -> void
+ROBdk97.ScLocalTelemetry.Models.Availability.Enabled.get -> bool
+ROBdk97.ScLocalTelemetry.Models.Availability.Enabled.init -> void
+ROBdk97.ScLocalTelemetry.Models.Availability.Equals(ROBdk97.ScLocalTelemetry.Models.Availability? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.AxisFeedback
+ROBdk97.ScLocalTelemetry.Models.AxisFeedback.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.AxisFeedback!
+ROBdk97.ScLocalTelemetry.Models.AxisFeedback.AxisFeedback(float Resistance, float Damping) -> void
+ROBdk97.ScLocalTelemetry.Models.AxisFeedback.Damping.get -> float
+ROBdk97.ScLocalTelemetry.Models.AxisFeedback.Damping.init -> void
+ROBdk97.ScLocalTelemetry.Models.AxisFeedback.Deconstruct(out float Resistance, out float Damping) -> void
+ROBdk97.ScLocalTelemetry.Models.AxisFeedback.Equals(ROBdk97.ScLocalTelemetry.Models.AxisFeedback? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.AxisFeedback.Resistance.get -> float
+ROBdk97.ScLocalTelemetry.Models.AxisFeedback.Resistance.init -> void
+ROBdk97.ScLocalTelemetry.Models.BoostStatus
+ROBdk97.ScLocalTelemetry.Models.BoostStatus.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.BoostStatus!
+ROBdk97.ScLocalTelemetry.Models.BoostStatus.BoostStatus(bool Engaged, float Output, float Reserves, bool Critical) -> void
+ROBdk97.ScLocalTelemetry.Models.BoostStatus.Critical.get -> bool
+ROBdk97.ScLocalTelemetry.Models.BoostStatus.Critical.init -> void
+ROBdk97.ScLocalTelemetry.Models.BoostStatus.Deconstruct(out bool Engaged, out float Output, out float Reserves, out bool Critical) -> void
+ROBdk97.ScLocalTelemetry.Models.BoostStatus.Engaged.get -> bool
+ROBdk97.ScLocalTelemetry.Models.BoostStatus.Engaged.init -> void
+ROBdk97.ScLocalTelemetry.Models.BoostStatus.Equals(ROBdk97.ScLocalTelemetry.Models.BoostStatus? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.BoostStatus.Output.get -> float
+ROBdk97.ScLocalTelemetry.Models.BoostStatus.Output.init -> void
+ROBdk97.ScLocalTelemetry.Models.BoostStatus.Reserves.get -> float
+ROBdk97.ScLocalTelemetry.Models.BoostStatus.Reserves.init -> void
+ROBdk97.ScLocalTelemetry.Models.ContractTelemetry
+ROBdk97.ScLocalTelemetry.Models.ContractTelemetry.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.ContractTelemetry!
+ROBdk97.ScLocalTelemetry.Models.ContractTelemetry.ContractId.get -> string!
+ROBdk97.ScLocalTelemetry.Models.ContractTelemetry.ContractId.init -> void
+ROBdk97.ScLocalTelemetry.Models.ContractTelemetry.ContractTelemetry(string! ContractId, string! Title, string! GiverName, string? CurrentObjective, uint ObjectivesCompleted, uint ObjectivesTotal, long? EndsAtUnixMilliseconds) -> void
+ROBdk97.ScLocalTelemetry.Models.ContractTelemetry.CurrentObjective.get -> string?
+ROBdk97.ScLocalTelemetry.Models.ContractTelemetry.CurrentObjective.init -> void
+ROBdk97.ScLocalTelemetry.Models.ContractTelemetry.Deconstruct(out string! ContractId, out string! Title, out string! GiverName, out string? CurrentObjective, out uint ObjectivesCompleted, out uint ObjectivesTotal, out long? EndsAtUnixMilliseconds) -> void
+ROBdk97.ScLocalTelemetry.Models.ContractTelemetry.EndsAtUnixMilliseconds.get -> long?
+ROBdk97.ScLocalTelemetry.Models.ContractTelemetry.EndsAtUnixMilliseconds.init -> void
+ROBdk97.ScLocalTelemetry.Models.ContractTelemetry.Equals(ROBdk97.ScLocalTelemetry.Models.ContractTelemetry? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.ContractTelemetry.GiverName.get -> string!
+ROBdk97.ScLocalTelemetry.Models.ContractTelemetry.GiverName.init -> void
+ROBdk97.ScLocalTelemetry.Models.ContractTelemetry.ObjectivesCompleted.get -> uint
+ROBdk97.ScLocalTelemetry.Models.ContractTelemetry.ObjectivesCompleted.init -> void
+ROBdk97.ScLocalTelemetry.Models.ContractTelemetry.ObjectivesTotal.get -> uint
+ROBdk97.ScLocalTelemetry.Models.ContractTelemetry.ObjectivesTotal.init -> void
+ROBdk97.ScLocalTelemetry.Models.ContractTelemetry.Title.get -> string!
+ROBdk97.ScLocalTelemetry.Models.ContractTelemetry.Title.init -> void
+ROBdk97.ScLocalTelemetry.Models.Countermeasure
+ROBdk97.ScLocalTelemetry.Models.Countermeasure.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.Countermeasure!
+ROBdk97.ScLocalTelemetry.Models.Countermeasure.Amount.get -> uint
+ROBdk97.ScLocalTelemetry.Models.Countermeasure.Amount.init -> void
+ROBdk97.ScLocalTelemetry.Models.Countermeasure.Countermeasure(ROBdk97.ScLocalTelemetry.Models.CountermeasureType Type, uint Amount) -> void
+ROBdk97.ScLocalTelemetry.Models.Countermeasure.Deconstruct(out ROBdk97.ScLocalTelemetry.Models.CountermeasureType Type, out uint Amount) -> void
+ROBdk97.ScLocalTelemetry.Models.Countermeasure.Equals(ROBdk97.ScLocalTelemetry.Models.Countermeasure? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.Countermeasure.Type.get -> ROBdk97.ScLocalTelemetry.Models.CountermeasureType
+ROBdk97.ScLocalTelemetry.Models.Countermeasure.Type.init -> void
+ROBdk97.ScLocalTelemetry.Models.CountermeasureType
+ROBdk97.ScLocalTelemetry.Models.CountermeasureType.Decoy = 1 -> ROBdk97.ScLocalTelemetry.Models.CountermeasureType
+ROBdk97.ScLocalTelemetry.Models.CountermeasureType.Noise = 2 -> ROBdk97.ScLocalTelemetry.Models.CountermeasureType
+ROBdk97.ScLocalTelemetry.Models.CountermeasureType.Unknown = 0 -> ROBdk97.ScLocalTelemetry.Models.CountermeasureType
+ROBdk97.ScLocalTelemetry.Models.CrewRole
+ROBdk97.ScLocalTelemetry.Models.CrewRole.Crew = 3 -> ROBdk97.ScLocalTelemetry.Models.CrewRole
+ROBdk97.ScLocalTelemetry.Models.CrewRole.Gunner = 2 -> ROBdk97.ScLocalTelemetry.Models.CrewRole
+ROBdk97.ScLocalTelemetry.Models.CrewRole.Pilot = 1 -> ROBdk97.ScLocalTelemetry.Models.CrewRole
+ROBdk97.ScLocalTelemetry.Models.CrewRole.Unknown = 0 -> ROBdk97.ScLocalTelemetry.Models.CrewRole
+ROBdk97.ScLocalTelemetry.Models.DeploymentState
+ROBdk97.ScLocalTelemetry.Models.DeploymentState.Deployed = 3 -> ROBdk97.ScLocalTelemetry.Models.DeploymentState
+ROBdk97.ScLocalTelemetry.Models.DeploymentState.Deploying = 2 -> ROBdk97.ScLocalTelemetry.Models.DeploymentState
+ROBdk97.ScLocalTelemetry.Models.DeploymentState.Retracted = 1 -> ROBdk97.ScLocalTelemetry.Models.DeploymentState
+ROBdk97.ScLocalTelemetry.Models.DeploymentState.Retracting = 4 -> ROBdk97.ScLocalTelemetry.Models.DeploymentState
+ROBdk97.ScLocalTelemetry.Models.DeploymentState.Unknown = 0 -> ROBdk97.ScLocalTelemetry.Models.DeploymentState
+ROBdk97.ScLocalTelemetry.Models.DoorLockState
+ROBdk97.ScLocalTelemetry.Models.DoorLockState.Locked = 2 -> ROBdk97.ScLocalTelemetry.Models.DoorLockState
+ROBdk97.ScLocalTelemetry.Models.DoorLockState.Unknown = 0 -> ROBdk97.ScLocalTelemetry.Models.DoorLockState
+ROBdk97.ScLocalTelemetry.Models.DoorLockState.Unlocked = 1 -> ROBdk97.ScLocalTelemetry.Models.DoorLockState
+ROBdk97.ScLocalTelemetry.Models.DoorOpenState
+ROBdk97.ScLocalTelemetry.Models.DoorOpenState.Closed = 2 -> ROBdk97.ScLocalTelemetry.Models.DoorOpenState
+ROBdk97.ScLocalTelemetry.Models.DoorOpenState.Opened = 1 -> ROBdk97.ScLocalTelemetry.Models.DoorOpenState
+ROBdk97.ScLocalTelemetry.Models.DoorOpenState.Unknown = 0 -> ROBdk97.ScLocalTelemetry.Models.DoorOpenState
+ROBdk97.ScLocalTelemetry.Models.DoorStatus
+ROBdk97.ScLocalTelemetry.Models.DoorStatus.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.DoorStatus!
+ROBdk97.ScLocalTelemetry.Models.DoorStatus.Deconstruct(out ROBdk97.ScLocalTelemetry.Models.DoorOpenState OpenState, out ROBdk97.ScLocalTelemetry.Models.DoorLockState LockState) -> void
+ROBdk97.ScLocalTelemetry.Models.DoorStatus.DoorStatus(ROBdk97.ScLocalTelemetry.Models.DoorOpenState OpenState, ROBdk97.ScLocalTelemetry.Models.DoorLockState LockState) -> void
+ROBdk97.ScLocalTelemetry.Models.DoorStatus.Equals(ROBdk97.ScLocalTelemetry.Models.DoorStatus? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.DoorStatus.LockState.get -> ROBdk97.ScLocalTelemetry.Models.DoorLockState
+ROBdk97.ScLocalTelemetry.Models.DoorStatus.LockState.init -> void
+ROBdk97.ScLocalTelemetry.Models.DoorStatus.OpenState.get -> ROBdk97.ScLocalTelemetry.Models.DoorOpenState
+ROBdk97.ScLocalTelemetry.Models.DoorStatus.OpenState.init -> void
+ROBdk97.ScLocalTelemetry.Models.FeedbackAxes
+ROBdk97.ScLocalTelemetry.Models.FeedbackAxes.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.FeedbackAxes!
+ROBdk97.ScLocalTelemetry.Models.FeedbackAxes.Deconstruct(out ROBdk97.ScLocalTelemetry.Models.AxisFeedback? X, out ROBdk97.ScLocalTelemetry.Models.AxisFeedback? Y, out ROBdk97.ScLocalTelemetry.Models.AxisFeedback? Z) -> void
+ROBdk97.ScLocalTelemetry.Models.FeedbackAxes.Equals(ROBdk97.ScLocalTelemetry.Models.FeedbackAxes? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.FeedbackAxes.FeedbackAxes(ROBdk97.ScLocalTelemetry.Models.AxisFeedback? X, ROBdk97.ScLocalTelemetry.Models.AxisFeedback? Y, ROBdk97.ScLocalTelemetry.Models.AxisFeedback? Z) -> void
+ROBdk97.ScLocalTelemetry.Models.FeedbackAxes.X.get -> ROBdk97.ScLocalTelemetry.Models.AxisFeedback?
+ROBdk97.ScLocalTelemetry.Models.FeedbackAxes.X.init -> void
+ROBdk97.ScLocalTelemetry.Models.FeedbackAxes.Y.get -> ROBdk97.ScLocalTelemetry.Models.AxisFeedback?
+ROBdk97.ScLocalTelemetry.Models.FeedbackAxes.Y.init -> void
+ROBdk97.ScLocalTelemetry.Models.FeedbackAxes.Z.get -> ROBdk97.ScLocalTelemetry.Models.AxisFeedback?
+ROBdk97.ScLocalTelemetry.Models.FeedbackAxes.Z.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightInstruments
+ROBdk97.ScLocalTelemetry.Models.FlightInstruments.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.FlightInstruments!
+ROBdk97.ScLocalTelemetry.Models.FlightInstruments.Altitude.get -> float?
+ROBdk97.ScLocalTelemetry.Models.FlightInstruments.Altitude.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightInstruments.AtmosphericDensity.get -> float
+ROBdk97.ScLocalTelemetry.Models.FlightInstruments.AtmosphericDensity.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightInstruments.Boost.get -> ROBdk97.ScLocalTelemetry.Models.BoostStatus?
+ROBdk97.ScLocalTelemetry.Models.FlightInstruments.Boost.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightInstruments.Deconstruct(out float Speed, out float HydrogenFuel, out float QuantumFuel, out ROBdk97.ScLocalTelemetry.Models.Gauge? GMeter, out ROBdk97.ScLocalTelemetry.Models.BoostStatus? Boost, out float? Altitude, out float? RadarAltitude, out float VerticalSpeed, out float AtmosphericDensity, out float Heading) -> void
+ROBdk97.ScLocalTelemetry.Models.FlightInstruments.Equals(ROBdk97.ScLocalTelemetry.Models.FlightInstruments? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.FlightInstruments.FlightInstruments(float Speed, float HydrogenFuel, float QuantumFuel, ROBdk97.ScLocalTelemetry.Models.Gauge? GMeter, ROBdk97.ScLocalTelemetry.Models.BoostStatus? Boost, float? Altitude, float? RadarAltitude, float VerticalSpeed, float AtmosphericDensity, float Heading) -> void
+ROBdk97.ScLocalTelemetry.Models.FlightInstruments.GMeter.get -> ROBdk97.ScLocalTelemetry.Models.Gauge?
+ROBdk97.ScLocalTelemetry.Models.FlightInstruments.GMeter.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightInstruments.Heading.get -> float
+ROBdk97.ScLocalTelemetry.Models.FlightInstruments.Heading.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightInstruments.HydrogenFuel.get -> float
+ROBdk97.ScLocalTelemetry.Models.FlightInstruments.HydrogenFuel.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightInstruments.QuantumFuel.get -> float
+ROBdk97.ScLocalTelemetry.Models.FlightInstruments.QuantumFuel.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightInstruments.RadarAltitude.get -> float?
+ROBdk97.ScLocalTelemetry.Models.FlightInstruments.RadarAltitude.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightInstruments.ReportedQuantumFuel.get -> float?
+ROBdk97.ScLocalTelemetry.Models.FlightInstruments.ReportedQuantumFuel.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightInstruments.Speed.get -> float
+ROBdk97.ScLocalTelemetry.Models.FlightInstruments.Speed.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightInstruments.VerticalSpeed.get -> float
+ROBdk97.ScLocalTelemetry.Models.FlightInstruments.VerticalSpeed.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightSettings
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.FlightSettings!
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.AdvancedHudLabels.get -> bool
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.AdvancedHudLabels.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.AdvancedHudNav.get -> bool
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.AdvancedHudNav.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.AdvancedHudScm.get -> bool
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.AdvancedHudScm.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.CommandBehaviour.get -> ROBdk97.ScLocalTelemetry.Models.Availability?
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.CommandBehaviour.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.Core.get -> ROBdk97.ScLocalTelemetry.Models.Availability?
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.Core.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.Coupled.get -> ROBdk97.ScLocalTelemetry.Models.Availability?
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.Coupled.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.CoursePrediction.get -> bool
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.CoursePrediction.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.CruiseMode.get -> ROBdk97.ScLocalTelemetry.Models.Availability?
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.CruiseMode.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.Deconstruct(out ROBdk97.ScLocalTelemetry.Models.Availability? Coupled, out ROBdk97.ScLocalTelemetry.Models.Availability? Esp, out ROBdk97.ScLocalTelemetry.Models.Availability? GravityCompensation, out ROBdk97.ScLocalTelemetry.Models.Availability? GSafe, out ROBdk97.ScLocalTelemetry.Models.Availability? CruiseMode, out bool SpacebrakeEnablesBoost, out ROBdk97.ScLocalTelemetry.Models.Availability? SpeedLimiter, out ROBdk97.ScLocalTelemetry.Models.Availability? ProximityAssist, out ROBdk97.ScLocalTelemetry.Models.Availability? ProximityAssistLanding, out ROBdk97.ScLocalTelemetry.Models.Availability? Stability, out ROBdk97.ScLocalTelemetry.Models.Availability? Core, out bool AdvancedHudScm, out bool AdvancedHudNav, out bool AdvancedHudLabels, out bool CoursePrediction, out ROBdk97.ScLocalTelemetry.Models.Availability? WindCompensation, out bool GSafeDisabledByBoost, out ROBdk97.ScLocalTelemetry.Models.Availability? CommandBehaviour, out bool LightAmplification) -> void
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.Equals(ROBdk97.ScLocalTelemetry.Models.FlightSettings? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.Esp.get -> ROBdk97.ScLocalTelemetry.Models.Availability?
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.Esp.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.FlightSettings(ROBdk97.ScLocalTelemetry.Models.Availability? Coupled, ROBdk97.ScLocalTelemetry.Models.Availability? Esp, ROBdk97.ScLocalTelemetry.Models.Availability? GravityCompensation, ROBdk97.ScLocalTelemetry.Models.Availability? GSafe, ROBdk97.ScLocalTelemetry.Models.Availability? CruiseMode, bool SpacebrakeEnablesBoost, ROBdk97.ScLocalTelemetry.Models.Availability? SpeedLimiter, ROBdk97.ScLocalTelemetry.Models.Availability? ProximityAssist, ROBdk97.ScLocalTelemetry.Models.Availability? ProximityAssistLanding, ROBdk97.ScLocalTelemetry.Models.Availability? Stability, ROBdk97.ScLocalTelemetry.Models.Availability? Core, bool AdvancedHudScm, bool AdvancedHudNav, bool AdvancedHudLabels, bool CoursePrediction, ROBdk97.ScLocalTelemetry.Models.Availability? WindCompensation, bool GSafeDisabledByBoost, ROBdk97.ScLocalTelemetry.Models.Availability? CommandBehaviour, bool LightAmplification) -> void
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.GravityCompensation.get -> ROBdk97.ScLocalTelemetry.Models.Availability?
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.GravityCompensation.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.GSafe.get -> ROBdk97.ScLocalTelemetry.Models.Availability?
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.GSafe.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.GSafeDisabledByBoost.get -> bool
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.GSafeDisabledByBoost.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.LightAmplification.get -> bool
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.LightAmplification.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.ProximityAssist.get -> ROBdk97.ScLocalTelemetry.Models.Availability?
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.ProximityAssist.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.ProximityAssistLanding.get -> ROBdk97.ScLocalTelemetry.Models.Availability?
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.ProximityAssistLanding.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.SpacebrakeEnablesBoost.get -> bool
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.SpacebrakeEnablesBoost.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.SpeedLimiter.get -> ROBdk97.ScLocalTelemetry.Models.Availability?
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.SpeedLimiter.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.Stability.get -> ROBdk97.ScLocalTelemetry.Models.Availability?
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.Stability.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.WindCompensation.get -> ROBdk97.ScLocalTelemetry.Models.Availability?
+ROBdk97.ScLocalTelemetry.Models.FlightSettings.WindCompensation.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightTelemetry
+ROBdk97.ScLocalTelemetry.Models.FlightTelemetry.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.FlightTelemetry!
+ROBdk97.ScLocalTelemetry.Models.FlightTelemetry.Deconstruct(out bool IsLanded, out ROBdk97.ScLocalTelemetry.Models.DeploymentState? LandingGear, out ROBdk97.ScLocalTelemetry.Models.DeploymentState? Vtol, out ROBdk97.ScLocalTelemetry.Models.DeploymentState? Transformation, out ROBdk97.ScLocalTelemetry.Models.FlightSettings? Settings, out ROBdk97.ScLocalTelemetry.Models.FlightInstruments? Instruments) -> void
+ROBdk97.ScLocalTelemetry.Models.FlightTelemetry.Equals(ROBdk97.ScLocalTelemetry.Models.FlightTelemetry? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.FlightTelemetry.FlightTelemetry(bool IsLanded, ROBdk97.ScLocalTelemetry.Models.DeploymentState? LandingGear, ROBdk97.ScLocalTelemetry.Models.DeploymentState? Vtol, ROBdk97.ScLocalTelemetry.Models.DeploymentState? Transformation, ROBdk97.ScLocalTelemetry.Models.FlightSettings? Settings, ROBdk97.ScLocalTelemetry.Models.FlightInstruments? Instruments) -> void
+ROBdk97.ScLocalTelemetry.Models.FlightTelemetry.Instruments.get -> ROBdk97.ScLocalTelemetry.Models.FlightInstruments?
+ROBdk97.ScLocalTelemetry.Models.FlightTelemetry.Instruments.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightTelemetry.IsLanded.get -> bool
+ROBdk97.ScLocalTelemetry.Models.FlightTelemetry.IsLanded.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightTelemetry.LandingGear.get -> ROBdk97.ScLocalTelemetry.Models.DeploymentState?
+ROBdk97.ScLocalTelemetry.Models.FlightTelemetry.LandingGear.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightTelemetry.Settings.get -> ROBdk97.ScLocalTelemetry.Models.FlightSettings?
+ROBdk97.ScLocalTelemetry.Models.FlightTelemetry.Settings.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightTelemetry.Transformation.get -> ROBdk97.ScLocalTelemetry.Models.DeploymentState?
+ROBdk97.ScLocalTelemetry.Models.FlightTelemetry.Transformation.init -> void
+ROBdk97.ScLocalTelemetry.Models.FlightTelemetry.Vtol.get -> ROBdk97.ScLocalTelemetry.Models.DeploymentState?
+ROBdk97.ScLocalTelemetry.Models.FlightTelemetry.Vtol.init -> void
+ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry
+ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry!
+ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry.Angular.get -> ROBdk97.ScLocalTelemetry.Models.FeedbackAxes?
+ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry.Angular.init -> void
+ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry.Deconstruct(out ROBdk97.ScLocalTelemetry.Models.FeedbackAxes? Angular, out ROBdk97.ScLocalTelemetry.Models.FeedbackAxes? Linear, out float Gunfire, out float StickShaker) -> void
+ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry.Equals(ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry.ForceFeedbackTelemetry(ROBdk97.ScLocalTelemetry.Models.FeedbackAxes? Angular, ROBdk97.ScLocalTelemetry.Models.FeedbackAxes? Linear, float Gunfire, float StickShaker) -> void
+ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry.Gunfire.get -> float
+ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry.Gunfire.init -> void
+ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry.Linear.get -> ROBdk97.ScLocalTelemetry.Models.FeedbackAxes?
+ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry.Linear.init -> void
+ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry.StickShaker.get -> float
+ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry.StickShaker.init -> void
+ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry
+ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry!
+ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.Deconstruct(out float Fps, out float FrameTimeMs, out float MainThreadMs, out float RenderThreadMs, out float? GpuMs, out ROBdk97.ScLocalTelemetry.Models.VideoMemoryTelemetry? VideoMemory, out ROBdk97.ScLocalTelemetry.Models.NetworkTelemetry? Network, out ROBdk97.ScLocalTelemetry.Models.ServerTelemetry? Server, out long UniverseTimeUnixMilliseconds, out string? ShardId, out string? ShardName) -> void
+ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.Equals(ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.Fps.get -> float
+ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.Fps.init -> void
+ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.FrameTimeMs.get -> float
+ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.FrameTimeMs.init -> void
+ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.GameDebugTelemetry(float Fps, float FrameTimeMs, float MainThreadMs, float RenderThreadMs, float? GpuMs, ROBdk97.ScLocalTelemetry.Models.VideoMemoryTelemetry? VideoMemory, ROBdk97.ScLocalTelemetry.Models.NetworkTelemetry? Network, ROBdk97.ScLocalTelemetry.Models.ServerTelemetry? Server, long UniverseTimeUnixMilliseconds, string? ShardId, string? ShardName) -> void
+ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.GpuMs.get -> float?
+ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.GpuMs.init -> void
+ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.MainThreadMs.get -> float
+ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.MainThreadMs.init -> void
+ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.Network.get -> ROBdk97.ScLocalTelemetry.Models.NetworkTelemetry?
+ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.Network.init -> void
+ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.RenderThreadMs.get -> float
+ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.RenderThreadMs.init -> void
+ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.Server.get -> ROBdk97.ScLocalTelemetry.Models.ServerTelemetry?
+ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.Server.init -> void
+ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.ShardId.get -> string?
+ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.ShardId.init -> void
+ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.ShardName.get -> string?
+ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.ShardName.init -> void
+ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.UniverseTimeUnixMilliseconds.get -> long
+ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.UniverseTimeUnixMilliseconds.init -> void
+ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.VideoMemory.get -> ROBdk97.ScLocalTelemetry.Models.VideoMemoryTelemetry?
+ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.VideoMemory.init -> void
+ROBdk97.ScLocalTelemetry.Models.GameEventType
+ROBdk97.ScLocalTelemetry.Models.GameEventType.ActorDead = 2 -> ROBdk97.ScLocalTelemetry.Models.GameEventType
+ROBdk97.ScLocalTelemetry.Models.GameEventType.ActorDowned = 6 -> ROBdk97.ScLocalTelemetry.Models.GameEventType
+ROBdk97.ScLocalTelemetry.Models.GameEventType.ActorEnterSeat = 3 -> ROBdk97.ScLocalTelemetry.Models.GameEventType
+ROBdk97.ScLocalTelemetry.Models.GameEventType.ActorLeaveSeat = 4 -> ROBdk97.ScLocalTelemetry.Models.GameEventType
+ROBdk97.ScLocalTelemetry.Models.GameEventType.ActorRespawn = 5 -> ROBdk97.ScLocalTelemetry.Models.GameEventType
+ROBdk97.ScLocalTelemetry.Models.GameEventType.ActorSpawn = 1 -> ROBdk97.ScLocalTelemetry.Models.GameEventType
+ROBdk97.ScLocalTelemetry.Models.GameEventType.Unknown = 0 -> ROBdk97.ScLocalTelemetry.Models.GameEventType
+ROBdk97.ScLocalTelemetry.Models.GameState
+ROBdk97.ScLocalTelemetry.Models.GameState.FrontEnd = 1 -> ROBdk97.ScLocalTelemetry.Models.GameState
+ROBdk97.ScLocalTelemetry.Models.GameState.InGame = 3 -> ROBdk97.ScLocalTelemetry.Models.GameState
+ROBdk97.ScLocalTelemetry.Models.GameState.Loading = 2 -> ROBdk97.ScLocalTelemetry.Models.GameState
+ROBdk97.ScLocalTelemetry.Models.GameState.Unknown = 0 -> ROBdk97.ScLocalTelemetry.Models.GameState
+ROBdk97.ScLocalTelemetry.Models.GameTelemetry
+ROBdk97.ScLocalTelemetry.Models.GameTelemetry.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.GameTelemetry!
+ROBdk97.ScLocalTelemetry.Models.GameTelemetry.Debug.get -> ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry?
+ROBdk97.ScLocalTelemetry.Models.GameTelemetry.Debug.init -> void
+ROBdk97.ScLocalTelemetry.Models.GameTelemetry.Deconstruct(out ROBdk97.ScLocalTelemetry.Models.GameState State, out bool MenuOpen, out string! GameMode, out ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry? Debug) -> void
+ROBdk97.ScLocalTelemetry.Models.GameTelemetry.Equals(ROBdk97.ScLocalTelemetry.Models.GameTelemetry? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.GameTelemetry.GameMode.get -> string!
+ROBdk97.ScLocalTelemetry.Models.GameTelemetry.GameMode.init -> void
+ROBdk97.ScLocalTelemetry.Models.GameTelemetry.GameTelemetry(ROBdk97.ScLocalTelemetry.Models.GameState State, bool MenuOpen, string! GameMode, ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry? Debug) -> void
+ROBdk97.ScLocalTelemetry.Models.GameTelemetry.MenuOpen.get -> bool
+ROBdk97.ScLocalTelemetry.Models.GameTelemetry.MenuOpen.init -> void
+ROBdk97.ScLocalTelemetry.Models.GameTelemetry.State.get -> ROBdk97.ScLocalTelemetry.Models.GameState
+ROBdk97.ScLocalTelemetry.Models.GameTelemetry.State.init -> void
+ROBdk97.ScLocalTelemetry.Models.Gauge
+ROBdk97.ScLocalTelemetry.Models.Gauge.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.Gauge!
+ROBdk97.ScLocalTelemetry.Models.Gauge.Current.get -> float
+ROBdk97.ScLocalTelemetry.Models.Gauge.Current.init -> void
+ROBdk97.ScLocalTelemetry.Models.Gauge.Deconstruct(out float Current, out float Max) -> void
+ROBdk97.ScLocalTelemetry.Models.Gauge.Equals(ROBdk97.ScLocalTelemetry.Models.Gauge? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.Gauge.Fraction.get -> float?
+ROBdk97.ScLocalTelemetry.Models.Gauge.Gauge(float Current, float Max) -> void
+ROBdk97.ScLocalTelemetry.Models.Gauge.Max.get -> float
+ROBdk97.ScLocalTelemetry.Models.Gauge.Max.init -> void
+ROBdk97.ScLocalTelemetry.Models.LocomotionState
+ROBdk97.ScLocalTelemetry.Models.LocomotionState.Eva = 2 -> ROBdk97.ScLocalTelemetry.Models.LocomotionState
+ROBdk97.ScLocalTelemetry.Models.LocomotionState.OnFoot = 1 -> ROBdk97.ScLocalTelemetry.Models.LocomotionState
+ROBdk97.ScLocalTelemetry.Models.LocomotionState.Seated = 3 -> ROBdk97.ScLocalTelemetry.Models.LocomotionState
+ROBdk97.ScLocalTelemetry.Models.LocomotionState.Unknown = 0 -> ROBdk97.ScLocalTelemetry.Models.LocomotionState
+ROBdk97.ScLocalTelemetry.Models.MasterMode
+ROBdk97.ScLocalTelemetry.Models.MasterMode.Navigation = 1 -> ROBdk97.ScLocalTelemetry.Models.MasterMode
+ROBdk97.ScLocalTelemetry.Models.MasterMode.Scm = 2 -> ROBdk97.ScLocalTelemetry.Models.MasterMode
+ROBdk97.ScLocalTelemetry.Models.MasterMode.Stealth = 3 -> ROBdk97.ScLocalTelemetry.Models.MasterMode
+ROBdk97.ScLocalTelemetry.Models.MasterMode.Unknown = 0 -> ROBdk97.ScLocalTelemetry.Models.MasterMode
+ROBdk97.ScLocalTelemetry.Models.MasterModeStatus
+ROBdk97.ScLocalTelemetry.Models.MasterModeStatus.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.MasterModeStatus!
+ROBdk97.ScLocalTelemetry.Models.MasterModeStatus.Deconstruct(out ROBdk97.ScLocalTelemetry.Models.MasterMode Mode, out bool Spooled) -> void
+ROBdk97.ScLocalTelemetry.Models.MasterModeStatus.Equals(ROBdk97.ScLocalTelemetry.Models.MasterModeStatus? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.MasterModeStatus.MasterModeStatus(ROBdk97.ScLocalTelemetry.Models.MasterMode Mode, bool Spooled) -> void
+ROBdk97.ScLocalTelemetry.Models.MasterModeStatus.Mode.get -> ROBdk97.ScLocalTelemetry.Models.MasterMode
+ROBdk97.ScLocalTelemetry.Models.MasterModeStatus.Mode.init -> void
+ROBdk97.ScLocalTelemetry.Models.MasterModeStatus.Spooled.get -> bool
+ROBdk97.ScLocalTelemetry.Models.MasterModeStatus.Spooled.init -> void
+ROBdk97.ScLocalTelemetry.Models.NetworkTelemetry
+ROBdk97.ScLocalTelemetry.Models.NetworkTelemetry.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.NetworkTelemetry!
+ROBdk97.ScLocalTelemetry.Models.NetworkTelemetry.BitsPerSecondIn.get -> uint
+ROBdk97.ScLocalTelemetry.Models.NetworkTelemetry.BitsPerSecondIn.init -> void
+ROBdk97.ScLocalTelemetry.Models.NetworkTelemetry.BitsPerSecondOut.get -> uint
+ROBdk97.ScLocalTelemetry.Models.NetworkTelemetry.BitsPerSecondOut.init -> void
+ROBdk97.ScLocalTelemetry.Models.NetworkTelemetry.Deconstruct(out float PingMs, out float PacketLossPercent, out uint BitsPerSecondIn, out uint BitsPerSecondOut) -> void
+ROBdk97.ScLocalTelemetry.Models.NetworkTelemetry.Equals(ROBdk97.ScLocalTelemetry.Models.NetworkTelemetry? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.NetworkTelemetry.NetworkTelemetry(float PingMs, float PacketLossPercent, uint BitsPerSecondIn, uint BitsPerSecondOut) -> void
+ROBdk97.ScLocalTelemetry.Models.NetworkTelemetry.PacketLossPercent.get -> float
+ROBdk97.ScLocalTelemetry.Models.NetworkTelemetry.PacketLossPercent.init -> void
+ROBdk97.ScLocalTelemetry.Models.NetworkTelemetry.PingMs.get -> float
+ROBdk97.ScLocalTelemetry.Models.NetworkTelemetry.PingMs.init -> void
+ROBdk97.ScLocalTelemetry.Models.OperatorMode
+ROBdk97.ScLocalTelemetry.Models.OperatorMode.Combat = 3 -> ROBdk97.ScLocalTelemetry.Models.OperatorMode
+ROBdk97.ScLocalTelemetry.Models.OperatorMode.Flight = 2 -> ROBdk97.ScLocalTelemetry.Models.OperatorMode
+ROBdk97.ScLocalTelemetry.Models.OperatorMode.Inactive = 1 -> ROBdk97.ScLocalTelemetry.Models.OperatorMode
+ROBdk97.ScLocalTelemetry.Models.OperatorMode.Mining = 7 -> ROBdk97.ScLocalTelemetry.Models.OperatorMode
+ROBdk97.ScLocalTelemetry.Models.OperatorMode.Missile = 5 -> ROBdk97.ScLocalTelemetry.Models.OperatorMode
+ROBdk97.ScLocalTelemetry.Models.OperatorMode.QuantumNavigation = 8 -> ROBdk97.ScLocalTelemetry.Models.OperatorMode
+ROBdk97.ScLocalTelemetry.Models.OperatorMode.Refuel = 9 -> ROBdk97.ScLocalTelemetry.Models.OperatorMode
+ROBdk97.ScLocalTelemetry.Models.OperatorMode.Salvage = 11 -> ROBdk97.ScLocalTelemetry.Models.OperatorMode
+ROBdk97.ScLocalTelemetry.Models.OperatorMode.Scanning = 6 -> ROBdk97.ScLocalTelemetry.Models.OperatorMode
+ROBdk97.ScLocalTelemetry.Models.OperatorMode.Turret = 4 -> ROBdk97.ScLocalTelemetry.Models.OperatorMode
+ROBdk97.ScLocalTelemetry.Models.OperatorMode.Unknown = 0 -> ROBdk97.ScLocalTelemetry.Models.OperatorMode
+ROBdk97.ScLocalTelemetry.Models.PowerStatus
+ROBdk97.ScLocalTelemetry.Models.PowerStatus.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.PowerStatus!
+ROBdk97.ScLocalTelemetry.Models.PowerStatus.Coolers.get -> bool
+ROBdk97.ScLocalTelemetry.Models.PowerStatus.Coolers.init -> void
+ROBdk97.ScLocalTelemetry.Models.PowerStatus.Deconstruct(out bool Powerplants, out bool Engines, out bool Weapons, out bool Coolers, out bool LifeSupport, out bool GravityGenerators, out bool Sensors, out bool ShieldGenerators, out bool ShieldEmitters) -> void
+ROBdk97.ScLocalTelemetry.Models.PowerStatus.Engines.get -> bool
+ROBdk97.ScLocalTelemetry.Models.PowerStatus.Engines.init -> void
+ROBdk97.ScLocalTelemetry.Models.PowerStatus.Equals(ROBdk97.ScLocalTelemetry.Models.PowerStatus? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.PowerStatus.GravityGenerators.get -> bool
+ROBdk97.ScLocalTelemetry.Models.PowerStatus.GravityGenerators.init -> void
+ROBdk97.ScLocalTelemetry.Models.PowerStatus.LifeSupport.get -> bool
+ROBdk97.ScLocalTelemetry.Models.PowerStatus.LifeSupport.init -> void
+ROBdk97.ScLocalTelemetry.Models.PowerStatus.Powerplants.get -> bool
+ROBdk97.ScLocalTelemetry.Models.PowerStatus.Powerplants.init -> void
+ROBdk97.ScLocalTelemetry.Models.PowerStatus.PowerStatus(bool Powerplants, bool Engines, bool Weapons, bool Coolers, bool LifeSupport, bool GravityGenerators, bool Sensors, bool ShieldGenerators, bool ShieldEmitters) -> void
+ROBdk97.ScLocalTelemetry.Models.PowerStatus.Sensors.get -> bool
+ROBdk97.ScLocalTelemetry.Models.PowerStatus.Sensors.init -> void
+ROBdk97.ScLocalTelemetry.Models.PowerStatus.ShieldEmitters.get -> bool
+ROBdk97.ScLocalTelemetry.Models.PowerStatus.ShieldEmitters.init -> void
+ROBdk97.ScLocalTelemetry.Models.PowerStatus.ShieldGenerators.get -> bool
+ROBdk97.ScLocalTelemetry.Models.PowerStatus.ShieldGenerators.init -> void
+ROBdk97.ScLocalTelemetry.Models.PowerStatus.Weapons.get -> bool
+ROBdk97.ScLocalTelemetry.Models.PowerStatus.Weapons.init -> void
+ROBdk97.ScLocalTelemetry.Models.QuantumTravelState
+ROBdk97.ScLocalTelemetry.Models.QuantumTravelState.Aligning = 3 -> ROBdk97.ScLocalTelemetry.Models.QuantumTravelState
+ROBdk97.ScLocalTelemetry.Models.QuantumTravelState.Cooldown = 5 -> ROBdk97.ScLocalTelemetry.Models.QuantumTravelState
+ROBdk97.ScLocalTelemetry.Models.QuantumTravelState.Idle = 2 -> ROBdk97.ScLocalTelemetry.Models.QuantumTravelState
+ROBdk97.ScLocalTelemetry.Models.QuantumTravelState.Off = 1 -> ROBdk97.ScLocalTelemetry.Models.QuantumTravelState
+ROBdk97.ScLocalTelemetry.Models.QuantumTravelState.Traveling = 4 -> ROBdk97.ScLocalTelemetry.Models.QuantumTravelState
+ROBdk97.ScLocalTelemetry.Models.QuantumTravelState.Unknown = 0 -> ROBdk97.ScLocalTelemetry.Models.QuantumTravelState
+ROBdk97.ScLocalTelemetry.Models.QuantumTravelTelemetry
+ROBdk97.ScLocalTelemetry.Models.QuantumTravelTelemetry.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.QuantumTravelTelemetry!
+ROBdk97.ScLocalTelemetry.Models.QuantumTravelTelemetry.CalibrationRatio.get -> float
+ROBdk97.ScLocalTelemetry.Models.QuantumTravelTelemetry.CalibrationRatio.init -> void
+ROBdk97.ScLocalTelemetry.Models.QuantumTravelTelemetry.Deconstruct(out ROBdk97.ScLocalTelemetry.Models.QuantumTravelState State, out float SpoolRatio, out float CalibrationRatio, out ROBdk97.ScLocalTelemetry.Models.TelemetryLocation? Destination, out float? EtaSeconds, out double? RemainingDistanceMeters) -> void
+ROBdk97.ScLocalTelemetry.Models.QuantumTravelTelemetry.Destination.get -> ROBdk97.ScLocalTelemetry.Models.TelemetryLocation?
+ROBdk97.ScLocalTelemetry.Models.QuantumTravelTelemetry.Destination.init -> void
+ROBdk97.ScLocalTelemetry.Models.QuantumTravelTelemetry.Equals(ROBdk97.ScLocalTelemetry.Models.QuantumTravelTelemetry? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.QuantumTravelTelemetry.EtaSeconds.get -> float?
+ROBdk97.ScLocalTelemetry.Models.QuantumTravelTelemetry.EtaSeconds.init -> void
+ROBdk97.ScLocalTelemetry.Models.QuantumTravelTelemetry.QuantumTravelTelemetry(ROBdk97.ScLocalTelemetry.Models.QuantumTravelState State, float SpoolRatio, float CalibrationRatio, ROBdk97.ScLocalTelemetry.Models.TelemetryLocation? Destination, float? EtaSeconds, double? RemainingDistanceMeters) -> void
+ROBdk97.ScLocalTelemetry.Models.QuantumTravelTelemetry.RemainingDistanceMeters.get -> double?
+ROBdk97.ScLocalTelemetry.Models.QuantumTravelTelemetry.RemainingDistanceMeters.init -> void
+ROBdk97.ScLocalTelemetry.Models.QuantumTravelTelemetry.SpoolRatio.get -> float
+ROBdk97.ScLocalTelemetry.Models.QuantumTravelTelemetry.SpoolRatio.init -> void
+ROBdk97.ScLocalTelemetry.Models.QuantumTravelTelemetry.State.get -> ROBdk97.ScLocalTelemetry.Models.QuantumTravelState
+ROBdk97.ScLocalTelemetry.Models.QuantumTravelTelemetry.State.init -> void
+ROBdk97.ScLocalTelemetry.Models.ServerTelemetry
+ROBdk97.ScLocalTelemetry.Models.ServerTelemetry.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.ServerTelemetry!
+ROBdk97.ScLocalTelemetry.Models.ServerTelemetry.Deconstruct(out float Fps, out float MinFrameTimeMs, out float MaxFrameTimeMs, out uint HitchCount) -> void
+ROBdk97.ScLocalTelemetry.Models.ServerTelemetry.Equals(ROBdk97.ScLocalTelemetry.Models.ServerTelemetry? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.ServerTelemetry.Fps.get -> float
+ROBdk97.ScLocalTelemetry.Models.ServerTelemetry.Fps.init -> void
+ROBdk97.ScLocalTelemetry.Models.ServerTelemetry.HitchCount.get -> uint
+ROBdk97.ScLocalTelemetry.Models.ServerTelemetry.HitchCount.init -> void
+ROBdk97.ScLocalTelemetry.Models.ServerTelemetry.MaxFrameTimeMs.get -> float
+ROBdk97.ScLocalTelemetry.Models.ServerTelemetry.MaxFrameTimeMs.init -> void
+ROBdk97.ScLocalTelemetry.Models.ServerTelemetry.MinFrameTimeMs.get -> float
+ROBdk97.ScLocalTelemetry.Models.ServerTelemetry.MinFrameTimeMs.init -> void
+ROBdk97.ScLocalTelemetry.Models.ServerTelemetry.ServerTelemetry(float Fps, float MinFrameTimeMs, float MaxFrameTimeMs, uint HitchCount) -> void
+ROBdk97.ScLocalTelemetry.Models.ShieldStatus
+ROBdk97.ScLocalTelemetry.Models.ShieldStatus.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.ShieldStatus!
+ROBdk97.ScLocalTelemetry.Models.ShieldStatus.Deconstruct(out float Level, out ROBdk97.ScLocalTelemetry.Models.ValueList<float>! Faces) -> void
+ROBdk97.ScLocalTelemetry.Models.ShieldStatus.Equals(ROBdk97.ScLocalTelemetry.Models.ShieldStatus? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.ShieldStatus.Faces.get -> ROBdk97.ScLocalTelemetry.Models.ValueList<float>!
+ROBdk97.ScLocalTelemetry.Models.ShieldStatus.Faces.init -> void
+ROBdk97.ScLocalTelemetry.Models.ShieldStatus.Level.get -> float
+ROBdk97.ScLocalTelemetry.Models.ShieldStatus.Level.init -> void
+ROBdk97.ScLocalTelemetry.Models.ShieldStatus.ShieldStatus(float Level, ROBdk97.ScLocalTelemetry.Models.ValueList<float>! Faces) -> void
+ROBdk97.ScLocalTelemetry.Models.TelemetryFrame
+ROBdk97.ScLocalTelemetry.Models.TelemetryFrame.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.TelemetryFrame!
+ROBdk97.ScLocalTelemetry.Models.TelemetryFrame.Actor.get -> ROBdk97.ScLocalTelemetry.Models.ActorTelemetry?
+ROBdk97.ScLocalTelemetry.Models.TelemetryFrame.Actor.init -> void
+ROBdk97.ScLocalTelemetry.Models.TelemetryFrame.Deconstruct(out System.DateTimeOffset ReceivedAt, out ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry? Vehicle, out ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry? Weapons, out ROBdk97.ScLocalTelemetry.Models.ValueList<ROBdk97.ScLocalTelemetry.Models.GameEventType>! Events, out ROBdk97.ScLocalTelemetry.Models.ActorTelemetry? Actor, out ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry? ForceFeedback, out ROBdk97.ScLocalTelemetry.Models.TurretTelemetry? Turret) -> void
+ROBdk97.ScLocalTelemetry.Models.TelemetryFrame.Equals(ROBdk97.ScLocalTelemetry.Models.TelemetryFrame? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.TelemetryFrame.Events.get -> ROBdk97.ScLocalTelemetry.Models.ValueList<ROBdk97.ScLocalTelemetry.Models.GameEventType>!
+ROBdk97.ScLocalTelemetry.Models.TelemetryFrame.Events.init -> void
+ROBdk97.ScLocalTelemetry.Models.TelemetryFrame.ForceFeedback.get -> ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry?
+ROBdk97.ScLocalTelemetry.Models.TelemetryFrame.ForceFeedback.init -> void
+ROBdk97.ScLocalTelemetry.Models.TelemetryFrame.Game.get -> ROBdk97.ScLocalTelemetry.Models.GameTelemetry?
+ROBdk97.ScLocalTelemetry.Models.TelemetryFrame.Game.init -> void
+ROBdk97.ScLocalTelemetry.Models.TelemetryFrame.Header.get -> ROBdk97.ScLocalTelemetry.Models.TelemetryHeader?
+ROBdk97.ScLocalTelemetry.Models.TelemetryFrame.Header.init -> void
+ROBdk97.ScLocalTelemetry.Models.TelemetryFrame.ReceivedAt.get -> System.DateTimeOffset
+ROBdk97.ScLocalTelemetry.Models.TelemetryFrame.ReceivedAt.init -> void
+ROBdk97.ScLocalTelemetry.Models.TelemetryFrame.TelemetryFrame(System.DateTimeOffset ReceivedAt, ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry? Vehicle, ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry? Weapons, ROBdk97.ScLocalTelemetry.Models.ValueList<ROBdk97.ScLocalTelemetry.Models.GameEventType>! Events, ROBdk97.ScLocalTelemetry.Models.ActorTelemetry? Actor, ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry? ForceFeedback, ROBdk97.ScLocalTelemetry.Models.TurretTelemetry? Turret) -> void
+ROBdk97.ScLocalTelemetry.Models.TelemetryFrame.Turret.get -> ROBdk97.ScLocalTelemetry.Models.TurretTelemetry?
+ROBdk97.ScLocalTelemetry.Models.TelemetryFrame.Turret.init -> void
+ROBdk97.ScLocalTelemetry.Models.TelemetryFrame.Vehicle.get -> ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry?
+ROBdk97.ScLocalTelemetry.Models.TelemetryFrame.Vehicle.init -> void
+ROBdk97.ScLocalTelemetry.Models.TelemetryFrame.Weapons.get -> ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry?
+ROBdk97.ScLocalTelemetry.Models.TelemetryFrame.Weapons.init -> void
+ROBdk97.ScLocalTelemetry.Models.TelemetryHeader
+ROBdk97.ScLocalTelemetry.Models.TelemetryHeader.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.TelemetryHeader!
+ROBdk97.ScLocalTelemetry.Models.TelemetryHeader.Deconstruct(out ulong Sequence, out long GameTimeUnixMilliseconds) -> void
+ROBdk97.ScLocalTelemetry.Models.TelemetryHeader.Equals(ROBdk97.ScLocalTelemetry.Models.TelemetryHeader? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.TelemetryHeader.GameTimeUnixMilliseconds.get -> long
+ROBdk97.ScLocalTelemetry.Models.TelemetryHeader.GameTimeUnixMilliseconds.init -> void
+ROBdk97.ScLocalTelemetry.Models.TelemetryHeader.Sequence.get -> ulong
+ROBdk97.ScLocalTelemetry.Models.TelemetryHeader.Sequence.init -> void
+ROBdk97.ScLocalTelemetry.Models.TelemetryHeader.TelemetryHeader(ulong Sequence, long GameTimeUnixMilliseconds) -> void
+ROBdk97.ScLocalTelemetry.Models.TelemetryLocation
+ROBdk97.ScLocalTelemetry.Models.TelemetryLocation.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.TelemetryLocation!
+ROBdk97.ScLocalTelemetry.Models.TelemetryLocation.Deconstruct(out string! Id, out string! DisplayName) -> void
+ROBdk97.ScLocalTelemetry.Models.TelemetryLocation.DisplayName.get -> string!
+ROBdk97.ScLocalTelemetry.Models.TelemetryLocation.DisplayName.init -> void
+ROBdk97.ScLocalTelemetry.Models.TelemetryLocation.Equals(ROBdk97.ScLocalTelemetry.Models.TelemetryLocation? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.TelemetryLocation.Id.get -> string!
+ROBdk97.ScLocalTelemetry.Models.TelemetryLocation.Id.init -> void
+ROBdk97.ScLocalTelemetry.Models.TelemetryLocation.TelemetryLocation(string! Id, string! DisplayName) -> void
+ROBdk97.ScLocalTelemetry.Models.TrackedContractTelemetry
+ROBdk97.ScLocalTelemetry.Models.TrackedContractTelemetry.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.TrackedContractTelemetry!
+ROBdk97.ScLocalTelemetry.Models.TrackedContractTelemetry.Deconstruct(out uint Revision, out ROBdk97.ScLocalTelemetry.Models.ContractTelemetry? Details) -> void
+ROBdk97.ScLocalTelemetry.Models.TrackedContractTelemetry.Details.get -> ROBdk97.ScLocalTelemetry.Models.ContractTelemetry?
+ROBdk97.ScLocalTelemetry.Models.TrackedContractTelemetry.Details.init -> void
+ROBdk97.ScLocalTelemetry.Models.TrackedContractTelemetry.Equals(ROBdk97.ScLocalTelemetry.Models.TrackedContractTelemetry? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.TrackedContractTelemetry.Revision.get -> uint
+ROBdk97.ScLocalTelemetry.Models.TrackedContractTelemetry.Revision.init -> void
+ROBdk97.ScLocalTelemetry.Models.TrackedContractTelemetry.TrackedContractTelemetry(uint Revision, ROBdk97.ScLocalTelemetry.Models.ContractTelemetry? Details) -> void
+ROBdk97.ScLocalTelemetry.Models.TurretTelemetry
+ROBdk97.ScLocalTelemetry.Models.TurretTelemetry.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.TurretTelemetry!
+ROBdk97.ScLocalTelemetry.Models.TurretTelemetry.Deconstruct(out bool LightAmplification) -> void
+ROBdk97.ScLocalTelemetry.Models.TurretTelemetry.Equals(ROBdk97.ScLocalTelemetry.Models.TurretTelemetry? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.TurretTelemetry.LightAmplification.get -> bool
+ROBdk97.ScLocalTelemetry.Models.TurretTelemetry.LightAmplification.init -> void
+ROBdk97.ScLocalTelemetry.Models.TurretTelemetry.TurretTelemetry(bool LightAmplification) -> void
+ROBdk97.ScLocalTelemetry.Models.ValueList<T>
+ROBdk97.ScLocalTelemetry.Models.ValueList<T>.Count.get -> int
+ROBdk97.ScLocalTelemetry.Models.ValueList<T>.Equals(ROBdk97.ScLocalTelemetry.Models.ValueList<T>? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.ValueList<T>.GetEnumerator() -> System.Collections.Generic.IEnumerator<T>!
+ROBdk97.ScLocalTelemetry.Models.ValueList<T>.this[int index].get -> T
+ROBdk97.ScLocalTelemetry.Models.ValueList<T>.ValueList(System.Collections.Generic.IEnumerable<T>! items) -> void
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry!
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.Annunciators.get -> ROBdk97.ScLocalTelemetry.Models.Annunciators?
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.Annunciators.init -> void
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.ClassName.get -> string!
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.ClassName.init -> void
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.Deconstruct(out string! Name, out string! ClassName, out string! Manufacturer, out ROBdk97.ScLocalTelemetry.Models.VehicleType Type, out bool LightsOn, out ROBdk97.ScLocalTelemetry.Models.DoorStatus? Doors, out ROBdk97.ScLocalTelemetry.Models.Annunciators? Annunciators, out ROBdk97.ScLocalTelemetry.Models.FlightTelemetry? Flight, out ROBdk97.ScLocalTelemetry.Models.PowerStatus? Power, out ROBdk97.ScLocalTelemetry.Models.ShieldStatus? Shields, out float Health, out ROBdk97.ScLocalTelemetry.Models.MasterModeStatus? MasterMode) -> void
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.Doors.get -> ROBdk97.ScLocalTelemetry.Models.DoorStatus?
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.Doors.init -> void
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.Equals(ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.Flight.get -> ROBdk97.ScLocalTelemetry.Models.FlightTelemetry?
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.Flight.init -> void
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.Health.get -> float
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.Health.init -> void
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.LightsOn.get -> bool
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.LightsOn.init -> void
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.Manufacturer.get -> string!
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.Manufacturer.init -> void
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.MasterMode.get -> ROBdk97.ScLocalTelemetry.Models.MasterModeStatus?
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.MasterMode.init -> void
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.Name.get -> string!
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.Name.init -> void
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.Power.get -> ROBdk97.ScLocalTelemetry.Models.PowerStatus?
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.Power.init -> void
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.QuantumTravel.get -> ROBdk97.ScLocalTelemetry.Models.QuantumTravelTelemetry?
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.QuantumTravel.init -> void
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.ReportedHealth.get -> float?
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.ReportedHealth.init -> void
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.Shields.get -> ROBdk97.ScLocalTelemetry.Models.ShieldStatus?
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.Shields.init -> void
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.Type.get -> ROBdk97.ScLocalTelemetry.Models.VehicleType
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.Type.init -> void
+ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.VehicleTelemetry(string! Name, string! ClassName, string! Manufacturer, ROBdk97.ScLocalTelemetry.Models.VehicleType Type, bool LightsOn, ROBdk97.ScLocalTelemetry.Models.DoorStatus? Doors, ROBdk97.ScLocalTelemetry.Models.Annunciators? Annunciators, ROBdk97.ScLocalTelemetry.Models.FlightTelemetry? Flight, ROBdk97.ScLocalTelemetry.Models.PowerStatus? Power, ROBdk97.ScLocalTelemetry.Models.ShieldStatus? Shields, float Health, ROBdk97.ScLocalTelemetry.Models.MasterModeStatus? MasterMode) -> void
+ROBdk97.ScLocalTelemetry.Models.VehicleType
+ROBdk97.ScLocalTelemetry.Models.VehicleType.Boat = 4 -> ROBdk97.ScLocalTelemetry.Models.VehicleType
+ROBdk97.ScLocalTelemetry.Models.VehicleType.Gravlev = 3 -> ROBdk97.ScLocalTelemetry.Models.VehicleType
+ROBdk97.ScLocalTelemetry.Models.VehicleType.Ground = 2 -> ROBdk97.ScLocalTelemetry.Models.VehicleType
+ROBdk97.ScLocalTelemetry.Models.VehicleType.Spaceship = 1 -> ROBdk97.ScLocalTelemetry.Models.VehicleType
+ROBdk97.ScLocalTelemetry.Models.VehicleType.Unknown = 0 -> ROBdk97.ScLocalTelemetry.Models.VehicleType
+ROBdk97.ScLocalTelemetry.Models.VideoMemoryTelemetry
+ROBdk97.ScLocalTelemetry.Models.VideoMemoryTelemetry.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.VideoMemoryTelemetry!
+ROBdk97.ScLocalTelemetry.Models.VideoMemoryTelemetry.BudgetMb.get -> uint
+ROBdk97.ScLocalTelemetry.Models.VideoMemoryTelemetry.BudgetMb.init -> void
+ROBdk97.ScLocalTelemetry.Models.VideoMemoryTelemetry.Deconstruct(out uint UsedMb, out uint BudgetMb) -> void
+ROBdk97.ScLocalTelemetry.Models.VideoMemoryTelemetry.Equals(ROBdk97.ScLocalTelemetry.Models.VideoMemoryTelemetry? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.VideoMemoryTelemetry.UsedMb.get -> uint
+ROBdk97.ScLocalTelemetry.Models.VideoMemoryTelemetry.UsedMb.init -> void
+ROBdk97.ScLocalTelemetry.Models.VideoMemoryTelemetry.VideoMemoryTelemetry(uint UsedMb, uint BudgetMb) -> void
+ROBdk97.ScLocalTelemetry.Models.Weapon
+ROBdk97.ScLocalTelemetry.Models.Weapon.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.Weapon!
+ROBdk97.ScLocalTelemetry.Models.Weapon.Deconstruct(out string! Name, out bool IsPowered, out bool ReadyToFire, out bool InPreset) -> void
+ROBdk97.ScLocalTelemetry.Models.Weapon.Equals(ROBdk97.ScLocalTelemetry.Models.Weapon? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.Weapon.InPreset.get -> bool
+ROBdk97.ScLocalTelemetry.Models.Weapon.InPreset.init -> void
+ROBdk97.ScLocalTelemetry.Models.Weapon.IsPowered.get -> bool
+ROBdk97.ScLocalTelemetry.Models.Weapon.IsPowered.init -> void
+ROBdk97.ScLocalTelemetry.Models.Weapon.Name.get -> string!
+ROBdk97.ScLocalTelemetry.Models.Weapon.Name.init -> void
+ROBdk97.ScLocalTelemetry.Models.Weapon.ReadyToFire.get -> bool
+ROBdk97.ScLocalTelemetry.Models.Weapon.ReadyToFire.init -> void
+ROBdk97.ScLocalTelemetry.Models.Weapon.Weapon(string! Name, bool IsPowered, bool ReadyToFire, bool InPreset) -> void
+ROBdk97.ScLocalTelemetry.Models.WeaponSettings
+ROBdk97.ScLocalTelemetry.Models.WeaponSettings.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.WeaponSettings!
+ROBdk97.ScLocalTelemetry.Models.WeaponSettings.Deconstruct(out bool FallbackConvergenceDistance, out bool MagnifiedUi, out bool PrecisionLines, out bool StaggeredFire, out bool UseLagPips, out bool UseSinglePips, out bool UseFadingPips, out bool GimbalsLocked) -> void
+ROBdk97.ScLocalTelemetry.Models.WeaponSettings.Equals(ROBdk97.ScLocalTelemetry.Models.WeaponSettings? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.WeaponSettings.FallbackConvergenceDistance.get -> bool
+ROBdk97.ScLocalTelemetry.Models.WeaponSettings.FallbackConvergenceDistance.init -> void
+ROBdk97.ScLocalTelemetry.Models.WeaponSettings.GimbalsLocked.get -> bool
+ROBdk97.ScLocalTelemetry.Models.WeaponSettings.GimbalsLocked.init -> void
+ROBdk97.ScLocalTelemetry.Models.WeaponSettings.MagnifiedUi.get -> bool
+ROBdk97.ScLocalTelemetry.Models.WeaponSettings.MagnifiedUi.init -> void
+ROBdk97.ScLocalTelemetry.Models.WeaponSettings.PrecisionLines.get -> bool
+ROBdk97.ScLocalTelemetry.Models.WeaponSettings.PrecisionLines.init -> void
+ROBdk97.ScLocalTelemetry.Models.WeaponSettings.StaggeredFire.get -> bool
+ROBdk97.ScLocalTelemetry.Models.WeaponSettings.StaggeredFire.init -> void
+ROBdk97.ScLocalTelemetry.Models.WeaponSettings.UseFadingPips.get -> bool
+ROBdk97.ScLocalTelemetry.Models.WeaponSettings.UseFadingPips.init -> void
+ROBdk97.ScLocalTelemetry.Models.WeaponSettings.UseLagPips.get -> bool
+ROBdk97.ScLocalTelemetry.Models.WeaponSettings.UseLagPips.init -> void
+ROBdk97.ScLocalTelemetry.Models.WeaponSettings.UseSinglePips.get -> bool
+ROBdk97.ScLocalTelemetry.Models.WeaponSettings.UseSinglePips.init -> void
+ROBdk97.ScLocalTelemetry.Models.WeaponSettings.WeaponSettings(bool FallbackConvergenceDistance, bool MagnifiedUi, bool PrecisionLines, bool StaggeredFire, bool UseLagPips, bool UseSinglePips, bool UseFadingPips, bool GimbalsLocked) -> void
+ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry
+ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry.<Clone>$() -> ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry!
+ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry.Countermeasures.get -> ROBdk97.ScLocalTelemetry.Models.ValueList<ROBdk97.ScLocalTelemetry.Models.Countermeasure!>!
+ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry.Countermeasures.init -> void
+ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry.Deconstruct(out ROBdk97.ScLocalTelemetry.Models.WeaponSettings? Settings, out uint PresetIndex, out string! PresetName, out ROBdk97.ScLocalTelemetry.Models.ValueList<ROBdk97.ScLocalTelemetry.Models.Weapon!>! Weapons, out ROBdk97.ScLocalTelemetry.Models.ValueList<ROBdk97.ScLocalTelemetry.Models.Countermeasure!>! Countermeasures) -> void
+ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry.Equals(ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry? other) -> bool
+ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry.PresetIndex.get -> uint
+ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry.PresetIndex.init -> void
+ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry.PresetName.get -> string!
+ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry.PresetName.init -> void
+ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry.Settings.get -> ROBdk97.ScLocalTelemetry.Models.WeaponSettings?
+ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry.Settings.init -> void
+ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry.Weapons.get -> ROBdk97.ScLocalTelemetry.Models.ValueList<ROBdk97.ScLocalTelemetry.Models.Weapon!>!
+ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry.Weapons.init -> void
+ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry.WeaponsTelemetry(ROBdk97.ScLocalTelemetry.Models.WeaponSettings? Settings, uint PresetIndex, string! PresetName, ROBdk97.ScLocalTelemetry.Models.ValueList<ROBdk97.ScLocalTelemetry.Models.Weapon!>! Weapons, ROBdk97.ScLocalTelemetry.Models.ValueList<ROBdk97.ScLocalTelemetry.Models.Countermeasure!>! Countermeasures) -> void
+ROBdk97.ScLocalTelemetry.Protocol.GameVersionCheck
+ROBdk97.ScLocalTelemetry.Protocol.GameVersionCheck.<Clone>$() -> ROBdk97.ScLocalTelemetry.Protocol.GameVersionCheck!
+ROBdk97.ScLocalTelemetry.Protocol.GameVersionCheck.BundledGameVersion.get -> System.Version!
+ROBdk97.ScLocalTelemetry.Protocol.GameVersionCheck.BundledGameVersion.init -> void
+ROBdk97.ScLocalTelemetry.Protocol.GameVersionCheck.Deconstruct(out System.Version! BundledGameVersion, out System.Version? GameVersion) -> void
+ROBdk97.ScLocalTelemetry.Protocol.GameVersionCheck.Equals(ROBdk97.ScLocalTelemetry.Protocol.GameVersionCheck? other) -> bool
+ROBdk97.ScLocalTelemetry.Protocol.GameVersionCheck.GameVersion.get -> System.Version?
+ROBdk97.ScLocalTelemetry.Protocol.GameVersionCheck.GameVersion.init -> void
+ROBdk97.ScLocalTelemetry.Protocol.GameVersionCheck.GameVersionCheck(System.Version! BundledGameVersion, System.Version? GameVersion) -> void
+ROBdk97.ScLocalTelemetry.Protocol.GameVersionCheck.IsMatch.get -> bool
+ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatch
+ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatch.<Clone>$() -> ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatch!
+ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatch.Deconstruct(out ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatchKind Kind, out string! Path, out long Number) -> void
+ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatch.Equals(ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatch? other) -> bool
+ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatch.Kind.get -> ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatchKind
+ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatch.Kind.init -> void
+ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatch.Number.get -> long
+ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatch.Number.init -> void
+ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatch.Path.get -> string!
+ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatch.Path.init -> void
+ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatch.SchemaMismatch(ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatchKind Kind, string! Path, long Number) -> void
+ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatchKind
+ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatchKind.ChangedFieldType = 2 -> ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatchKind
+ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatchKind.UnknownEnumValue = 1 -> ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatchKind
+ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatchKind.UnknownField = 0 -> ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatchKind
+ROBdk97.ScLocalTelemetry.Protocol.TelemetrySchema
+ROBdk97.ScLocalTelemetry.Setup.GameChannel
+ROBdk97.ScLocalTelemetry.Setup.GameChannel.<Clone>$() -> ROBdk97.ScLocalTelemetry.Setup.GameChannel!
+ROBdk97.ScLocalTelemetry.Setup.GameChannel.Deconstruct(out string! Name, out string! FolderPath, out string? Version) -> void
+ROBdk97.ScLocalTelemetry.Setup.GameChannel.Equals(ROBdk97.ScLocalTelemetry.Setup.GameChannel? other) -> bool
+ROBdk97.ScLocalTelemetry.Setup.GameChannel.ExecutablePath.get -> string!
+ROBdk97.ScLocalTelemetry.Setup.GameChannel.FolderPath.get -> string!
+ROBdk97.ScLocalTelemetry.Setup.GameChannel.FolderPath.init -> void
+ROBdk97.ScLocalTelemetry.Setup.GameChannel.GameChannel(string! Name, string! FolderPath, string? Version) -> void
+ROBdk97.ScLocalTelemetry.Setup.GameChannel.Name.get -> string!
+ROBdk97.ScLocalTelemetry.Setup.GameChannel.Name.init -> void
+ROBdk97.ScLocalTelemetry.Setup.GameChannel.UserCfgPath.get -> string!
+ROBdk97.ScLocalTelemetry.Setup.GameChannel.Version.get -> string?
+ROBdk97.ScLocalTelemetry.Setup.GameChannel.Version.init -> void
+ROBdk97.ScLocalTelemetry.Setup.StarCitizenInstallation
+ROBdk97.ScLocalTelemetry.Setup.StarCitizenInstallation.<Clone>$() -> ROBdk97.ScLocalTelemetry.Setup.StarCitizenInstallation!
+ROBdk97.ScLocalTelemetry.Setup.StarCitizenInstallation.Channels.get -> System.Collections.Generic.IReadOnlyList<ROBdk97.ScLocalTelemetry.Setup.GameChannel!>!
+ROBdk97.ScLocalTelemetry.Setup.StarCitizenInstallation.Channels.init -> void
+ROBdk97.ScLocalTelemetry.Setup.StarCitizenInstallation.Deconstruct(out string! RootPath, out System.Collections.Generic.IReadOnlyList<ROBdk97.ScLocalTelemetry.Setup.GameChannel!>! Channels) -> void
+ROBdk97.ScLocalTelemetry.Setup.StarCitizenInstallation.Equals(ROBdk97.ScLocalTelemetry.Setup.StarCitizenInstallation? other) -> bool
+ROBdk97.ScLocalTelemetry.Setup.StarCitizenInstallation.FindChannel(string! name) -> ROBdk97.ScLocalTelemetry.Setup.GameChannel?
+ROBdk97.ScLocalTelemetry.Setup.StarCitizenInstallation.RootPath.get -> string!
+ROBdk97.ScLocalTelemetry.Setup.StarCitizenInstallation.RootPath.init -> void
+ROBdk97.ScLocalTelemetry.Setup.StarCitizenInstallation.StarCitizenInstallation(string! RootPath, System.Collections.Generic.IReadOnlyList<ROBdk97.ScLocalTelemetry.Setup.GameChannel!>! Channels) -> void
+ROBdk97.ScLocalTelemetry.Setup.StarCitizenLocator
+ROBdk97.ScLocalTelemetry.Setup.TelemetrySetup
+ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupResult
+ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupResult.<Clone>$() -> ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupResult!
+ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupResult.BackupPath.get -> string?
+ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupResult.BackupPath.init -> void
+ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupResult.Deconstruct(out bool EnvironmentVariableChanged, out bool UserCfgChanged, out string? BackupPath) -> void
+ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupResult.EnvironmentVariableChanged.get -> bool
+ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupResult.EnvironmentVariableChanged.init -> void
+ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupResult.Equals(ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupResult? other) -> bool
+ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupResult.RestartRequired.get -> bool
+ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupResult.TelemetrySetupResult(bool EnvironmentVariableChanged, bool UserCfgChanged, string? BackupPath) -> void
+ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupResult.UserCfgChanged.get -> bool
+ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupResult.UserCfgChanged.init -> void
+ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupStatus
+ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupStatus.<Clone>$() -> ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupStatus!
+ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupStatus.Channel.get -> ROBdk97.ScLocalTelemetry.Setup.GameChannel!
+ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupStatus.Channel.init -> void
+ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupStatus.Deconstruct(out ROBdk97.ScLocalTelemetry.Setup.GameChannel! Channel, out bool EnvironmentVariableEnabled, out bool? UserCfgEnabled) -> void
+ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupStatus.EnvironmentVariableEnabled.get -> bool
+ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupStatus.EnvironmentVariableEnabled.init -> void
+ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupStatus.Equals(ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupStatus? other) -> bool
+ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupStatus.IsEnabled.get -> bool
+ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupStatus.TelemetrySetupStatus(ROBdk97.ScLocalTelemetry.Setup.GameChannel! Channel, bool EnvironmentVariableEnabled, bool? UserCfgEnabled) -> void
+ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupStatus.UserCfgEnabled.get -> bool?
+ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupStatus.UserCfgEnabled.init -> void
+ROBdk97.ScLocalTelemetry.Setup.UserCfgChange
+ROBdk97.ScLocalTelemetry.Setup.UserCfgChange.<Clone>$() -> ROBdk97.ScLocalTelemetry.Setup.UserCfgChange!
+ROBdk97.ScLocalTelemetry.Setup.UserCfgChange.BackupPath.get -> string?
+ROBdk97.ScLocalTelemetry.Setup.UserCfgChange.BackupPath.init -> void
+ROBdk97.ScLocalTelemetry.Setup.UserCfgChange.Changed.get -> bool
+ROBdk97.ScLocalTelemetry.Setup.UserCfgChange.Changed.init -> void
+ROBdk97.ScLocalTelemetry.Setup.UserCfgChange.Deconstruct(out bool Changed, out string? BackupPath) -> void
+ROBdk97.ScLocalTelemetry.Setup.UserCfgChange.Equals(ROBdk97.ScLocalTelemetry.Setup.UserCfgChange? other) -> bool
+ROBdk97.ScLocalTelemetry.Setup.UserCfgChange.UserCfgChange(bool Changed, string? BackupPath) -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryChange
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryChange.<Clone>$() -> ROBdk97.ScLocalTelemetry.Streaming.TelemetryChange!
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryChange.Deconstruct(out ROBdk97.ScLocalTelemetry.Streaming.TelemetrySections Sections, out ROBdk97.ScLocalTelemetry.Models.TelemetryFrame! Frame) -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryChange.Equals(ROBdk97.ScLocalTelemetry.Streaming.TelemetryChange? other) -> bool
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryChange.Frame.get -> ROBdk97.ScLocalTelemetry.Models.TelemetryFrame!
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryChange.Frame.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryChange.Sections.get -> ROBdk97.ScLocalTelemetry.Streaming.TelemetrySections
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryChange.Sections.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryChange.TelemetryChange(ROBdk97.ScLocalTelemetry.Streaming.TelemetrySections Sections, ROBdk97.ScLocalTelemetry.Models.TelemetryFrame! Frame) -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySections
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySections.Actor = 8 -> ROBdk97.ScLocalTelemetry.Streaming.TelemetrySections
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySections.Events = 4 -> ROBdk97.ScLocalTelemetry.Streaming.TelemetrySections
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySections.ForceFeedback = 16 -> ROBdk97.ScLocalTelemetry.Streaming.TelemetrySections
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySections.Game = 64 -> ROBdk97.ScLocalTelemetry.Streaming.TelemetrySections
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySections.None = 0 -> ROBdk97.ScLocalTelemetry.Streaming.TelemetrySections
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySections.Turret = 32 -> ROBdk97.ScLocalTelemetry.Streaming.TelemetrySections
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySections.Vehicle = 1 -> ROBdk97.ScLocalTelemetry.Streaming.TelemetrySections
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySections.Weapons = 2 -> ROBdk97.ScLocalTelemetry.Streaming.TelemetrySections
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySectionTimestamps
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySectionTimestamps.<Clone>$() -> ROBdk97.ScLocalTelemetry.Streaming.TelemetrySectionTimestamps!
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySectionTimestamps.Actor.get -> System.DateTimeOffset?
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySectionTimestamps.Actor.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySectionTimestamps.Equals(ROBdk97.ScLocalTelemetry.Streaming.TelemetrySectionTimestamps? other) -> bool
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySectionTimestamps.ForceFeedback.get -> System.DateTimeOffset?
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySectionTimestamps.ForceFeedback.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySectionTimestamps.Game.get -> System.DateTimeOffset?
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySectionTimestamps.Game.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySectionTimestamps.TelemetrySectionTimestamps() -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySectionTimestamps.Turret.get -> System.DateTimeOffset?
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySectionTimestamps.Turret.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySectionTimestamps.Vehicle.get -> System.DateTimeOffset?
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySectionTimestamps.Vehicle.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySectionTimestamps.Weapons.get -> System.DateTimeOffset?
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySectionTimestamps.Weapons.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySession
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySession.Client.get -> ROBdk97.ScLocalTelemetry.Client.StarCitizenTelemetryClient!
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySession.Current.get -> ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot!
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySession.DisposeAsync() -> System.Threading.Tasks.ValueTask
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySession.DynamicSchema.get -> ROBdk97.ScLocalTelemetry.Dynamic.DynamicTelemetrySchema?
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySession.DynamicSchema.set -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySession.GetActionsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<ROBdk97.ScLocalTelemetry.Actions.GameAction!>!>!
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySession.StartAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySession.StopAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySession.TelemetrySession(ROBdk97.ScLocalTelemetry.Client.StarCitizenTelemetryOptions? options = null, ROBdk97.ScLocalTelemetry.Dynamic.DynamicTelemetrySchema? dynamicSchema = null, System.TimeSpan? staleAfter = null, Microsoft.Extensions.Logging.ILogger? logger = null, System.TimeProvider? timeProvider = null, int watchBufferCapacity = 128) -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySession.TriggerActionAsync(string! actionName, System.TimeSpan? hold = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Actions.ActionResult!>!
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySession.WatchAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<ROBdk97.ScLocalTelemetry.Streaming.TelemetrySessionUpdate!>!
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySession.WatchStateAsync<T>(System.Func<ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot!, T>! selector, bool latestOnly = false, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<T>!
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySessionUpdate
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySessionUpdate.DynamicFrame.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object?>?
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySessionUpdate.DynamicSchema.get -> ROBdk97.ScLocalTelemetry.Dynamic.DynamicTelemetrySchema?
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySessionUpdate.Frame.get -> ROBdk97.ScLocalTelemetry.Models.TelemetryFrame?
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySessionUpdate.Snapshot.get -> ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot!
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.<Clone>$() -> ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot!
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.Actor.get -> ROBdk97.ScLocalTelemetry.Models.ActorTelemetry?
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.Actor.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.ClearedSections.get -> ROBdk97.ScLocalTelemetry.Streaming.TelemetrySections
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.ClearedSections.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.Deconstruct(out ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEventKind Status, out string? Reason, out System.DateTimeOffset? LastFrameAt, out ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry? Vehicle, out ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry? Weapons, out ROBdk97.ScLocalTelemetry.Models.ActorTelemetry? Actor, out ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry? ForceFeedback, out ROBdk97.ScLocalTelemetry.Models.TurretTelemetry? Turret, out ROBdk97.ScLocalTelemetry.Models.ValueList<ROBdk97.ScLocalTelemetry.Models.GameEventType>! Events) -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.Equals(ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot? other) -> bool
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.Events.get -> ROBdk97.ScLocalTelemetry.Models.ValueList<ROBdk97.ScLocalTelemetry.Models.GameEventType>!
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.Events.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.ForceFeedback.get -> ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry?
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.ForceFeedback.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.Game.get -> ROBdk97.ScLocalTelemetry.Models.GameTelemetry?
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.Game.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.Header.get -> ROBdk97.ScLocalTelemetry.Models.TelemetryHeader?
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.Header.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.IsFrame.get -> bool
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.IsFrame.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.LastFrameAt.get -> System.DateTimeOffset?
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.LastFrameAt.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.LastReceived.get -> ROBdk97.ScLocalTelemetry.Streaming.TelemetrySectionTimestamps!
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.LastReceived.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.Mismatch.get -> ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatch?
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.Mismatch.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.Reason.get -> string?
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.Reason.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.RetryDelay.get -> System.TimeSpan?
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.RetryDelay.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.StaleSections.get -> ROBdk97.ScLocalTelemetry.Streaming.TelemetrySections
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.StaleSections.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.Status.get -> ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEventKind
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.Status.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.TelemetrySnapshot(ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEventKind Status, string? Reason, System.DateTimeOffset? LastFrameAt, ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry? Vehicle, ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry? Weapons, ROBdk97.ScLocalTelemetry.Models.ActorTelemetry? Actor, ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry? ForceFeedback, ROBdk97.ScLocalTelemetry.Models.TurretTelemetry? Turret, ROBdk97.ScLocalTelemetry.Models.ValueList<ROBdk97.ScLocalTelemetry.Models.GameEventType>! Events) -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.Turret.get -> ROBdk97.ScLocalTelemetry.Models.TurretTelemetry?
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.Turret.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.Vehicle.get -> ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry?
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.Vehicle.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.Weapons.get -> ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry?
+ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.Weapons.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEvent
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEvent.<Clone>$() -> ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEvent!
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEvent.Deconstruct(out ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEventKind Kind, out ROBdk97.ScLocalTelemetry.Models.TelemetryFrame? Frame, out string? Reason, out ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatch? Mismatch) -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEvent.Equals(ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEvent? other) -> bool
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEvent.Frame.get -> ROBdk97.ScLocalTelemetry.Models.TelemetryFrame?
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEvent.Frame.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEvent.Kind.get -> ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEventKind
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEvent.Kind.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEvent.Mismatch.get -> ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatch?
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEvent.Mismatch.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEvent.Reason.get -> string?
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEvent.Reason.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEvent.RetryDelay.get -> System.TimeSpan?
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEvent.RetryDelay.init -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEvent.TelemetryStreamEvent(ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEventKind Kind, ROBdk97.ScLocalTelemetry.Models.TelemetryFrame? Frame = null, string? Reason = null, ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatch? Mismatch = null) -> void
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEventKind
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEventKind.Connected = 1 -> ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEventKind
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEventKind.Connecting = 0 -> ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEventKind
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEventKind.Disconnected = 3 -> ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEventKind
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEventKind.Faulted = 5 -> ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEventKind
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEventKind.Frame = 2 -> ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEventKind
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEventKind.SchemaMismatch = 4 -> ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEventKind
+ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamExtensions
+static ROBdk97.ScLocalTelemetry.Actions.ActionResult.operator !=(ROBdk97.ScLocalTelemetry.Actions.ActionResult? left, ROBdk97.ScLocalTelemetry.Actions.ActionResult? right) -> bool
+static ROBdk97.ScLocalTelemetry.Actions.ActionResult.operator ==(ROBdk97.ScLocalTelemetry.Actions.ActionResult? left, ROBdk97.ScLocalTelemetry.Actions.ActionResult? right) -> bool
+static ROBdk97.ScLocalTelemetry.Actions.GameAction.operator !=(ROBdk97.ScLocalTelemetry.Actions.GameAction? left, ROBdk97.ScLocalTelemetry.Actions.GameAction? right) -> bool
+static ROBdk97.ScLocalTelemetry.Actions.GameAction.operator ==(ROBdk97.ScLocalTelemetry.Actions.GameAction? left, ROBdk97.ScLocalTelemetry.Actions.GameAction? right) -> bool
+static ROBdk97.ScLocalTelemetry.Actions.GameActionExtensions.FlightReadyAsync(this ROBdk97.ScLocalTelemetry.Client.ITelemetryClient! client, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Actions.ActionResult!>!
+static ROBdk97.ScLocalTelemetry.Actions.GameActionExtensions.RadarPingAsync(this ROBdk97.ScLocalTelemetry.Client.ITelemetryClient! client, System.TimeSpan? hold = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Actions.ActionResult!>!
+static ROBdk97.ScLocalTelemetry.Actions.GameActionExtensions.SetDecoupledAsync(this ROBdk97.ScLocalTelemetry.Client.ITelemetryClient! client, bool decoupled, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Actions.ActionResult!>!
+static ROBdk97.ScLocalTelemetry.Actions.GameActionExtensions.SetDoorsLockedAsync(this ROBdk97.ScLocalTelemetry.Client.ITelemetryClient! client, bool locked, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Actions.ActionResult!>!
+static ROBdk97.ScLocalTelemetry.Actions.GameActionExtensions.SetDoorsOpenAsync(this ROBdk97.ScLocalTelemetry.Client.ITelemetryClient! client, bool open, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Actions.ActionResult!>!
+static ROBdk97.ScLocalTelemetry.Actions.GameActionExtensions.SetGSafeAsync(this ROBdk97.ScLocalTelemetry.Client.ITelemetryClient! client, bool on, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Actions.ActionResult!>!
+static ROBdk97.ScLocalTelemetry.Actions.GameActionExtensions.SetLandingGearAsync(this ROBdk97.ScLocalTelemetry.Client.ITelemetryClient! client, bool deployed, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Actions.ActionResult!>!
+static ROBdk97.ScLocalTelemetry.Actions.GameActionExtensions.SetLightAmplificationAsync(this ROBdk97.ScLocalTelemetry.Client.ITelemetryClient! client, bool on, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Actions.ActionResult!>!
+static ROBdk97.ScLocalTelemetry.Actions.GameActionExtensions.SetLightsAsync(this ROBdk97.ScLocalTelemetry.Client.ITelemetryClient! client, bool on, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Actions.ActionResult!>!
+static ROBdk97.ScLocalTelemetry.Actions.GameActionExtensions.SetMasterModeAsync(this ROBdk97.ScLocalTelemetry.Client.ITelemetryClient! client, ROBdk97.ScLocalTelemetry.Models.MasterMode mode, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Actions.ActionResult!>!
+static ROBdk97.ScLocalTelemetry.Actions.GameActionExtensions.SetPowerAsync(this ROBdk97.ScLocalTelemetry.Client.ITelemetryClient! client, bool on, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Actions.ActionResult!>!
+static ROBdk97.ScLocalTelemetry.Actions.GameActionExtensions.SetProximityAssistAsync(this ROBdk97.ScLocalTelemetry.Client.ITelemetryClient! client, bool on, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Actions.ActionResult!>!
+static ROBdk97.ScLocalTelemetry.Actions.GameActionExtensions.SetShieldPowerAsync(this ROBdk97.ScLocalTelemetry.Client.ITelemetryClient! client, bool on, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Actions.ActionResult!>!
+static ROBdk97.ScLocalTelemetry.Actions.GameActionExtensions.SetThrusterPowerAsync(this ROBdk97.ScLocalTelemetry.Client.ITelemetryClient! client, bool on, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Actions.ActionResult!>!
+static ROBdk97.ScLocalTelemetry.Actions.GameActionExtensions.SetVtolAsync(this ROBdk97.ScLocalTelemetry.Client.ITelemetryClient! client, bool on, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Actions.ActionResult!>!
+static ROBdk97.ScLocalTelemetry.Actions.GameActionExtensions.SetWeaponPowerAsync(this ROBdk97.ScLocalTelemetry.Client.ITelemetryClient! client, bool on, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Actions.ActionResult!>!
+static ROBdk97.ScLocalTelemetry.Actions.GameActionExtensions.ToggleLightsAsync(this ROBdk97.ScLocalTelemetry.Client.ITelemetryClient! client, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Actions.ActionResult!>!
+static ROBdk97.ScLocalTelemetry.Actions.GameActionExtensions.ToggleQuantumDriveAsync(this ROBdk97.ScLocalTelemetry.Client.ITelemetryClient! client, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Actions.ActionResult!>!
+static ROBdk97.ScLocalTelemetry.Actions.GameToggles.Known.get -> ROBdk97.ScLocalTelemetry.Models.ValueList<ROBdk97.ScLocalTelemetry.Actions.GameToggle!>!
+static ROBdk97.ScLocalTelemetry.Client.StarCitizenTelemetryClient.DefaultAddress.get -> System.Uri!
+static ROBdk97.ScLocalTelemetry.Client.TelemetryClientExtensions.FindActionsAsync(this ROBdk97.ScLocalTelemetry.Client.ITelemetryClient! client, string? category = null, bool? holdable = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<ROBdk97.ScLocalTelemetry.Actions.GameAction!>!>!
+static ROBdk97.ScLocalTelemetry.Client.TelemetryClientExtensions.ReadTelemetryWithReconnectAsync(this ROBdk97.ScLocalTelemetry.Client.ITelemetryClient! client, System.TimeSpan? retryDelay = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<ROBdk97.ScLocalTelemetry.Models.TelemetryFrame!>!
+static ROBdk97.ScLocalTelemetry.Client.TelemetryClientExtensions.TriggerKnownActionAsync(this ROBdk97.ScLocalTelemetry.Client.ITelemetryClient! client, string! actionName, System.TimeSpan? hold = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Actions.ActionResult!>!
+static ROBdk97.ScLocalTelemetry.Client.TelemetryServiceCollectionExtensions.AddStarCitizenTelemetry(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<ROBdk97.ScLocalTelemetry.Client.StarCitizenTelemetryOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static ROBdk97.ScLocalTelemetry.Dynamic.DynamicTelemetrySchema.FromChannelAsync(string! channel, string? installationPath = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Dynamic.DynamicTelemetrySchema!>!
+static ROBdk97.ScLocalTelemetry.Dynamic.DynamicTelemetrySchema.FromExecutable(string! executablePath) -> ROBdk97.ScLocalTelemetry.Dynamic.DynamicTelemetrySchema!
+static ROBdk97.ScLocalTelemetry.GameActions.Known.get -> System.Collections.Generic.IReadOnlyList<ROBdk97.ScLocalTelemetry.Actions.GameAction!>!
+static ROBdk97.ScLocalTelemetry.Models.ActorEnvironment.operator !=(ROBdk97.ScLocalTelemetry.Models.ActorEnvironment? left, ROBdk97.ScLocalTelemetry.Models.ActorEnvironment? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.ActorEnvironment.operator ==(ROBdk97.ScLocalTelemetry.Models.ActorEnvironment? left, ROBdk97.ScLocalTelemetry.Models.ActorEnvironment? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.ActorLocationTelemetry.operator !=(ROBdk97.ScLocalTelemetry.Models.ActorLocationTelemetry? left, ROBdk97.ScLocalTelemetry.Models.ActorLocationTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.ActorLocationTelemetry.operator ==(ROBdk97.ScLocalTelemetry.Models.ActorLocationTelemetry? left, ROBdk97.ScLocalTelemetry.Models.ActorLocationTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.ActorStatus.operator !=(ROBdk97.ScLocalTelemetry.Models.ActorStatus? left, ROBdk97.ScLocalTelemetry.Models.ActorStatus? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.ActorStatus.operator ==(ROBdk97.ScLocalTelemetry.Models.ActorStatus? left, ROBdk97.ScLocalTelemetry.Models.ActorStatus? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.ActorTelemetry.operator !=(ROBdk97.ScLocalTelemetry.Models.ActorTelemetry? left, ROBdk97.ScLocalTelemetry.Models.ActorTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.ActorTelemetry.operator ==(ROBdk97.ScLocalTelemetry.Models.ActorTelemetry? left, ROBdk97.ScLocalTelemetry.Models.ActorTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.ActorVitals.operator !=(ROBdk97.ScLocalTelemetry.Models.ActorVitals? left, ROBdk97.ScLocalTelemetry.Models.ActorVitals? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.ActorVitals.operator ==(ROBdk97.ScLocalTelemetry.Models.ActorVitals? left, ROBdk97.ScLocalTelemetry.Models.ActorVitals? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.Annunciators.operator !=(ROBdk97.ScLocalTelemetry.Models.Annunciators? left, ROBdk97.ScLocalTelemetry.Models.Annunciators? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.Annunciators.operator ==(ROBdk97.ScLocalTelemetry.Models.Annunciators? left, ROBdk97.ScLocalTelemetry.Models.Annunciators? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.Availability.operator !=(ROBdk97.ScLocalTelemetry.Models.Availability? left, ROBdk97.ScLocalTelemetry.Models.Availability? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.Availability.operator ==(ROBdk97.ScLocalTelemetry.Models.Availability? left, ROBdk97.ScLocalTelemetry.Models.Availability? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.AxisFeedback.operator !=(ROBdk97.ScLocalTelemetry.Models.AxisFeedback? left, ROBdk97.ScLocalTelemetry.Models.AxisFeedback? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.AxisFeedback.operator ==(ROBdk97.ScLocalTelemetry.Models.AxisFeedback? left, ROBdk97.ScLocalTelemetry.Models.AxisFeedback? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.BoostStatus.operator !=(ROBdk97.ScLocalTelemetry.Models.BoostStatus? left, ROBdk97.ScLocalTelemetry.Models.BoostStatus? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.BoostStatus.operator ==(ROBdk97.ScLocalTelemetry.Models.BoostStatus? left, ROBdk97.ScLocalTelemetry.Models.BoostStatus? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.ContractTelemetry.operator !=(ROBdk97.ScLocalTelemetry.Models.ContractTelemetry? left, ROBdk97.ScLocalTelemetry.Models.ContractTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.ContractTelemetry.operator ==(ROBdk97.ScLocalTelemetry.Models.ContractTelemetry? left, ROBdk97.ScLocalTelemetry.Models.ContractTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.Countermeasure.operator !=(ROBdk97.ScLocalTelemetry.Models.Countermeasure? left, ROBdk97.ScLocalTelemetry.Models.Countermeasure? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.Countermeasure.operator ==(ROBdk97.ScLocalTelemetry.Models.Countermeasure? left, ROBdk97.ScLocalTelemetry.Models.Countermeasure? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.DoorStatus.operator !=(ROBdk97.ScLocalTelemetry.Models.DoorStatus? left, ROBdk97.ScLocalTelemetry.Models.DoorStatus? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.DoorStatus.operator ==(ROBdk97.ScLocalTelemetry.Models.DoorStatus? left, ROBdk97.ScLocalTelemetry.Models.DoorStatus? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.FeedbackAxes.operator !=(ROBdk97.ScLocalTelemetry.Models.FeedbackAxes? left, ROBdk97.ScLocalTelemetry.Models.FeedbackAxes? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.FeedbackAxes.operator ==(ROBdk97.ScLocalTelemetry.Models.FeedbackAxes? left, ROBdk97.ScLocalTelemetry.Models.FeedbackAxes? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.FlightInstruments.operator !=(ROBdk97.ScLocalTelemetry.Models.FlightInstruments? left, ROBdk97.ScLocalTelemetry.Models.FlightInstruments? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.FlightInstruments.operator ==(ROBdk97.ScLocalTelemetry.Models.FlightInstruments? left, ROBdk97.ScLocalTelemetry.Models.FlightInstruments? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.FlightSettings.operator !=(ROBdk97.ScLocalTelemetry.Models.FlightSettings? left, ROBdk97.ScLocalTelemetry.Models.FlightSettings? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.FlightSettings.operator ==(ROBdk97.ScLocalTelemetry.Models.FlightSettings? left, ROBdk97.ScLocalTelemetry.Models.FlightSettings? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.FlightTelemetry.operator !=(ROBdk97.ScLocalTelemetry.Models.FlightTelemetry? left, ROBdk97.ScLocalTelemetry.Models.FlightTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.FlightTelemetry.operator ==(ROBdk97.ScLocalTelemetry.Models.FlightTelemetry? left, ROBdk97.ScLocalTelemetry.Models.FlightTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry.operator !=(ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry? left, ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry.operator ==(ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry? left, ROBdk97.ScLocalTelemetry.Models.ForceFeedbackTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.operator !=(ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry? left, ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry.operator ==(ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry? left, ROBdk97.ScLocalTelemetry.Models.GameDebugTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.GameTelemetry.operator !=(ROBdk97.ScLocalTelemetry.Models.GameTelemetry? left, ROBdk97.ScLocalTelemetry.Models.GameTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.GameTelemetry.operator ==(ROBdk97.ScLocalTelemetry.Models.GameTelemetry? left, ROBdk97.ScLocalTelemetry.Models.GameTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.Gauge.operator !=(ROBdk97.ScLocalTelemetry.Models.Gauge? left, ROBdk97.ScLocalTelemetry.Models.Gauge? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.Gauge.operator ==(ROBdk97.ScLocalTelemetry.Models.Gauge? left, ROBdk97.ScLocalTelemetry.Models.Gauge? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.MasterModeStatus.operator !=(ROBdk97.ScLocalTelemetry.Models.MasterModeStatus? left, ROBdk97.ScLocalTelemetry.Models.MasterModeStatus? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.MasterModeStatus.operator ==(ROBdk97.ScLocalTelemetry.Models.MasterModeStatus? left, ROBdk97.ScLocalTelemetry.Models.MasterModeStatus? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.NetworkTelemetry.operator !=(ROBdk97.ScLocalTelemetry.Models.NetworkTelemetry? left, ROBdk97.ScLocalTelemetry.Models.NetworkTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.NetworkTelemetry.operator ==(ROBdk97.ScLocalTelemetry.Models.NetworkTelemetry? left, ROBdk97.ScLocalTelemetry.Models.NetworkTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.PowerStatus.operator !=(ROBdk97.ScLocalTelemetry.Models.PowerStatus? left, ROBdk97.ScLocalTelemetry.Models.PowerStatus? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.PowerStatus.operator ==(ROBdk97.ScLocalTelemetry.Models.PowerStatus? left, ROBdk97.ScLocalTelemetry.Models.PowerStatus? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.QuantumTravelTelemetry.operator !=(ROBdk97.ScLocalTelemetry.Models.QuantumTravelTelemetry? left, ROBdk97.ScLocalTelemetry.Models.QuantumTravelTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.QuantumTravelTelemetry.operator ==(ROBdk97.ScLocalTelemetry.Models.QuantumTravelTelemetry? left, ROBdk97.ScLocalTelemetry.Models.QuantumTravelTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.ServerTelemetry.operator !=(ROBdk97.ScLocalTelemetry.Models.ServerTelemetry? left, ROBdk97.ScLocalTelemetry.Models.ServerTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.ServerTelemetry.operator ==(ROBdk97.ScLocalTelemetry.Models.ServerTelemetry? left, ROBdk97.ScLocalTelemetry.Models.ServerTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.ShieldStatus.operator !=(ROBdk97.ScLocalTelemetry.Models.ShieldStatus? left, ROBdk97.ScLocalTelemetry.Models.ShieldStatus? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.ShieldStatus.operator ==(ROBdk97.ScLocalTelemetry.Models.ShieldStatus? left, ROBdk97.ScLocalTelemetry.Models.ShieldStatus? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.TelemetryFrame.operator !=(ROBdk97.ScLocalTelemetry.Models.TelemetryFrame? left, ROBdk97.ScLocalTelemetry.Models.TelemetryFrame? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.TelemetryFrame.operator ==(ROBdk97.ScLocalTelemetry.Models.TelemetryFrame? left, ROBdk97.ScLocalTelemetry.Models.TelemetryFrame? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.TelemetryHeader.operator !=(ROBdk97.ScLocalTelemetry.Models.TelemetryHeader? left, ROBdk97.ScLocalTelemetry.Models.TelemetryHeader? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.TelemetryHeader.operator ==(ROBdk97.ScLocalTelemetry.Models.TelemetryHeader? left, ROBdk97.ScLocalTelemetry.Models.TelemetryHeader? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.TelemetryLocation.operator !=(ROBdk97.ScLocalTelemetry.Models.TelemetryLocation? left, ROBdk97.ScLocalTelemetry.Models.TelemetryLocation? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.TelemetryLocation.operator ==(ROBdk97.ScLocalTelemetry.Models.TelemetryLocation? left, ROBdk97.ScLocalTelemetry.Models.TelemetryLocation? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.TrackedContractTelemetry.operator !=(ROBdk97.ScLocalTelemetry.Models.TrackedContractTelemetry? left, ROBdk97.ScLocalTelemetry.Models.TrackedContractTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.TrackedContractTelemetry.operator ==(ROBdk97.ScLocalTelemetry.Models.TrackedContractTelemetry? left, ROBdk97.ScLocalTelemetry.Models.TrackedContractTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.TurretTelemetry.operator !=(ROBdk97.ScLocalTelemetry.Models.TurretTelemetry? left, ROBdk97.ScLocalTelemetry.Models.TurretTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.TurretTelemetry.operator ==(ROBdk97.ScLocalTelemetry.Models.TurretTelemetry? left, ROBdk97.ScLocalTelemetry.Models.TurretTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.ValueList<T>.Empty.get -> ROBdk97.ScLocalTelemetry.Models.ValueList<T>!
+static ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.operator !=(ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry? left, ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry.operator ==(ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry? left, ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.VideoMemoryTelemetry.operator !=(ROBdk97.ScLocalTelemetry.Models.VideoMemoryTelemetry? left, ROBdk97.ScLocalTelemetry.Models.VideoMemoryTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.VideoMemoryTelemetry.operator ==(ROBdk97.ScLocalTelemetry.Models.VideoMemoryTelemetry? left, ROBdk97.ScLocalTelemetry.Models.VideoMemoryTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.Weapon.operator !=(ROBdk97.ScLocalTelemetry.Models.Weapon? left, ROBdk97.ScLocalTelemetry.Models.Weapon? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.Weapon.operator ==(ROBdk97.ScLocalTelemetry.Models.Weapon? left, ROBdk97.ScLocalTelemetry.Models.Weapon? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.WeaponSettings.operator !=(ROBdk97.ScLocalTelemetry.Models.WeaponSettings? left, ROBdk97.ScLocalTelemetry.Models.WeaponSettings? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.WeaponSettings.operator ==(ROBdk97.ScLocalTelemetry.Models.WeaponSettings? left, ROBdk97.ScLocalTelemetry.Models.WeaponSettings? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry.operator !=(ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry? left, ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry.operator ==(ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry? left, ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry? right) -> bool
+static ROBdk97.ScLocalTelemetry.Protocol.GameVersionCheck.operator !=(ROBdk97.ScLocalTelemetry.Protocol.GameVersionCheck? left, ROBdk97.ScLocalTelemetry.Protocol.GameVersionCheck? right) -> bool
+static ROBdk97.ScLocalTelemetry.Protocol.GameVersionCheck.operator ==(ROBdk97.ScLocalTelemetry.Protocol.GameVersionCheck? left, ROBdk97.ScLocalTelemetry.Protocol.GameVersionCheck? right) -> bool
+static ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatch.operator !=(ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatch? left, ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatch? right) -> bool
+static ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatch.operator ==(ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatch? left, ROBdk97.ScLocalTelemetry.Protocol.SchemaMismatch? right) -> bool
+static ROBdk97.ScLocalTelemetry.Protocol.TelemetrySchema.BundledGameVersion.get -> System.Version!
+static ROBdk97.ScLocalTelemetry.Protocol.TelemetrySchema.CheckGameVersion(ROBdk97.ScLocalTelemetry.Setup.GameChannel! channel) -> ROBdk97.ScLocalTelemetry.Protocol.GameVersionCheck!
+static ROBdk97.ScLocalTelemetry.Setup.GameChannel.operator !=(ROBdk97.ScLocalTelemetry.Setup.GameChannel? left, ROBdk97.ScLocalTelemetry.Setup.GameChannel? right) -> bool
+static ROBdk97.ScLocalTelemetry.Setup.GameChannel.operator ==(ROBdk97.ScLocalTelemetry.Setup.GameChannel? left, ROBdk97.ScLocalTelemetry.Setup.GameChannel? right) -> bool
+static ROBdk97.ScLocalTelemetry.Setup.StarCitizenInstallation.operator !=(ROBdk97.ScLocalTelemetry.Setup.StarCitizenInstallation? left, ROBdk97.ScLocalTelemetry.Setup.StarCitizenInstallation? right) -> bool
+static ROBdk97.ScLocalTelemetry.Setup.StarCitizenInstallation.operator ==(ROBdk97.ScLocalTelemetry.Setup.StarCitizenInstallation? left, ROBdk97.ScLocalTelemetry.Setup.StarCitizenInstallation? right) -> bool
+static ROBdk97.ScLocalTelemetry.Setup.StarCitizenLocator.FindAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Setup.StarCitizenInstallation?>!
+static ROBdk97.ScLocalTelemetry.Setup.StarCitizenLocator.FromPath(string! path, System.Collections.Generic.IReadOnlyDictionary<string!, string!>? versions = null) -> ROBdk97.ScLocalTelemetry.Setup.StarCitizenInstallation?
+static ROBdk97.ScLocalTelemetry.Setup.TelemetrySetup.Disable(ROBdk97.ScLocalTelemetry.Setup.GameChannel! channel, bool removeEnvironmentVariable = false) -> ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupResult!
+static ROBdk97.ScLocalTelemetry.Setup.TelemetrySetup.DisableAsync(string! channelName, string? installPath = null, bool removeEnvironmentVariable = false, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupResult!>!
+static ROBdk97.ScLocalTelemetry.Setup.TelemetrySetup.Enable(ROBdk97.ScLocalTelemetry.Setup.GameChannel! channel) -> ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupResult!
+static ROBdk97.ScLocalTelemetry.Setup.TelemetrySetup.EnableAsync(string! channelName, string? installPath = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupResult!>!
+static ROBdk97.ScLocalTelemetry.Setup.TelemetrySetup.GetStatus(ROBdk97.ScLocalTelemetry.Setup.GameChannel! channel) -> ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupStatus!
+static ROBdk97.ScLocalTelemetry.Setup.TelemetrySetup.GetStatusAsync(string? installPath = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupStatus!>!>!
+static ROBdk97.ScLocalTelemetry.Setup.TelemetrySetup.IsEnvironmentVariableEnabled() -> bool
+static ROBdk97.ScLocalTelemetry.Setup.TelemetrySetup.ReadUserCfg(string! userCfgPath) -> bool?
+static ROBdk97.ScLocalTelemetry.Setup.TelemetrySetup.SetEnvironmentVariable(bool enabled) -> bool
+static ROBdk97.ScLocalTelemetry.Setup.TelemetrySetup.WriteUserCfg(string! userCfgPath, bool enabled) -> ROBdk97.ScLocalTelemetry.Setup.UserCfgChange!
+static ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupResult.operator !=(ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupResult? left, ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupResult? right) -> bool
+static ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupResult.operator ==(ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupResult? left, ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupResult? right) -> bool
+static ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupStatus.operator !=(ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupStatus? left, ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupStatus? right) -> bool
+static ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupStatus.operator ==(ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupStatus? left, ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupStatus? right) -> bool
+static ROBdk97.ScLocalTelemetry.Setup.UserCfgChange.operator !=(ROBdk97.ScLocalTelemetry.Setup.UserCfgChange? left, ROBdk97.ScLocalTelemetry.Setup.UserCfgChange? right) -> bool
+static ROBdk97.ScLocalTelemetry.Setup.UserCfgChange.operator ==(ROBdk97.ScLocalTelemetry.Setup.UserCfgChange? left, ROBdk97.ScLocalTelemetry.Setup.UserCfgChange? right) -> bool
+static ROBdk97.ScLocalTelemetry.Streaming.TelemetryChange.operator !=(ROBdk97.ScLocalTelemetry.Streaming.TelemetryChange? left, ROBdk97.ScLocalTelemetry.Streaming.TelemetryChange? right) -> bool
+static ROBdk97.ScLocalTelemetry.Streaming.TelemetryChange.operator ==(ROBdk97.ScLocalTelemetry.Streaming.TelemetryChange? left, ROBdk97.ScLocalTelemetry.Streaming.TelemetryChange? right) -> bool
+static ROBdk97.ScLocalTelemetry.Streaming.TelemetrySectionTimestamps.operator !=(ROBdk97.ScLocalTelemetry.Streaming.TelemetrySectionTimestamps? left, ROBdk97.ScLocalTelemetry.Streaming.TelemetrySectionTimestamps? right) -> bool
+static ROBdk97.ScLocalTelemetry.Streaming.TelemetrySectionTimestamps.operator ==(ROBdk97.ScLocalTelemetry.Streaming.TelemetrySectionTimestamps? left, ROBdk97.ScLocalTelemetry.Streaming.TelemetrySectionTimestamps? right) -> bool
+static ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.operator !=(ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot? left, ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot? right) -> bool
+static ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot.operator ==(ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot? left, ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot? right) -> bool
+static ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEvent.operator !=(ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEvent? left, ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEvent? right) -> bool
+static ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEvent.operator ==(ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEvent? left, ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamEvent? right) -> bool
+static ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamExtensions.Actors(this System.Collections.Generic.IAsyncEnumerable<ROBdk97.ScLocalTelemetry.Models.TelemetryFrame!>! frames, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<ROBdk97.ScLocalTelemetry.Models.ActorTelemetry!>!
+static ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamExtensions.GameEvents(this System.Collections.Generic.IAsyncEnumerable<ROBdk97.ScLocalTelemetry.Models.TelemetryFrame!>! frames, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<ROBdk97.ScLocalTelemetry.Models.GameEventType>!
+static ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamExtensions.ObserveChanges(this System.Collections.Generic.IAsyncEnumerable<ROBdk97.ScLocalTelemetry.Models.TelemetryFrame!>! frames, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<ROBdk97.ScLocalTelemetry.Streaming.TelemetryChange!>!
+static ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamExtensions.Vehicles(this System.Collections.Generic.IAsyncEnumerable<ROBdk97.ScLocalTelemetry.Models.TelemetryFrame!>! frames, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry!>!
+static ROBdk97.ScLocalTelemetry.Streaming.TelemetryStreamExtensions.Weapons(this System.Collections.Generic.IAsyncEnumerable<ROBdk97.ScLocalTelemetry.Models.TelemetryFrame!>! frames, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry!>!

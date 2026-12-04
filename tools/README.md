@@ -1,8 +1,14 @@
 # Tools
 
+`Update-Proto.ps1` and `Update-Actions.ps1` require PowerShell 7 or later and
+the .NET 11 SDK (their projects target `net11.0`). The default, uncached
+`Update-Proto.ps1` setup also requires Python 3.
+
 ## Update-Proto.ps1
 
-Updates `src\StarCitizen.LocalTelemetry\Protos\sc_telemetry_types.proto` after a game patch.
+Updates the bundled schema at
+`src\ROBdk97.ScLocalTelemetry\Protos\sc_telemetry_types.proto` after a game patch.
+This schema refresh is independent of regenerating `Actions\GameActions.cs`.
 
 The schema comes from [sc_make_proto](https://github.com/Purzifal/sc_make_proto). It reads
 the protobuf descriptors embedded in a running `StarCitizen.exe`. With the game running,
@@ -10,13 +16,43 @@ extract and apply the schema in one step:
 
 ```powershell
 .\tools\Update-Proto.ps1
+
+# Select an installed channel; the game does not need to be running.
+.\tools\Update-Proto.ps1 -Channel PTU
+
+# Select a specific installation if automatic discovery is ambiguous.
+.\tools\Update-Proto.ps1 -Channel PTU -InstallationPath C:\Games\StarCitizen -WhatIf
+
+# Export a channel's schema without replacing the bundled schema.
+.\tools\Update-Proto.ps1 -Channel LIVE -ExportPath "$env:TEMP\live-telemetry.proto"
 ```
 
-The first run needs Python 3 on `PATH` (or pass `-Python <path>`). It downloads
-sc_make_proto at a pinned commit (`-MakeProtoRef`) into `.tools\sc_make_proto` (git-ignored;
-change it with `-CachePath`) and creates a virtual environment there with a pinned
-`protobuf` (`-ProtobufVersion`). Later runs reuse the cache. If the game isn't running,
-make_proto.py waits for it to start.
+The first uncached run needs Python 3 on `PATH` (or pass `-Python <path>`). It
+downloads sc_make_proto at a pinned commit (`-MakeProtoRef`) into
+`.tools\sc_make_proto` (git-ignored; change it with `-CachePath`) and creates a
+virtual environment there with a pinned `protobuf` (`-ProtobufVersion`). Each
+commit/package-version pair gets its own subdirectory; an existing incomplete
+or unrecognized cache directory causes an error and is not deleted
+automatically. Later runs reuse a valid cache. Without `-Channel`, the original
+`make_proto.py` behavior selects a running `StarCitizen.exe` and waits for one
+if necessary; it does not select a channel and may choose the wrong one when
+multiple games are running.
+
+`-Channel` supports `LIVE`, `PTU`, `EPTU`, `TECH-PREVIEW` and `HOTFIX`. It
+selects the installed executable by its channel folder and extracts its schema
+without requiring a running game. The script checks running game paths and
+common installation locations; if it finds none or several, pass
+`-InstallationPath` as the StarCitizen root, channel folder or executable path.
+The selected extractor must expose `build(executable)`, as the pinned version
+does. `-InstallationPath` requires `-Channel`. An externally supplied `-Source`
+cannot be combined with these channel options: its channel provenance is not verified.
+`-ExportPath` also requires `-Channel`; it writes a new file without overwriting
+an existing one or changing the bundled schema.
+
+Replacing the bundled schema still requires the action RPCs used by the library.
+Some builds, including the LIVE executable inspected here, expose telemetry
+without those RPCs. The script refuses to apply such a schema, because doing so
+would break the action client; use `-ExportPath` to inspect it separately.
 
 To use your own sc_make_proto checkout and Python instead:
 
@@ -32,28 +68,58 @@ Or apply a schema you extracted earlier:
 
 The script:
 
-1. Checks that the file contains the `sc.game.telemetry.v1` package and the three RPCs.
-2. Replaces the library's proto, updates `TelemetrySchema.BundledGameVersion` and shows a diff summary.
-3. Rebuilds the library.
+1. Checks for proto3 syntax, the `sc.game.telemetry.v1` package, service and
+   required RPC declarations when replacing the bundled schema. Export requires
+   only the telemetry RPC. These are structural checks, not complete compatibility
+   validation.
+2. Replaces the library's proto and shows a diff summary. It updates
+   `TelemetrySchema.BundledGameVersion` when it can parse a four-part game
+   version; if it cannot, the proto is replaced but that version property is
+   left unchanged, so verify it manually.
+3. Attempts to rebuild the library unless `-SkipBuild` is used.
 
-Use `-WhatIf` to preview without changing anything, and `-SkipBuild` to skip the build.
+Use `-WhatIf` to prevent replacement of the bundled proto, and `-SkipBuild` to
+skip the build. On a first uncached download run, `-WhatIf` may stop at the
+cache-download confirmation before producing a schema preview. With
+`-MakeProtoPath` or an existing valid download cache, the script still runs
+`make_proto.py` to extract the source; without `-Channel` that may write a proto
+into the checkout/cache even with `-WhatIf`. Channel extraction uses a temporary
+file that is removed afterward. The rebuild is a useful compatibility
+check, but a build failure does not by itself prove the schema is
+incompatible; diagnose the reported build error.
 
-If the build fails, the schema changed in a way the public models don't handle yet.
-Update `TelemetryModels.cs` and `TelemetryMapper.cs`, then run the tests. Also update
-the game version in `README.md` and `docs\`, add a `CHANGELOG.md` entry, and run
-`Update-Actions.ps1` to refresh the action catalog. New public members must be added to
+At runtime, `DynamicTelemetrySchema.FromExecutable` and `FromChannelAsync`
+try to extract descriptors from the selected executable. If extraction fails
+or the channel cannot be found, they use the bundled schema and set
+`IsFallback`/`FallbackReason`; that fallback is not the selected build's
+verified schema. Applications should surface or otherwise account for those
+properties.
+This fallback is used by the dynamic-schema API only. The typed
+`StarCitizenTelemetryClient` continues to decode with the bundled generated
+schema and can report schema mismatches; it does not switch schemas at runtime.
+
+If a successfully extracted schema has changes the typed models do not handle,
+update the appropriate `Models\` files and `Protocol\TelemetryMapper.cs`, then
+run the tests. Also update schema-version references in `README.md` and
+`docs\`, add a `CHANGELOG.md` entry, and refresh the action catalog only if its
+advertised actions changed. New public members must be added to
 `PublicAPI.Unshipped.txt`; see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Update-Actions.ps1
 
-Regenerates `src\StarCitizen.LocalTelemetry\GameActions.cs` from the actions the
-running game advertises. It runs `tools\GameActionsGenerator`, which calls only
-`ListTriggerableActions` and never triggers anything.
+Regenerates `src\ROBdk97.ScLocalTelemetry\Actions\GameActions.cs` from the actions
+the configured endpoint currently advertises. It runs
+`tools\GameActionsGenerator`, which calls only `ListTriggerableActions` and
+never triggers an action. Action discovery does not require refreshing the
+bundled proto first.
 
 ```powershell
 # Check whether GameActions.cs matches the game; nonzero exit code if it doesn't
 # or if the game can't be reached.
 .\tools\Update-Actions.ps1 -Check
+
+# Check actions advertised by the running LIVE channel.
+.\tools\Update-Actions.ps1 -Channel LIVE -Check
 
 # Rewrite GameActions.cs.
 .\tools\Update-Actions.ps1
@@ -63,14 +129,39 @@ running game advertises. It runs `tools\GameActionsGenerator`, which calls only
 |---|---|---|
 | `-Check` | off | Compare only. Lists added (`+`), removed (`-`) and changed (`~`) actions. |
 | `-Address` | `http://127.0.0.1:2942` | The game's telemetry endpoint. |
+| `-Channel` | unspecified | Require the local listener to belong to this installed channel. |
+| `-Version` | automatic, if available | Supply a game version manually; the service cannot verify it. |
 
-The game version in the file header comes from the `file version` line of the
-library's proto file, so run `Update-Proto.ps1` first after a patch. The game must
-be running with telemetry enabled.
+The action names come from the configured endpoint, independently of the bundled
+schema. `-Channel` requires a local loopback endpoint whose listening process can
+be identified as `StarCitizen.exe` in that channel's `Bin64` folder. It fails
+before querying the game if the listener is absent, ambiguous, inaccessible or
+belongs to another channel. A remote endpoint cannot be verified this way: omit
+`-Channel` for remote addresses. The listener could change after the check.
+The generated header records the selected channel as unverified by the service.
+Without `-Channel`, the script connects to the configured endpoint as before.
+
+On Windows, for a loopback address, the script tries to identify the
+single process listening on that port and reads its `StarCitizen.exe` file
+version. If the listener cannot be identified, the generated version is unknown;
+for a remote endpoint, `-Version` can supply one explicitly. The header records
+whether the version came from the executable or was supplied by the user. The
+telemetry service does not verify either value, and the executable on disk or
+listener can change while the request runs. No channel is recorded unless selected.
+
+`-Check` compares the generated catalog content rather than its source-version
+header, so version- or channel-only differences do not report changed actions. The game
+must be running with telemetry enabled and must return actions.
 
 Constant names are derived from action names (see [docs/actions.md](../docs/actions.md)).
 Colliding names get a numeric suffix. Removing or renaming an action is a breaking
 change for library users.
 
-After regenerating, run the tests. `GameActionsGeneratorTests` checks that the file
-matches the generator output, so if you change `GameActionsWriter`, regenerate too.
+On a successful write, the script also runs `dotnet format analyzers` for
+RS0016/RS0017 on the library, then reports changes to `GameActions.cs` and
+`PublicAPI.Unshipped.txt`. `-Check` does not run this step.
+
+After regenerating, run the tests. `GameActionsGeneratorTests` checks that the
+catalog body matches its generator output, independently of its source header.
+The existing catalog retains its historical `5.0.202.10025 (PTU)` header until
+it can be regenerated from a game that advertises actions.

@@ -1,18 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <ItemGroup>
-    <ProjectReference Include="..\..\src\StarCitizen.LocalTelemetry\StarCitizen.LocalTelemetry.csproj" />
-  </ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\..\src\ROBdk97.ScLocalTelemetry\ROBdk97.ScLocalTelemetry.csproj" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Aprillz.MewUI.Windows" Version="0.22.1" />
-  </ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="Aprillz.MewUI.Windows" Version="0.22.1" />
+	</ItemGroup>
 
-  <PropertyGroup>
-    <OutputType>WinExe</OutputType>
-    <TargetFramework>net11.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net11.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
 
 </Project>
