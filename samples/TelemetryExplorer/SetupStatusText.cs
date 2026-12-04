@@ -1,5 +1,6 @@
-using StarCitizen.LocalTelemetry;
-using StarCitizen.LocalTelemetry.Setup;
+using ROBdk97.ScLocalTelemetry;
+using ROBdk97.ScLocalTelemetry.Protocol;
+using ROBdk97.ScLocalTelemetry.Setup;
 
 namespace TelemetryExplorer;
 

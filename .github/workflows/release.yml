@@ -51,12 +51,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="${GITHUB_REF_NAME#v}"
-          # Use the matching CHANGELOG.md section as release notes, if there is one.
-          awk -v v="$version" '
-            /^## \[/ { if (found) exit; if (index($0, "[" v "]")) { found = 1; next } }
-            found { print }
-          ' CHANGELOG.md > notes.md || true
+          changelog_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/CHANGELOG.md"
+          {
+            printf '## Changelog\n\n'
+            awk -v v="$version" -v root="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/" '
+              /^## \[/ { if (found) exit; if (index($0, "[" v "]")) { found = 1; next } }
+              found {
+                gsub(/\]\(docs\//, "](" root "docs/")
+                print
+              }
+            ' CHANGELOG.md
+            printf '\n[Complete changelog](%s)\n' "$changelog_url"
+          } > notes.md
           args=()
           [[ "$version" == *-* ]] && args+=(--prerelease)
-          if [ -s notes.md ]; then args+=(--notes-file notes.md); else args+=(--generate-notes); fi
-          gh release create "$GITHUB_REF_NAME" artifacts/* --title "$GITHUB_REF_NAME" --verify-tag "${args[@]}"
+          gh release create "$GITHUB_REF_NAME" artifacts/* --title "$GITHUB_REF_NAME" \
+            --verify-tag --notes-file notes.md --generate-notes "${args[@]}"

@@ -1,3 +1,3 @@
 using System.Runtime.CompilerServices;
 
-[assembly: InternalsVisibleTo("StarCitizen.LocalTelemetry.Tests")]
+[assembly: InternalsVisibleTo("ROBdk97.ScLocalTelemetry.Tests")]

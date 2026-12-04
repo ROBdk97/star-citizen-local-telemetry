@@ -7,11 +7,11 @@ The game's telemetry service needs two settings:
 - `server.game.telemetry.enabled=1` in the channel's `user.cfg`, for example
   `...\StarCitizen\PTU\user.cfg`.
 
-`TelemetrySetup` in the `StarCitizen.LocalTelemetry.Setup` namespace sets both.
-Restart the RSI Launcher and the game afterwards.
+`TelemetrySetup` in the `ROBdk97.ScLocalTelemetry.Setup` namespace sets both.
+Restart the RSI Launcher and the game when the result says a setting changed.
 
 ```csharp
-using StarCitizen.LocalTelemetry.Setup;
+using ROBdk97.ScLocalTelemetry.Setup;
 
 // Find the game, then enable telemetry for PTU.
 var result = await TelemetrySetup.EnableAsync("PTU");
@@ -25,7 +25,7 @@ foreach (var status in await TelemetrySetup.GetStatusAsync())
 await TelemetrySetup.DisableAsync("PTU");
 ```
 
-All three accept an `installPath` for when the game can't be found automatically.
+All three async methods accept an `installPath` for when the game can't be found automatically.
 `EnableAsync` and `DisableAsync` throw `DirectoryNotFoundException` when no
 installation is found, and `ArgumentException` when the channel isn't installed.
 The message lists the installed channels.
@@ -34,9 +34,10 @@ The message lists the installed channels.
 
 `StarCitizenLocator.FindAsync()` reads the RSI Launcher logs
 (`%APPDATA%\rsilauncher\logs\log*.log`), newest entries first. It picks up the
-install folder and each channel's version. If the logs give no result, it checks
-well-known folders such as `C:\Program Files\Roberts Space Industries\StarCitizen`
-and `<drive>:\StarCitizen` on each fixed drive. It returns `null` if nothing is
+install folder and channel versions when the recognized log entries include
+them. If the logs give no usable result, it checks well-known folders such as
+`C:\Program Files\Roberts Space Industries\StarCitizen` and
+`<drive>:\StarCitizen` on each fixed drive. It returns `null` if nothing is
 found.
 
 `StarCitizenLocator.FromPath(path)` accepts the StarCitizen folder, its parent,
@@ -46,11 +47,18 @@ for a folder entered by the user. A `GameChannel` exposes `UserCfgPath` and
 
 ## How user.cfg is edited
 
-- An existing `server.game.telemetry.enabled` line is updated in place.
-  Otherwise one is appended. Commented lines are ignored.
-- Other lines, line endings and the encoding (including a BOM) are kept.
-- Before the first change, the original is copied to `user.cfg.bak`.
+- Every existing, uncommented `server.game.telemetry.enabled` line is updated in
+  place. Otherwise one is appended. Commented lines are ignored.
+- Other lines, line endings and UTF-8/UTF-16/UTF-32 encoding (including a BOM) are kept.
+  UTF-16/UTF-32 are recognized by their BOM; invalid or unrecognized encodings are
+  rejected without changing the file.
+- Each change to an existing file backs up the previous file as `user.cfg.bak`,
+  then `user.cfg.bak.1`, `user.cfg.bak.2`, and so on without replacing earlier
+  backups. Creating a new file does not create a backup.
 - Disabling never creates a file or adds a line.
 
-The environment-variable methods are Windows-only. `ReadUserCfg` and
-`WriteUserCfg` work with any file path.
+`EnableAsync`, `DisableAsync`, `GetStatusAsync`, and the environment-variable
+methods are Windows-only because they read or change the Windows environment.
+`ReadUserCfg` and `WriteUserCfg` work with any file path. Setting
+`removeEnvironmentVariable: true` removes the current user's variable; it does
+not remove a machine-level variable, and the user variable affects every channel.

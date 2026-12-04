@@ -1,13 +1,36 @@
-using StarCitizen.LocalTelemetry;
+using ROBdk97.ScLocalTelemetry.Client;
+using ROBdk97.ScLocalTelemetry.Protocol;
+using ROBdk97.ScLocalTelemetry.Streaming;
 
 using var stop = new CancellationTokenSource();
-using var client = new StarCitizenTelemetryClient();
 Console.CancelKeyPress += (_, e) =>
 {
     e.Cancel = true;
     stop.Cancel();
 };
 
+if (args.Contains("--shared", StringComparer.Ordinal))
+{
+    await using var session = new TelemetrySession();
+    await session.StartAsync(stop.Token);
+    try
+    {
+        await foreach (var update in session.WatchAsync(stop.Token))
+        {
+            if (update.Frame is not null)
+                Console.WriteLine($"Vehicle: {update.Snapshot.Vehicle?.Name ?? "unknown"}");
+            else
+                Console.WriteLine($"{update.Snapshot.Status}: {update.Snapshot.Reason}");
+        }
+    }
+    catch (OperationCanceledException) when (stop.IsCancellationRequested)
+    {
+        Console.WriteLine("Stopped.");
+    }
+    return;
+}
+
+using var client = new StarCitizenTelemetryClient();
 string? lastName = null;
 bool? lastLights = null;
 try

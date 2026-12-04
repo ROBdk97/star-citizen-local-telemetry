@@ -1,17 +1,42 @@
 using GameActionsGenerator;
+using ROBdk97.ScLocalTelemetry.Actions;
 
-namespace StarCitizen.LocalTelemetry.Tests;
+namespace ROBdk97.ScLocalTelemetry.Tests;
 
 public class GameActionsGeneratorTests
 {
     [Fact]
     public void RenderingTheKnownCatalogReproducesGameActionsFile()
     {
-        var path = Path.Combine(FindRepoRoot(), "src", "StarCitizen.LocalTelemetry", "GameActions.cs");
+        var path = Path.Combine(FindRepoRoot(), "src", "ROBdk97.ScLocalTelemetry", "Actions", "GameActions.cs");
 
         var rendered = GameActionsWriter.Render(GameActions.Known, "5.0.202.10025");
 
-        Assert.Equal(File.ReadAllText(path).ReplaceLineEndings("\n"), rendered);
+        Assert.True(GameActionsWriter.HasSameCatalog(File.ReadAllText(path).ReplaceLineEndings("\n"), rendered));
+    }
+
+    [Fact]
+    public void VersionProvenanceIsExplicitAndIndependentOfCatalogComparison()
+    {
+        GameAction[] actions = [new("v_test", "test", false)];
+        var unknown = GameActionsWriter.Render(actions);
+        var executable = GameActionsWriter.Render(actions, executableVersion: "4.10.201.48085");
+        var supplied = GameActionsWriter.Render(actions, gameVersion: "5.0.202.35026");
+        var channel = GameActionsWriter.Render(actions, executableVersion: "4.10.201.48085", channel: "live");
+
+        Assert.StartsWith("// Action names from ListTriggerableActions. Game version unknown.", unknown);
+        Assert.StartsWith("// Action names from ListTriggerableActions. Executable file version: 4.10.201.48085 (not verified", executable);
+        Assert.StartsWith("// Action names from ListTriggerableActions. User-supplied game version: 5.0.202.35026 (not verified", supplied);
+        Assert.True(GameActionsWriter.HasSameCatalog(unknown, executable));
+        Assert.True(GameActionsWriter.HasSameCatalog(executable, supplied));
+        Assert.Contains("Selected channel: LIVE (not verified by the telemetry service).", channel);
+        Assert.True(GameActionsWriter.HasSameCatalog(executable, channel));
+        Assert.False(GameActionsWriter.HasSameCatalog(unknown, GameActionsWriter.Render([new("v_other", "test", false)])));
+        Assert.False(GameActionsWriter.HasSameCatalog("bad header\n" + unknown, unknown));
+        Assert.Throws<ArgumentException>(() => GameActionsWriter.Render(actions, gameVersion: "5.0\n// injected"));
+        Assert.Throws<ArgumentException>(() => GameActionsWriter.Render(actions, gameVersion: "5.0\n"));
+        Assert.Throws<ArgumentException>(() => GameActionsWriter.Render(actions, "5.0", "4.0"));
+        Assert.Throws<ArgumentException>(() => GameActionsWriter.Render(actions, channel: "LIVE\n// injected"));
     }
 
     [Fact]
@@ -37,7 +62,7 @@ public class GameActionsGeneratorTests
     {
         for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
         {
-            if (File.Exists(Path.Combine(dir.FullName, "StarCitizen.LocalTelemetry.slnx"))) return dir.FullName;
+            if (File.Exists(Path.Combine(dir.FullName, "ROBdk97.ScLocalTelemetry.slnx"))) return dir.FullName;
         }
 
         throw new DirectoryNotFoundException("Repository root not found.");

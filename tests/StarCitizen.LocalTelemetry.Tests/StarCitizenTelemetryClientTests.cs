@@ -1,8 +1,15 @@
 using Grpc.Core;
 using Sc.Game.Telemetry.V1;
-using StarCitizen.LocalTelemetry;
+using ROBdk97.ScLocalTelemetry;
+using ROBdk97.ScLocalTelemetry.Client;
+using ROBdk97.ScLocalTelemetry.Models;
+using ROBdk97.ScLocalTelemetry.Streaming;
+using ROBdk97.ScLocalTelemetry.Actions;
+using ROBdk97.ScLocalTelemetry.Protocol;
+using GameState = ROBdk97.ScLocalTelemetry.Models.GameState;
+using QuantumTravelState = ROBdk97.ScLocalTelemetry.Models.QuantumTravelState;
 
-namespace StarCitizen.LocalTelemetry.Tests;
+namespace ROBdk97.ScLocalTelemetry.Tests;
 
 public class StarCitizenTelemetryClientTests
 {
@@ -256,6 +263,101 @@ public class StarCitizenTelemetryClientTests
     }
 
     [Fact]
+    public void OptionalScalarsDistinguishAbsentFromExplicitZero()
+    {
+        var state = new VehicleState { Flight = new VehicleFlight { Instruments = new VehicleFlightInstruments() } };
+        var missing = state.ToModel();
+        Assert.Equal(0, missing.Health);
+        Assert.Null(missing.ReportedHealth);
+        Assert.Equal(0, missing.Flight!.Instruments!.QuantumFuel);
+        Assert.Null(missing.Flight.Instruments.ReportedQuantumFuel);
+        Assert.Null(missing.Flight.Instruments.Altitude);
+
+        state.Health = 0;
+        state.Flight.Instruments.QuantumFuel = 0;
+        state.Flight.Instruments.Altitude = 0;
+        var present = state.ToModel();
+        Assert.Equal(0, present.ReportedHealth);
+        Assert.Equal(0, present.Flight!.Instruments!.ReportedQuantumFuel);
+        Assert.Equal(0, present.Flight.Instruments.Altitude);
+    }
+
+    [Fact]
+    public void MapsNewFrameVehicleAndActorSections()
+    {
+        var input = new TelemetryStreamResponse
+        {
+            Header = new FrameHeader { Sequence = 42, GameTimeUnixMs = 123 },
+            Game = new GameFrame
+            {
+                State = Sc.Game.Telemetry.V1.GameState.InGame,
+                MenuOpen = true,
+                GameMode = "PU",
+                Debug = new GameDebugInfo
+                {
+                    Fps = 60,
+                    GpuMs = 0,
+                    Vram = new VideoMemory { UsedMb = 512, BudgetMb = 1024 },
+                    Network = new NetworkStats { PingMs = 20 },
+                    Server = new ServerPerformance { Fps = 30 },
+                    ShardId = ""
+                }
+            },
+            Vehicle = new VehicleFrame
+            {
+                State = new VehicleState
+                {
+                    QuantumTravel = new VehicleQuantumTravel
+                    {
+                        State = Sc.Game.Telemetry.V1.QuantumTravelState.Traveling,
+                        Destination = new LocationName { Id = "a", DisplayName = "ArcCorp" },
+                        EtaSeconds = 0
+                    }
+                }
+            },
+            Actor = new ActorFrame
+            {
+                State = new ActorState
+                {
+                    OperatorMode = ActorOperatorMode.Mining,
+                    PlayerName = "Pilot",
+                    CrimeStat = 2,
+                    Location = new ActorLocation
+                    {
+                        Hierarchy = { new LocationName { Id = "b", DisplayName = "Area18" } },
+                        ArmisticeZone = true
+                    },
+                    TrackedContract = new ActorContract
+                    {
+                        Revision = 4,
+                        Details = new ContractDetails { Title = "Delivery", CurrentObjective = new ContractObjective { Text = "Deliver" } }
+                    }
+                }
+            }
+        };
+        var frame = input.ToModel(DateTimeOffset.UnixEpoch);
+        Assert.Equal(new TelemetryHeader(42, 123), frame.Header);
+        Assert.Equal(GameState.InGame, frame.Game!.State);
+        Assert.Equal(0, frame.Game.Debug!.GpuMs);
+        Assert.Equal("", frame.Game.Debug.ShardId);
+        Assert.Null(frame.Game.Debug.ShardName);
+        Assert.Equal(512u, frame.Game.Debug.VideoMemory!.UsedMb);
+        Assert.Equal(20, frame.Game.Debug.Network!.PingMs);
+        Assert.Equal(30, frame.Game.Debug.Server!.Fps);
+        Assert.Equal(QuantumTravelState.Traveling, frame.Vehicle!.QuantumTravel!.State);
+        Assert.Equal("ArcCorp", frame.Vehicle.QuantumTravel.Destination!.DisplayName);
+        Assert.Equal(0, frame.Vehicle.QuantumTravel.EtaSeconds);
+        Assert.Null(frame.Vehicle.QuantumTravel.RemainingDistanceMeters);
+        Assert.Equal(OperatorMode.Mining, frame.Actor!.State!.OperatorMode);
+        Assert.Equal("Pilot", frame.Actor.State.PlayerName);
+        Assert.Equal(2u, frame.Actor.State.CrimeStat);
+        Assert.Equal("Area18", Assert.Single(frame.Actor.State.Location!.Hierarchy).DisplayName);
+        Assert.True(frame.Actor.State.Location.ArmisticeZone);
+        Assert.Equal("Deliver", frame.Actor.State.TrackedContract!.Details!.CurrentObjective);
+        Assert.Null(frame.Actor.State.TrackedContract.Details.EndsAtUnixMilliseconds);
+    }
+
+    [Fact]
     public async Task ObserveChangesComparesListsByValue()
     {
         var invoker = new FakeCallInvoker();
@@ -269,6 +371,22 @@ public class StarCitizenTelemetryClientTests
         var changes = await client.ReadTelemetryAsync(TestContext.Current.CancellationToken).ObserveChanges(cancellationToken: TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(["laser", "cannon"], changes.Select(c => c.Frame.Weapons!.Weapons[0].Name));
+    }
+
+    [Fact]
+    public async Task ObserveChangesReportsGameSectionChanges()
+    {
+        var invoker = new FakeCallInvoker();
+        invoker.Streams.Enqueue(new FakeStream(
+            new TelemetryStreamResponse { Game = new GameFrame { GameMode = "PU" } },
+            new TelemetryStreamResponse { Game = new GameFrame { GameMode = "PU" } },
+            new TelemetryStreamResponse { Game = new GameFrame { GameMode = "Arena" } }));
+        using var client = CreateClient(invoker);
+
+        var changes = await client.ReadTelemetryAsync(TestContext.Current.CancellationToken)
+            .ObserveChanges(cancellationToken: TestContext.Current.CancellationToken).ToListAsync(TestContext.Current.CancellationToken);
+        Assert.All(changes, change => Assert.Equal(TelemetrySections.Game, change.Sections));
+        Assert.Equal(["PU", "Arena"], changes.Select(change => change.Frame.Game!.GameMode));
     }
 
     [Fact]

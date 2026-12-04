@@ -1,9 +1,10 @@
-using System.Text.RegularExpressions;
 using GameActionsGenerator;
-using StarCitizen.LocalTelemetry;
+using ROBdk97.ScLocalTelemetry;
+using ROBdk97.ScLocalTelemetry.Actions;
+using ROBdk97.ScLocalTelemetry.Client;
 
 // Regenerates GameActions.cs from the game's ListTriggerableActions response. Never triggers actions.
-string? output = null, version = null, proto = null;
+string? output = null, version = null, executableVersion = null, channel = null;
 var address = StarCitizenTelemetryClient.DefaultAddress;
 var check = false;
 for (var i = 0; i < args.Length; i++)
@@ -13,12 +14,13 @@ for (var i = 0; i < args.Length; i++)
     {
         case "--output": output = Next(); break;
         case "--version": version = Next(); break;
-        case "--proto": proto = Next(); break;
+        case "--executable-version": executableVersion = Next(); break;
+        case "--channel": channel = Next(); break;
         case "--address": address = new Uri(Next()); break;
         case "--check": check = true; break;
         default:
             Console.Error.WriteLine(
-                "Usage: GameActionsGenerator --output <GameActions.cs> [--proto <schema.proto> | --version <x.y.z>] [--address <uri>] [--check]");
+                "Usage: GameActionsGenerator --output <GameActions.cs> [--version <x.y.z> | --executable-version <x.y.z>] [--channel <name>] [--address <uri>] [--check]");
             return 2;
     }
 }
@@ -29,12 +31,12 @@ if (output is null)
     return 2;
 }
 
-if (version is null && proto is not null &&
-    Regex.Match(File.ReadAllText(proto), @"file version\s+([\d.]+\d)") is { Success: true } match)
-    version = match.Groups[1].Value;
-if (version is null)
+if ((version is not null && executableVersion is not null) ||
+    (version is not null && !GameActionsWriter.IsValidVersion(version)) ||
+    (executableVersion is not null && !GameActionsWriter.IsValidVersion(executableVersion)) ||
+    (channel is not null && !GameActionsWriter.IsValidChannel(channel)))
 {
-    Console.Error.WriteLine("Pass --version, or --proto with a schema that states its file version.");
+    Console.Error.WriteLine("Specify at most one valid numeric version and a valid channel.");
     return 2;
 }
 
@@ -65,9 +67,9 @@ foreach (var removed in oldNames.Except(newNames).Order(StringComparer.Ordinal))
 var changedHold = actions.Where(a => GameActions.Known.Any(k => k.Name == a.Name && (k.Holdable != a.Holdable || k.Category != a.Category)));
 foreach (var changed in changedHold) Console.WriteLine($"~ {changed.Name} (category={changed.Category}, holdable={changed.Holdable})");
 
-var text = GameActionsWriter.Render(actions, version);
+var text = GameActionsWriter.Render(actions, version, executableVersion, channel);
 var current = File.Exists(output) ? File.ReadAllText(output).ReplaceLineEndings("\n") : null;
-if (current == text)
+if (current == text || (check && current is not null && GameActionsWriter.HasSameCatalog(current, text)))
 {
     Console.WriteLine($"{actions.Count} actions; {output} is up to date.");
     return 0;
