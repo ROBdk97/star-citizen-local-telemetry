@@ -9,6 +9,12 @@ public sealed class StarCitizenTelemetryOptions
     public Uri Address { get; set; } = StarCitizenTelemetryClient.DefaultAddress;
 
     /// <summary>
+    /// The game telemetry passphrase. The client sends it as a bearer token in the <c>authorization</c> metadata
+    /// header on each RPC. Null omits authentication.
+    /// </summary>
+    public string? Passphrase { get; set; }
+
+    /// <summary>
     /// The delay before reconnecting when <see cref="ITelemetryClient.ObserveTelemetryAsync"/> is called without one.
     /// Defaults to 2 seconds; must be positive.
     /// </summary>

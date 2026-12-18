@@ -1,36 +1,85 @@
 # Setup
 
-The game's telemetry service needs two settings:
+The following instructions describe the current PTU telemetry service. For an
+older service, see the [legacy LIVE note](#star-citizen-4103-live-legacy).
 
-- the user environment variable `GRPC_CLIENT_SERVER_ENABLED=true`, read when the
-  RSI Launcher starts;
-- `server.game.telemetry.enabled=1` in the channel's `user.cfg`, for example
-  `...\StarCitizen\PTU\user.cfg`.
+## 1. Enable telemetry in the game
 
-`TelemetrySetup` in the `ROBdk97.ScLocalTelemetry.Setup` namespace sets both.
-Restart the RSI Launcher and the game when the result says a setting changed.
+Open the game options, go to **FOIP**, and scroll to the telemetry settings:
 
-```csharp
-using ROBdk97.ScLocalTelemetry.Setup;
+![Telemetry options in the FOIP settings.](images/telemetry-settings.png)
 
-// Find the game, then enable telemetry for PTU.
-var result = await TelemetrySetup.EnableAsync("PTU");
-Console.WriteLine(result.RestartRequired ? "Restart the launcher and game." : "Already enabled.");
+| Setting | What to do |
+|---|---|
+| **Game Telemetry** | Enable it to let apps read telemetry. |
+| **Game Telemetry Actions** | Enable only if the app should trigger in-game actions. The game controls which actions are allowed. |
+| **Game Telemetry Debug Info** | Optional: adds performance and network statistics. |
+| **Game Telemetry Passphrase** | Select it to copy your current passphrase. |
+| **New Game Telemetry Passphrase** | Generates a replacement and disconnects apps using the old one. |
+| **Local Services Access** | Prefer **Local Only**. **External** also allows other PCs on your network to connect. |
 
-// Show each channel's state.
-foreach (var status in await TelemetrySetup.GetStatusAsync())
-    Console.WriteLine($"{status.Channel.Name} {status.Channel.Version}: {(status.IsEnabled ? "enabled" : "disabled")}");
+Use the passphrase from your own game, not the example in the screenshot.
+The game generates one automatically; a custom passphrase can contain up to
+128 characters. Keep it out of application logs and source code.
 
-// Disable again; pass removeEnvironmentVariable: true to also remove the variable (affects every channel).
-await TelemetrySetup.DisableAsync("PTU");
+## 2. Connect an app
+
+The default endpoint is `http://127.0.0.1:2942`. To use another address or port,
+set `StarCitizenTelemetryOptions.Address`, or pass `--address <uri>` to
+Telemetry Explorer.
+
+### Telemetry Explorer
+
+Run the [desktop sample](../samples/TelemetryExplorer/README.md), paste the
+passphrase into its masked field, then press **Connect**. It keeps the value in
+memory only. You do not need an environment variable for this flow.
+
+### Library, console sample and tools
+
+Set `StarCitizenTelemetryOptions.Passphrase` when creating a client or session.
+The client sends it as a bearer token in the gRPC `authorization` metadata header.
+The console sample and action-generation tool read
+`SC_GAME_TELEMETRY_PASSPHRASE` from their process environment. Explorer can also
+use that variable to prefill its input; it is an app setting, not a game-startup flag.
+
+For example, enter the value without including it in PowerShell 7 history:
+
+```powershell
+$env:SC_GAME_TELEMETRY_PASSPHRASE = Read-Host "Game Telemetry Passphrase" -MaskInput
 ```
 
-All three async methods accept an `installPath` for when the game can't be found automatically.
-`EnableAsync` and `DisableAsync` throw `DirectoryNotFoundException` when no
-installation is found, and `ArgumentException` when the channel isn't installed.
-The message lists the installed channels.
+```csharp
+using ROBdk97.ScLocalTelemetry.Client;
 
-## Finding the game
+var passphrase = Environment.GetEnvironmentVariable("SC_GAME_TELEMETRY_PASSPHRASE")
+    ?? throw new InvalidOperationException("The game telemetry passphrase is not configured.");
+using var client = new StarCitizenTelemetryClient(
+    new StarCitizenTelemetryOptions { Passphrase = passphrase }, logger: null);
+```
+
+After regenerating the passphrase, create a new client or restart the sample
+with the replacement value. Updating an environment variable does not change
+an already constructed client's credentials.
+
+## Network access
+
+The service uses plaintext HTTP/2. Bearer authentication does not encrypt the
+passphrase or telemetry. Keep **Local Services Access** on **Local Only** unless
+the network is trusted, and do not expose the port to the internet.
+
+## Troubleshooting
+
+| Symptom | Check |
+|---|---|
+| Connection refused or `Unavailable` | The game must be running with telemetry enabled. Verify the address and port. |
+| `Unauthenticated` | Copy the current passphrase again. If it was regenerated, recreate the client or restart the sample. |
+| No actions or failed action discovery | Enable **Game Telemetry Actions**, then use Explorer's **Refresh actions**. The app does not substitute a bundled catalog when discovery fails. |
+| Rejected action | Check the returned status. The game can reject actions that are not permitted in the current context. |
+| **Unknown** mapped state | The relevant telemetry is missing, stale or transitioning. Enter the appropriate vehicle/seat and wait for fresh data; do not assume unknown means off. |
+| Missing performance/network statistics | Enable **Game Telemetry Debug Info**. |
+| Schema warnings after a patch | Compare the game build with the bundled schema and see the [tool guide](../tools/README.md). |
+
+## Finding an installation from code
 
 `StarCitizenLocator.FindAsync()` reads the RSI Launcher logs
 (`%APPDATA%\rsilauncher\logs\log*.log`), newest entries first. It picks up the
@@ -42,23 +91,68 @@ found.
 
 `StarCitizenLocator.FromPath(path)` accepts the StarCitizen folder, its parent,
 a channel folder, or a file or folder inside a channel (such as `Bin64`). Use it
-for a folder entered by the user. A `GameChannel` exposes `UserCfgPath` and
-`ExecutablePath`.
+for a folder entered by the user. A `GameChannel` exposes `ExecutablePath` for
+version checks and dynamic schema extraction. Installation discovery is optional
+for connecting to telemetry; use the in-game FOIP options to enable the service.
 
-## How user.cfg is edited
+## Star Citizen 4.10.3 LIVE (legacy)
 
-- Every existing, uncommented `server.game.telemetry.enabled` line is updated in
-  place. Otherwise one is appended. Commented lines are ignored.
-- Other lines, line endings and UTF-8/UTF-16/UTF-32 encoding (including a BOM) are kept.
-  UTF-16/UTF-32 are recognized by their BOM; invalid or unrecognized encodings are
-  rejected without changing the file.
-- Each change to an existing file backs up the previous file as `user.cfg.bak`,
-  then `user.cfg.bak.1`, `user.cfg.bak.2`, and so on without replacing earlier
-  backups. Creating a new file does not create a backup.
-- Disabling never creates a file or adds a line.
+The comparison below is based on descriptors extracted from the installed LIVE
+`StarCitizen.exe` file version `4.10.201.48085`, not the current PTU schema.
 
-`EnableAsync`, `DisableAsync`, `GetStatusAsync`, and the environment-variable
-methods are Windows-only because they read or change the Windows environment.
-`ReadUserCfg` and `WriteUserCfg` work with any file path. Setting
-`removeEnvironmentVariable: true` removes the current user's variable; it does
-not remove a machine-level variable, and the user variable affects every channel.
+### Enabling the stream
+
+1. Close the game and fully exit RSI Launcher, including its tray process.
+2. Create or edit `<StarCitizen>\LIVE\user.cfg`, preserving unrelated settings,
+   and add:
+
+   ```ini
+   server.game.telemetry.enabled = 1
+   ```
+
+3. Start RSI Launcher from a PowerShell session with the gRPC server flag set.
+   Adjust the launcher path if necessary:
+
+   ```powershell
+   $env:GRPC_CLIENT_SERVER_ENABLED = "true"
+   Start-Process "C:\Program Files\Roberts Space Industries\RSI Launcher\RSI Launcher.exe"
+   ```
+
+4. Launch LIVE from that launcher. Use this launch method whenever you need
+   telemetry, so the game inherits the flag. The default endpoint is
+   `http://127.0.0.1:2942`.
+
+There are no in-game FOIP telemetry settings, telemetry passphrase or the new
+Local Services Access controls in this version. Use an unauthenticated library
+client (`Passphrase = null`); the current samples' passphrase connection flow
+targets the newer service:
+
+```csharp
+using ROBdk97.ScLocalTelemetry.Client;
+
+using var client = new StarCitizenTelemetryClient(
+    new StarCitizenTelemetryOptions { Passphrase = null }, logger: null);
+await foreach (var frame in client.ReadTelemetryAsync())
+    Console.WriteLine(frame.Vehicle?.Name);
+```
+
+### Capabilities missing compared with the current PTU
+
+- **No actions at all**: the service declares only `TelemetryStream`, not
+  `ListTriggerableActions` or `TriggerGameAction`. Action helpers and mapped-action
+  buttons cannot control this build. A constant alias or bundled action catalog
+  cannot add missing RPCs.
+- **No new player metadata**: player name, crime stat, operator mode, location
+  hierarchy, jurisdiction, armistice status and tracked-contract details.
+- **No extended vehicle data**: hull health, shield readouts, Master Mode state
+  or quantum-travel state, progress, destination, ETA and remaining distance.
+  The original quantum-fuel reading is present.
+- **No game/header sections**: game/menu/loading state, game mode, sequence
+  numbers and frame-header game timestamps.
+- **No new debug statistics**: FPS/frame/GPU timings, VRAM, network/server
+  statistics, shard identity and universe time.
+
+The original Vehicle, Weapons, Actor, Events, ForceFeedback and Turret sections
+are present in the schema. Sections still depend on the player's current context.
+Fields absent from this build must not be interpreted as genuine zero/false
+readings just because a non-optional protobuf scalar decodes to its default.

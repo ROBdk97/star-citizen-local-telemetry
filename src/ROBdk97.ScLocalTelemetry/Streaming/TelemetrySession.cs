@@ -351,11 +351,13 @@ internal sealed class SessionTelemetryClient : IDisposable
     private readonly TimeSpan _retryDelay;
     private readonly TimeSpan _maximumRetryDelay;
     private readonly TimeProvider _time;
+    private readonly string? _passphrase;
 
     internal SessionTelemetryClient(StarCitizenTelemetryClient client, StarCitizenTelemetryOptions options,
         DynamicTelemetrySchema? schema, TimeProvider time)
     {
         _client = client;
+        _passphrase = options.Passphrase;
         _schema = schema;
         _retryDelay = options.RetryDelay;
         _maximumRetryDelay = options.MaximumRetryDelay ??
@@ -386,7 +388,8 @@ internal sealed class SessionTelemetryClient : IDisposable
             string? reason = null;
             var connected = false;
             using (var call = _channel.CreateCallInvoker().AsyncServerStreamingCall(
-                       TelemetryWireStream.Method, null, new CallOptions(cancellationToken: cancellationToken),
+                       TelemetryWireStream.Method, null,
+                       new CallOptions(headers: TelemetryAuthentication.CreateHeaders(_passphrase), cancellationToken: cancellationToken),
                        Array.Empty<byte>()))
             {
                 while (true)

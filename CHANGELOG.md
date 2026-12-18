@@ -8,6 +8,72 @@ When releasing, rename `Unreleased` to the version being tagged, for example
 `## [0.1.0-preview.1] - 2025-01-31`. The release workflow uses that section as the
 GitHub release notes.
 
+## [0.4.0-preview.1] - 2026-12-18
+
+### Added
+
+- Expanded `GameToggles.Known` from 14 to 27 telemetry-backed action pairs,
+  covering flight assists, speed-limiter enablement and weapon settings.
+- `GameToggle.OnStateLabel` and `OffStateLabel` for meaningful mode names:
+  NAV/SCM, Lag/Lead, Single/Combined and Open/Closed, with On/Off for other mappings.
+- `GameToggle.GetStateFromSnapshot(snapshot)` and
+  `GetStateFromSections(vehicle, turret, weapons)` to read weapon-setting toggle
+  states from shared snapshots or application-managed sections while retaining
+  the existing vehicle/turret method.
+- A **Mapped actions** tab in Telemetry Explorer showing each action pair
+  alongside its current reported telemetry state, with a single button requesting
+  the opposite state, catalog-aware availability and action-result logging.
+  Toggling is disabled when the telemetry state is unknown.
+- `StarCitizenTelemetryOptions.Passphrase` for bearer authentication on telemetry,
+  action discovery and action-trigger RPCs, including shared sessions.
+- `DynamicTelemetryClient.Create(options, schema)` for authenticated dynamic
+  telemetry without changing the existing constructor.
+- A masked passphrase field and **Connect** button in Telemetry Explorer.
+  The passphrase is kept in memory only; the environment variable can optionally
+  prefill the field.
+
+### Changed
+
+- Updated the bundled telemetry schema to `StarCitizen.exe`
+  `5.0.205.26720` (PTU).
+- Refreshed the generated action catalog to the 191 actions advertised by the
+  running PTU game, including mining, salvage, scanning, flight-system, optical
+  tracking and weapon-UI actions.
+- **Breaking:** door and port constants moved from `GameActions.SpaceshipGeneral`
+  to `GameActions.SeatGeneral`, matching the game's `seat_general` category.
+  The nine old constants are removed without compatibility aliases; update
+  source references before recompiling.
+- Telemetry Explorer offers only actions advertised by the connected game.
+  Failed discovery leaves actions unavailable instead of using the bundled catalog.
+- Updated setup documentation for the in-game FOIP telemetry options, passphrase,
+  action permissions, optional debug statistics and local-network access.
+- Updated the sample applications and action-generation tooling to accept
+  `SC_GAME_TELEMETRY_PASSPHRASE`.
+- Updated the runtime `Google.Protobuf` dependency to `3.37.0`.
+- Updated Telemetry Explorer to MewUI `0.23.0` and its current numeric-input API.
+- Current setup instructions use the in-game telemetry options. Telemetry
+  Explorer's Setup tab now shows installation and game-version information for
+  schema checks and dynamic decoding instead of editing configuration.
+- Consolidated legacy LIVE startup instructions and missing capabilities in the
+  setup guide's legacy note; current setup documentation targets the PTU.
+- Reorganized setup, migration and mapped-action documentation, including the
+  in-game settings screenshot, troubleshooting and clearer release-preparation steps.
+
+### Fixed
+
+- Telemetry Explorer clears discovered actions on disconnect and automatically
+  reloads them after reconnecting, ignoring discovery replies from older connections.
+- Clarified mapping names for Master Mode, exterior lights, vehicle power, doors,
+  door locks, gimbal lock and pip modes. Stable IDs and action mappings are unchanged.
+- Telemetry Explorer displays NAV/SCM, Lead/Lag, Single/Combined and Open/Closed
+  in the reported state column, not in mapping names. Its single toggle button
+  names the opposite state.
+- Telemetry Explorer no longer exits before showing a window when the passphrase
+  environment variable is missing.
+- `TelemetrySetup.WriteUserCfg` now persists changes to an existing telemetry
+  setting while preserving unrelated configuration, including optional debug
+  telemetry settings.
+
 ## [0.3.0-preview.1] - 2026-12-04
 
 ### Added

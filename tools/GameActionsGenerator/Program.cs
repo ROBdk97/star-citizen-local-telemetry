@@ -41,7 +41,12 @@ if ((version is not null && executableVersion is not null) ||
 }
 
 IReadOnlyList<GameAction> actions;
-using (var client = new StarCitizenTelemetryClient(address))
+var options = new StarCitizenTelemetryOptions
+{
+    Address = address,
+    Passphrase = Environment.GetEnvironmentVariable("SC_GAME_TELEMETRY_PASSPHRASE")
+};
+using (var client = new StarCitizenTelemetryClient(options, logger: null))
 {
     try
     {
@@ -49,7 +54,9 @@ using (var client = new StarCitizenTelemetryClient(address))
     }
     catch (Grpc.Core.RpcException ex)
     {
-        Console.Error.WriteLine($"Could not list actions from {address} ({ex.StatusCode}). Is the game running with telemetry enabled?");
+        Console.Error.WriteLine(
+            $"Could not list actions from {address} ({ex.StatusCode}). Check that telemetry is enabled and, " +
+            "if required, SC_GAME_TELEMETRY_PASSPHRASE is set.");
         return 1;
     }
 }

@@ -21,6 +21,60 @@ public class TelemetryExplorerTests
             frame?.Turret, frame?.Events ?? ValueList<GameEventType>.Empty)
         { IsFrame = frame is not null };
 
+    [Theory]
+    [InlineData("mastermode", true, "NAV", "Switch to SCM")]
+    [InlineData("mastermode", false, "SCM", "Switch to NAV")]
+    [InlineData("mastermode", null, "Unknown", "Toggle (state unknown)")]
+    [InlineData("lagpips", true, "Lag", "Switch to Lead")]
+    [InlineData("lagpips", false, "Lead", "Switch to Lag")]
+    [InlineData("lagpips", null, "Unknown", "Toggle (state unknown)")]
+    [InlineData("singlepips", true, "Single", "Switch to Combined")]
+    [InlineData("singlepips", false, "Combined", "Switch to Single")]
+    [InlineData("singlepips", null, "Unknown", "Toggle (state unknown)")]
+    [InlineData("doors", true, "Open", "Switch to Closed")]
+    [InlineData("doors", false, "Closed", "Switch to Open")]
+    [InlineData("doors", null, "Unknown", "Toggle (state unknown)")]
+    [InlineData("lights", true, "On", "Turn Off")]
+    [InlineData("lights", false, "Off", "Turn On")]
+    [InlineData("lights", null, "Unknown", "Toggle (state unknown)")]
+    public void MappedActionsDisplayReportedModeAndOppositeTarget(
+        string id, bool? enabled, string expectedState, string expectedButton)
+    {
+        var toggle = Assert.Single(GameToggles.Known, item => item.Id == id);
+        var snapshot = Snapshot(TelemetryStreamEventKind.Disconnected);
+        if (enabled is { } value)
+        {
+            var vehicle = Vehicle("Test", value) with
+            {
+                MasterMode = new MasterModeStatus(value ? MasterMode.Navigation : MasterMode.Scm, false),
+                Doors = new DoorStatus(value ? DoorOpenState.Opened : DoorOpenState.Closed, DoorLockState.Unknown)
+            };
+            var weapons = new WeaponsTelemetry(null, 0, "", ValueList<Weapon>.Empty, ValueList<Countermeasure>.Empty)
+            {
+                Settings = new WeaponSettings(
+                    FallbackConvergenceDistance: false, MagnifiedUi: false, PrecisionLines: false, StaggeredFire: false,
+                    UseLagPips: value, UseSinglePips: value, UseFadingPips: false, GimbalsLocked: false)
+            };
+            snapshot = Snapshot(TelemetryStreamEventKind.Connected, Frame(vehicle)) with { Weapons = weapons };
+        }
+
+        var state = toggle.GetStateFromSnapshot(snapshot);
+        Assert.Equal(expectedState, MappedActionText.State(toggle, state));
+        Assert.Equal(expectedButton, MappedActionText.ToggleButton(toggle, state));
+    }
+
+    [Fact]
+    public void UnrecognizedMasterModeDoesNotDisplayScmOrOfferASwitch()
+    {
+        var toggle = Assert.Single(GameToggles.Known, item => item.Id == "mastermode");
+        var vehicle = Vehicle("Test", false) with { MasterMode = new MasterModeStatus(MasterMode.Stealth, false) };
+        var snapshot = Snapshot(TelemetryStreamEventKind.Connected, Frame(vehicle));
+        var state = toggle.GetStateFromSnapshot(snapshot);
+
+        Assert.Equal("Unknown", MappedActionText.State(toggle, state));
+        Assert.Equal("Toggle (state unknown)", MappedActionText.ToggleButton(toggle, state));
+    }
+
     [Fact]
     public void ModelKeepsSectionsFromPartialFramesAndTracksChanges()
     {
@@ -70,25 +124,15 @@ public class TelemetryExplorerTests
     }
 
     [Fact]
-    public void SetupStatusTextDescribesConfigurationAndChanges()
+    public void SetupStatusTextDescribesInstallationWithoutStartupPrerequisites()
     {
         var channel = new ROBdk97.ScLocalTelemetry.Setup.GameChannel("PTU", @"X:\missing\PTU", "5.0.0-ptu.1");
-        var status = new ROBdk97.ScLocalTelemetry.Setup.TelemetrySetupStatus(channel, true, null);
-
-        var text = SetupStatusText.Describe(status, TelemetrySchema.CheckGameVersion(channel));
+        var text = SetupStatusText.Describe(channel, TelemetrySchema.CheckGameVersion(channel));
         Assert.Contains("Channel: PTU (5.0.0-ptu.1)", text);
-        Assert.Contains("user.cfg: not set", text);
+        Assert.Contains(@"Folder: X:\missing\PTU", text);
         Assert.Contains("StarCitizen.exe not found", text);
-        Assert.EndsWith("Telemetry is not configured.", text);
-        Assert.Equal("Configured telemetry: unknown (not set in user.cfg)", SetupStatusText.DescribeState(status));
-        Assert.Equal("Configured telemetry: enabled", SetupStatusText.DescribeState(status with { UserCfgEnabled = true }));
-        Assert.Equal("Configured telemetry: disabled", SetupStatusText.DescribeState(status with { UserCfgEnabled = false }));
-        Assert.Equal("Configured telemetry: incomplete (environment variable not enabled)",
-            SetupStatusText.DescribeState(status with { UserCfgEnabled = true, EnvironmentVariableEnabled = false }));
-
-        Assert.Equal("Enable: nothing to change.", SetupStatusText.Describe("Enable", new(false, false, null)));
-        Assert.Equal(@"Enable: changed environment variable and user.cfg. Backup: X:\user.cfg.bak. Restart the RSI Launcher and the game.",
-            SetupStatusText.Describe("Enable", new(true, true, @"X:\user.cfg.bak")));
+        Assert.DoesNotContain("user.cfg", text);
+        Assert.DoesNotContain("environment variable", text);
     }
 
     [Fact]
@@ -197,14 +241,164 @@ public class TelemetryExplorerTests
                 ? Task.FromException<IReadOnlyList<GameAction>>(new IOException("unavailable"))
                 : Task.FromResult<IReadOnlyList<GameAction>>([new("new_action", "test", false)]);
 
-        var fallback = await ActionCatalog.LoadAsync(GetActions, TestContext.Current.CancellationToken);
-        Assert.Equal("built-in catalog", fallback.Source);
-        Assert.NotNull(fallback.Error);
+        var unavailable = await ActionCatalog.LoadAsync(GetActions, TestContext.Current.CancellationToken);
+        Assert.Equal("unavailable", unavailable.Source);
+        Assert.Empty(unavailable.Actions);
+        Assert.NotNull(unavailable.Error);
 
         var refreshed = await ActionCatalog.LoadAsync(GetActions, TestContext.Current.CancellationToken);
         Assert.Equal("from game", refreshed.Source);
         Assert.Null(refreshed.Error);
         Assert.Equal("new_action", Assert.Single(refreshed.Actions).Name);
+    }
+
+    [Fact]
+    public async Task UnsupportedActionDiscoveryDoesNotOfferBundledActions()
+    {
+        var catalog = await ActionCatalog.LoadAsync(
+            _ => Task.FromException<IReadOnlyList<GameAction>>(
+                new Grpc.Core.RpcException(new Grpc.Core.Status(Grpc.Core.StatusCode.Unimplemented, "Unsupported RPC"))),
+            TestContext.Current.CancellationToken);
+
+        Assert.Empty(catalog.Actions);
+        Assert.NotNull(catalog.Error);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ReconnectReplacesThePreviousGamesActionCatalog(bool supportsActions)
+    {
+        var model = new ActionCatalogModel();
+        var lights = Assert.Single(GameToggles.Known, toggle => toggle.Id == "lights");
+        var token = TestContext.Current.CancellationToken;
+        try
+        {
+            Assert.True(model.SetConnection(true));
+            await model.RefreshAsync(
+                _ => Task.FromResult<IReadOnlyList<GameAction>>([new(lights.OnAction, "test", false)]), token);
+            Assert.True(model.CanTrigger(lights.OnAction));
+            var connected = model.GetSnapshot();
+            Assert.False(model.SetConnection(true));
+            Assert.Same(connected, model.GetSnapshot());
+
+            model.SetConnection(false);
+            Assert.Empty(model.GetSnapshot().Catalog.Actions);
+            Assert.False(model.CanTrigger(lights.OnAction));
+
+            var calls = 0;
+            Task<IReadOnlyList<GameAction>> Discover(CancellationToken _)
+            {
+                calls++;
+                return supportsActions
+                    ? Task.FromResult<IReadOnlyList<GameAction>>([new("new_action", "test", false)])
+                    : Task.FromException<IReadOnlyList<GameAction>>(
+                        new Grpc.Core.RpcException(new Grpc.Core.Status(Grpc.Core.StatusCode.Unimplemented, "Unsupported RPC")));
+            }
+
+            await model.RefreshAsync(Discover, token);
+            Assert.Equal(0, calls);
+            Assert.True(model.SetConnection(true));
+            await model.RefreshAsync(Discover, token);
+
+            Assert.Equal(1, calls);
+            var state = lights.GetStateFromSnapshot(
+                Snapshot(TelemetryStreamEventKind.Connected, Frame(Vehicle("Test", false))));
+            Assert.False(state);
+            Assert.False(model.CanTrigger(lights.OnAction));
+            Assert.Equal(supportsActions, model.CanTrigger("new_action"));
+            if (!supportsActions)
+            {
+                Assert.Empty(model.GetSnapshot().Catalog.Actions);
+                Assert.Equal("unavailable", model.GetSnapshot().Catalog.Source);
+            }
+        }
+        finally
+        {
+            model.SetConnection(false);
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ReconnectIgnoresDiscoveryFromThePreviousConnection(bool oldReplyFirst)
+    {
+        var model = new ActionCatalogModel();
+        var oldReply = new TaskCompletionSource<IReadOnlyList<GameAction>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var newReply = new TaskCompletionSource<IReadOnlyList<GameAction>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        CancellationToken oldToken = default;
+        var token = TestContext.Current.CancellationToken;
+        try
+        {
+            model.SetConnection(true);
+            var oldLoad = model.RefreshAsync(requestToken =>
+            {
+                oldToken = requestToken;
+                return oldReply.Task;
+            }, token);
+            model.SetConnection(false);
+            Assert.True(oldToken.IsCancellationRequested);
+            model.SetConnection(true);
+            var newLoad = model.RefreshAsync(_ => newReply.Task, token);
+
+            if (oldReplyFirst)
+            {
+                oldReply.SetResult([new("old_action", "test", false)]);
+                await oldLoad;
+                Assert.True(model.GetSnapshot().Loading);
+                Assert.Empty(model.GetSnapshot().Catalog.Actions);
+            }
+            newReply.SetResult([new("new_action", "test", false)]);
+            await newLoad;
+            if (!oldReplyFirst)
+            {
+                oldReply.SetResult([new("old_action", "test", false)]);
+                await oldLoad;
+            }
+
+            Assert.False(model.GetSnapshot().Loading);
+            Assert.True(model.CanTrigger("new_action"));
+            Assert.False(model.CanTrigger("old_action"));
+            Assert.Equal("new_action", Assert.Single(model.GetSnapshot().Catalog.Actions).Name);
+        }
+        finally
+        {
+            model.SetConnection(false);
+        }
+    }
+
+    [Fact]
+    public async Task RefreshDisablesTriggeringAndDoesNotOverlapDiscovery()
+    {
+        var model = new ActionCatalogModel();
+        var reply = new TaskCompletionSource<IReadOnlyList<GameAction>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var token = TestContext.Current.CancellationToken;
+        try
+        {
+            model.SetConnection(true);
+            await model.RefreshAsync(
+                _ => Task.FromResult<IReadOnlyList<GameAction>>([new("old_action", "test", false)]), token);
+            var calls = 0;
+            Task<IReadOnlyList<GameAction>> Discover(CancellationToken _)
+            {
+                calls++;
+                return reply.Task;
+            }
+            var refresh = model.RefreshAsync(Discover, token);
+            Assert.False(model.CanTrigger("old_action"));
+            await model.RefreshAsync(Discover, token);
+            Assert.Equal(1, calls);
+
+            reply.SetResult([new("new_action", "test", false)]);
+            await refresh;
+            Assert.False(model.CanTrigger("old_action"));
+            Assert.True(model.CanTrigger("new_action"));
+        }
+        finally
+        {
+            model.SetConnection(false);
+        }
     }
 
     [Fact]

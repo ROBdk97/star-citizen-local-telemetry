@@ -7,7 +7,7 @@ Use `TelemetrySession` to merge frames into a snapshot with stale-section expiry
 the Telemetry Explorer uses one session.
 
 The game doesn't document units, ranges or sentinel values. The descriptions
-below are based on the bundled telemetry schema from PTU `5.0.203.46557`. Public
+below are based on the bundled telemetry schema from PTU `5.0.205.26720`. Public
 types and members also have XML documentation.
 
 ## Unified session
@@ -18,17 +18,21 @@ message dynamically as well; omit it to avoid that work. All watchers share one
 connection, independently of how many watchers are attached.
 
 ```csharp
+using ROBdk97.ScLocalTelemetry.Client;
 using ROBdk97.ScLocalTelemetry.Dynamic;
 using ROBdk97.ScLocalTelemetry.Streaming;
 
 using var stop = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) => { e.Cancel = true; stop.Cancel(); };
 var ct = stop.Token;
+var passphrase = Environment.GetEnvironmentVariable("SC_GAME_TELEMETRY_PASSPHRASE")
+    ?? throw new InvalidOperationException("Set SC_GAME_TELEMETRY_PASSPHRASE from the game's telemetry options.");
 
 // Optional: omit dynamicSchema to receive only typed data.
-var schema = await DynamicTelemetrySchema.FromChannelAsync("LIVE", cancellationToken: ct);
+var schema = await DynamicTelemetrySchema.FromChannelAsync("PTU", cancellationToken: ct);
 if (schema.IsFallback) Console.WriteLine($"Using bundled schema: {schema.FallbackReason}");
-await using var session = new TelemetrySession(dynamicSchema: schema);
+var options = new StarCitizenTelemetryOptions { Passphrase = passphrase };
+await using var session = new TelemetrySession(options, dynamicSchema: schema);
 await session.StartAsync(ct);
 try
 {
@@ -169,15 +173,19 @@ schema is used and `IsFallback` and `FallbackReason` explain why.
 Selecting a channel does not verify that it is the game currently serving telemetry.
 
 ```csharp
+using ROBdk97.ScLocalTelemetry.Client;
 using ROBdk97.ScLocalTelemetry.Dynamic;
 
 using var stop = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) => { e.Cancel = true; stop.Cancel(); };
 var ct = stop.Token;
-var schema = await DynamicTelemetrySchema.FromChannelAsync("LIVE", cancellationToken: ct);
+var schema = await DynamicTelemetrySchema.FromChannelAsync("PTU", cancellationToken: ct);
 // Alternatively: DynamicTelemetrySchema.FromExecutable(@"C:\Program Files\Roberts Space Industries\StarCitizen\PTU\Bin64\StarCitizen.exe");
 if (schema.IsFallback) Console.WriteLine($"Using bundled schema: {schema.FallbackReason}");
-using var raw = new DynamicTelemetryClient(schema);
+var passphrase = Environment.GetEnvironmentVariable("SC_GAME_TELEMETRY_PASSPHRASE")
+    ?? throw new InvalidOperationException("Set SC_GAME_TELEMETRY_PASSPHRASE from the game's telemetry options.");
+using var raw = DynamicTelemetryClient.Create(
+    new StarCitizenTelemetryOptions { Passphrase = passphrase }, schema);
 try
 {
     await foreach (var frame in raw.ReadTelemetryAsync(ct))

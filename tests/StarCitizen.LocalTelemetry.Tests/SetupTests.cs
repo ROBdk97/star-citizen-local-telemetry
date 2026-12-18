@@ -74,15 +74,38 @@ public sealed class SetupTests : IDisposable
     public void EnablingUpdatesExistingLineAndKeepsTheRest()
     {
         var cfg = Path.Combine(_root, "user.cfg");
-        File.WriteAllText(cfg, "#server.game.telemetry.enabled=1\r\nr_VSync = 0\r\nserver.game.telemetry.enabled = 0 ; note\r\n");
+        File.WriteAllText(cfg, "#server.game.telemetry.enabled=1\r\nr_VSync = 0\r\nserver.game.telemetry.enabled = 0 ; note\r\nserver.game.telemetry.debug.displayinfo=0\r\n");
 
         var change = TelemetrySetup.WriteUserCfg(cfg, true);
 
         Assert.True(change.Changed);
         Assert.Equal(cfg + ".bak", change.BackupPath);
-        Assert.Equal("#server.game.telemetry.enabled=1\r\nr_VSync = 0\r\nserver.game.telemetry.enabled = 1 ; note\r\n", File.ReadAllText(cfg));
+        Assert.Equal("#server.game.telemetry.enabled=1\r\nr_VSync = 0\r\nserver.game.telemetry.enabled = 1 ; note\r\nserver.game.telemetry.debug.displayinfo=0\r\n", File.ReadAllText(cfg));
         Assert.True(TelemetrySetup.ReadUserCfg(cfg));
         Assert.False(TelemetrySetup.WriteUserCfg(cfg, true).Changed);
+    }
+
+    [Fact]
+    public void DebugDisplayInfoDoesNotChangeTelemetryStatus()
+    {
+        var cfg = Path.Combine(_root, "user.cfg");
+        File.WriteAllText(cfg, "server.game.telemetry.enabled=1\nserver.game.telemetry.debug.displayinfo=0\n");
+
+        Assert.True(TelemetrySetup.ReadUserCfg(cfg));
+
+        File.WriteAllText(cfg, "server.game.telemetry.debug.displayinfo=1\n");
+        Assert.Null(TelemetrySetup.ReadUserCfg(cfg));
+    }
+
+    [Fact]
+    public void EnablingDoesNotAddOrChangeOptionalDebugSetting()
+    {
+        var cfg = Path.Combine(_root, "user.cfg");
+        File.WriteAllText(cfg, "server.game.telemetry.enabled=0\nr_VSync=0\nserver.game.telemetry.debug.displayinfo=0\n");
+
+        Assert.True(TelemetrySetup.WriteUserCfg(cfg, true).Changed);
+
+        Assert.Equal("server.game.telemetry.enabled=1\nr_VSync=0\nserver.game.telemetry.debug.displayinfo=0\n", File.ReadAllText(cfg));
     }
 
     [Fact]

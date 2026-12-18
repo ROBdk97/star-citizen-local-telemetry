@@ -222,6 +222,33 @@ public class StarCitizenTelemetryClientTests
     }
 
     [Fact]
+    public async Task SendsBearerPassphraseOnEveryRpc()
+    {
+        var invoker = new FakeCallInvoker();
+        invoker.Streams.Enqueue(new FakeStream(new TelemetryStreamResponse()));
+        using var client = CreateClient(invoker, new StarCitizenTelemetryOptions { Passphrase = "test-passphrase" });
+
+        await client.ReadTelemetryAsync(TestContext.Current.CancellationToken).ToListAsync(
+            cancellationToken: TestContext.Current.CancellationToken);
+        await client.GetActionsAsync(TestContext.Current.CancellationToken);
+        await client.TriggerActionAsync("test_action", cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.Equal(
+            ["TelemetryStream", "ListTriggerableActions", "TriggerGameAction"],
+            invoker.Calls.Select(call => call.Method));
+        Assert.All(invoker.Calls, call =>
+            Assert.Equal("Bearer test-passphrase", call.Headers!.Single(header => header.Key == "authorization").Value));
+    }
+
+    [Fact]
+    public void RejectsPassphrasesLongerThanTheGameLimit()
+    {
+        var options = new StarCitizenTelemetryOptions { Passphrase = new string('x', 129) };
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => new StarCitizenTelemetryClient(options, logger: null));
+    }
+
+    [Fact]
     public async Task FramesAreMappedToCSharpModels()
     {
         var invoker = new FakeCallInvoker();
@@ -423,8 +450,9 @@ public class StarCitizenTelemetryClientTests
         });
     }
 
-    private static StarCitizenTelemetryClient CreateClient(FakeCallInvoker invoker) =>
-        new(new GameTelemetryService.GameTelemetryServiceClient(invoker));
+    private static StarCitizenTelemetryClient CreateClient(
+        FakeCallInvoker invoker, StarCitizenTelemetryOptions? options = null) =>
+        new(new GameTelemetryService.GameTelemetryServiceClient(invoker), options: options);
 
     private sealed class FakeStream(params object[] entries) : IAsyncStreamReader<TelemetryStreamResponse>
     {
@@ -455,12 +483,14 @@ public class StarCitizenTelemetryClientTests
         public int TriggerCalls { get; private set; }
         public TriggerGameActionRequest? LastTrigger { get; private set; }
         public bool FailTrigger { get; init; }
+        public List<(string Method, Metadata? Headers)> Calls { get; } = [];
 
         public override AsyncServerStreamingCall<TResponse> AsyncServerStreamingCall<TRequest, TResponse>(
             Method<TRequest, TResponse> method, string? host, CallOptions options, TRequest request)
         {
             Assert.Equal("TelemetryStream", method.Name);
             StreamCalls++;
+            Calls.Add((method.Name, options.Headers));
             var reader = (IAsyncStreamReader<TResponse>)(object)Streams.Dequeue();
             return new(reader, Task.FromResult(new Metadata()), () => Status.DefaultSuccess,
                 () => new Metadata(), () => { });
@@ -469,6 +499,7 @@ public class StarCitizenTelemetryClientTests
         public override AsyncUnaryCall<TResponse> AsyncUnaryCall<TRequest, TResponse>(
             Method<TRequest, TResponse> method, string? host, CallOptions options, TRequest request)
         {
+            Calls.Add((method.Name, options.Headers));
             object response;
             if (method.Name == "ListTriggerableActions")
             {

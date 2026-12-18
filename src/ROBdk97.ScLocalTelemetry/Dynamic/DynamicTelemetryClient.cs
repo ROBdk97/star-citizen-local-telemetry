@@ -22,6 +22,7 @@ public sealed class DynamicTelemetryClient : IDisposable
 {
     private readonly GrpcChannel _channel;
     private readonly DynamicTelemetrySchema _schema;
+    private readonly string? _passphrase;
 
     /// <summary>Creates a raw client; no connection is made until the stream is read.</summary>
     /// <param name="schema">Schema selected from an executable or a channel.</param>
@@ -33,6 +34,24 @@ public sealed class DynamicTelemetryClient : IDisposable
         _channel = GrpcChannel.ForAddress(address ?? StarCitizenTelemetryClient.DefaultAddress);
     }
 
+    /// <summary>Creates a raw client using shared connection settings, including an optional game passphrase.</summary>
+    /// <param name="options">Connection settings.</param>
+    /// <param name="schema">Schema selected from an executable or a channel.</param>
+    public static DynamicTelemetryClient Create(StarCitizenTelemetryOptions options, DynamicTelemetrySchema schema) =>
+        new(options, schema);
+
+    private DynamicTelemetryClient(StarCitizenTelemetryOptions options, DynamicTelemetrySchema schema)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(schema);
+        if (options.Address is null)
+            throw new ArgumentException("The address is required.", nameof(options));
+        TelemetryAuthentication.ValidatePassphrase(options.Passphrase, nameof(options));
+        _schema = schema;
+        _passphrase = options.Passphrase;
+        _channel = GrpcChannel.ForAddress(options.Address);
+    }
+
     /// <summary>Reads dynamically decoded frames until the stream ends or fails.</summary>
     /// <param name="cancellationToken">Stops the stream.</param>
     /// <returns>Decoded frames in stream order, represented by protobuf field names.</returns>
@@ -40,7 +59,9 @@ public sealed class DynamicTelemetryClient : IDisposable
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         using var call = _channel.CreateCallInvoker().AsyncServerStreamingCall(
-            TelemetryWireStream.Method, null, new CallOptions(cancellationToken: cancellationToken), Array.Empty<byte>());
+            TelemetryWireStream.Method, null,
+            new CallOptions(headers: TelemetryAuthentication.CreateHeaders(_passphrase), cancellationToken: cancellationToken),
+            Array.Empty<byte>());
         while (true)
         {
             bool next;

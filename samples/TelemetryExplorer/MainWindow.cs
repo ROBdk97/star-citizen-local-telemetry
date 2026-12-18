@@ -3,6 +3,7 @@ using Aprillz.MewUI;
 using Aprillz.MewUI.Controls;
 using ROBdk97.ScLocalTelemetry;
 using ROBdk97.ScLocalTelemetry.Actions;
+using ROBdk97.ScLocalTelemetry.Client;
 using ROBdk97.ScLocalTelemetry.Dynamic;
 using ROBdk97.ScLocalTelemetry.Protocol;
 using ROBdk97.ScLocalTelemetry.Setup;
@@ -11,15 +12,17 @@ using ROBdk97.ScLocalTelemetry.Streaming;
 namespace TelemetryExplorer;
 
 [SupportedOSPlatform("windows")]
-internal sealed class MainWindow
+internal sealed class MainWindow : IAsyncDisposable
 {
     private const string AllSections = "(all sections)";
     private const string AllCategories = "(all categories)";
 
-    private readonly TelemetrySession _session;
+    private TelemetrySession _session = null!;
     private readonly Uri _address;
+    private readonly PasswordBox _passphrase;
     private readonly TelemetryModel _model = new();
     private readonly DynamicTelemetryModel _dynamic = new();
+    private readonly ActionCatalogModel _actionCatalog = new();
     private readonly CancellationTokenSource _stop = new();
 
     private readonly List<FieldRow> _fieldRows = [];
@@ -27,15 +30,19 @@ internal sealed class MainWindow
     private readonly List<LogEntry> _logRows = [];
     private readonly ItemsView<FieldRow> _fieldsView;
     private readonly ItemsView<GameAction> _actionsView;
+    private readonly ItemsView<GameToggle> _mappedActionsView;
     private readonly ItemsView<LogEntry> _logView;
+    private TelemetrySnapshot? _mappedSnapshot;
 
-    private IReadOnlyList<GameAction> _actions = GameActions.Known;
-    private string _actionSource = "built-in catalog";
+    private IReadOnlyList<GameAction> _actions = [];
+    private string _actionSource = "not loaded";
+    private ActionCatalogState? _shownActionCatalog;
     private string _section = AllSections;
     private string _fieldFilter = "";
     private string _actionFilter = "";
     private string _category = AllCategories;
     private GameAction? _selectedAction;
+    private GameToggle? _selectedToggle;
     private long _shownVersion = -1;
     private long _shownDynamicVersion = -1;
     private bool _triggering;
@@ -49,6 +56,9 @@ internal sealed class MainWindow
     private NumericUpDown _hold = null!;
     private Button _triggerButton = null!;
     private Button _refreshActionsButton = null!;
+    private Button _mappedToggleButton = null!;
+    private TextBlock _mappedSelection = null!;
+    private TextBlock _mappedResult = null!;
     private ComboBox _categoryBox = null!;
     private IReadOnlyList<string> _shownSections = [];
     private TextBox _dynamicPath = null!;
@@ -61,51 +71,84 @@ internal sealed class MainWindow
     private TextBox _installPath = null!;
     private ComboBox _channelBox = null!;
     private TextBlock _setupStatus = null!;
-    private TextBlock _setupState = null!;
-    private TextBlock _setupResult = null!;
-    private Button _enableButton = null!;
-    private Button _disableButton = null!;
 
-    public MainWindow(TelemetrySession session, Uri address)
+    public MainWindow(Uri address, string? passphrase)
     {
-        _session = session;
         _address = address;
+        _passphrase = new PasswordBox().Width(420).MaxLength(128);
+        _passphrase.Password = passphrase ?? "";
         _fieldsView = new ItemsView<FieldRow>(_fieldRows, r => r.Path, r => r.Path);
         _actionsView = new ItemsView<GameAction>(_actionRows, a => a.Name, a => a.Name);
+        _mappedActionsView = new ItemsView<GameToggle>(GameToggles.Known.ToList(), t => t.Id, t => t.Name);
         _logView = new ItemsView<LogEntry>(_logRows, e => e.Text, e => e);
     }
 
     public Window Build()
     {
-        _status = new TextBlock().Text("Starting…");
+        var validation = new TextBlock().Text("");
         _window = new Window()
             .Title("Star Citizen Local Telemetry Explorer")
             .Resizable(1200, 800, minWidth: 800, minHeight: 500)
-            .Content(new DockPanel().Spacing(6).Margin(8).Children(
+            .Content(new StackPanel().Spacing(12).Margin(24).Children(
+                new TextBlock().Text("Connect to Star Citizen telemetry").Bold(),
+                new TextBlock().Text($"Endpoint: {_address}"),
+                new TextBlock().Text("Paste the Game Telemetry Passphrase from the game's FOIP options."),
+                _passphrase,
+                new TextBlock().Text("The passphrase is masked and is not saved to disk."),
+                validation,
+                new Button().Content("Connect").OnClick(() =>
+                {
+                    if (string.IsNullOrEmpty(_passphrase.Password))
+                    {
+                        validation.Text = "Enter the game's telemetry passphrase.";
+                        return;
+                    }
+                    _session = new TelemetrySession(new StarCitizenTelemetryOptions
+                    {
+                        Address = _address,
+                        Passphrase = _passphrase.Password
+                    });
+                    _passphrase.Password = "";
+                    ShowExplorer();
+                })));
+        _window.Closed += () =>
+        {
+            _stop.Cancel();
+            _actionCatalog.SetConnection(false);
+            _passphrase.Password = "";
+            _dynamic.Dispose();
+            _model.StreamStopped("Stopped");
+        };
+        return _window;
+    }
+
+    private void ShowExplorer()
+    {
+        _status = new TextBlock().Text("Starting…");
+        _window.Content = new DockPanel().Spacing(6).Margin(8).Children(
                 _status.DockTo(Dock.Bottom),
                 new TabControl()
                     .Tab("Telemetry", BuildTelemetryTab())
                     .Tab("Actions", BuildActionsTab())
+                    .Tab("Mapped actions", BuildMappedActionsTab())
                     .Tab("Log", BuildLogTab())
                     .Tab("Raw JSON", BuildJsonTab())
                     .Tab("Dynamic", BuildDynamicTab())
-                    .Tab("Setup", BuildSetupTab())));
-
-        _window.Loaded += () =>
-        {
-            _ = WatchSessionAsync();
-            _ = LoadActionsAsync();
-            _ = LocateGameAsync();
-            new DispatcherTimer().IntervalMs(250).OnTick(Refresh).Start();
-        };
-        _window.Closed += () =>
-        {
-            _stop.Cancel();
-            _dynamic.Dispose();
-            _model.StreamStopped("Stopped");
-        };
+                    .Tab("Setup", BuildSetupTab()));
         ApplyActionFilter();
-        return _window;
+        RefreshActionCatalog();
+        _ = WatchSessionAsync();
+        _ = LocateGameAsync();
+        new DispatcherTimer().IntervalMs(250).OnTick(Refresh).Start();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _stop.Cancel();
+        _actionCatalog.SetConnection(false);
+        if (_session is not null)
+            await _session.DisposeAsync();
+        _stop.Dispose();
     }
 
     private Element BuildTelemetryTab()
@@ -155,11 +198,12 @@ internal sealed class MainWindow
             });
 
         _selectedText = new TextBlock().Text("Select an action.").Bold();
-        _hold = new NumericUpDown().Minimum(0).Maximum(60_000).Value(0).IsInteger(true).Step(50).Width(120);
+        _hold = new NumericUpDown().Minimum(0).Maximum(60_000).Value(0).IsInteger(true).SmallChange(50).Width(120);
         _hold.IsEnabled = false;
         _triggerButton = new Button().Content("Trigger").OnClick(() => _ = TriggerSelectedAsync());
         _triggerButton.IsEnabled = false;
         _refreshActionsButton = new Button().Content("Refresh actions").OnClick(() => _ = LoadActionsAsync());
+        _refreshActionsButton.IsEnabled = false;
 
         var grid = new GridView()
             .ZebraStriping()
@@ -193,6 +237,90 @@ internal sealed class MainWindow
                 _triggerButton,
                 new TextBlock().Text("Triggering sends the action to the game immediately.")),
             grid);
+    }
+
+    private Element BuildMappedActionsTab()
+    {
+        _mappedSelection = new TextBlock().Text("Select a mapping.").Bold();
+        _mappedResult = new TextBlock().Text("").Height(24);
+        _mappedToggleButton = new Button().Content("Toggle").OnClick(() => _ = TriggerMappedAsync());
+        UpdateMappedActionButtons();
+        return new DockPanel().Spacing(6).Children(
+            new TextBlock().Text(
+                $"{GameToggles.Known.Count} telemetry-backed action mappings. Select a row to request the opposite of its reported state. " +
+                "Unknown states cannot be toggled.").DockTo(Dock.Top),
+            new StackPanel().Spacing(6).DockTo(Dock.Bottom).Children(
+                new StackPanel().Horizontal().Spacing(8).Children(
+                    _mappedSelection, _mappedToggleButton,
+                    new TextBlock().Text("Sends an action immediately; reported state updates only from telemetry.")),
+                _mappedResult),
+            new GridView()
+                .ZebraStriping()
+                .Columns(
+                    new GridViewColumn<GameToggle>().Header("Mapping").Width(200)
+                        .Text(t => t.Name).SortBy(t => t.Name, StringComparer.Ordinal),
+                    new GridViewColumn<GameToggle>().Header("Group").Width(100)
+                        .Text(t => t.Category).SortBy(t => t.Category, StringComparer.Ordinal),
+                    new GridViewColumn<GameToggle>().Header("Reported state").Width(120)
+                        .Text(t => MappedActionText.State(t,
+                            _mappedSnapshot is { } snapshot ? t.GetStateFromSnapshot(snapshot) : null)),
+                    new GridViewColumn<GameToggle>().Header("On action").Width(340).Text(t => t.OnAction),
+                    new GridViewColumn<GameToggle>().Header("Off action").Width(340).Text(t => t.OffAction))
+                .ItemsSource(_mappedActionsView)
+                .OnSelectionChanged(item =>
+                {
+                    _selectedToggle = item as GameToggle;
+                    _mappedSelection.Text = _selectedToggle?.Name ?? "Select a mapping.";
+                    _mappedResult.Text = "";
+                    UpdateMappedActionButtons();
+                }));
+    }
+
+    private void UpdateMappedActionButtons()
+    {
+        var state = _selectedToggle?.GetStateFromSnapshot(_session.Current);
+        _mappedToggleButton.Content(MappedActionText.ToggleButton(_selectedToggle, state));
+        var actionName = state switch
+        {
+            true => _selectedToggle!.OffAction,
+            false => _selectedToggle!.OnAction,
+            null => null
+        };
+        _mappedToggleButton.IsEnabled = !_triggering && !_loadingActions &&
+            actionName is not null && CanTriggerAction(actionName);
+    }
+
+    private async Task TriggerMappedAsync()
+    {
+        if (_selectedToggle is not { } toggle || _triggering || _loadingActions) return;
+        var state = toggle.GetStateFromSnapshot(_session.Current);
+        if (state is null) return;
+        var actionName = state.Value ? toggle.OffAction : toggle.OnAction;
+        if (!CanTriggerAction(actionName)) return;
+        _triggering = true;
+        _triggerButton.IsEnabled = false;
+        UpdateMappedActionButtons();
+        _mappedResult.Text = $"Sending {actionName}...";
+        try
+        {
+            var result = await _session.TriggerActionAsync(actionName, cancellationToken: _stop.Token);
+            _model.LogAction(actionName, null, result);
+            _mappedResult.Text = $"{actionName}: {result.Status}. Check the reported telemetry state.";
+        }
+        catch (OperationCanceledException) when (_stop.IsCancellationRequested)
+        {
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _model.LogAction(actionName, null, null, $"error: {ex.Message}");
+            _mappedResult.Text = $"{actionName}: error: {ex.Message}";
+        }
+        finally
+        {
+            _triggering = false;
+            _triggerButton.IsEnabled = _selectedAction is { } selected && CanTriggerAction(selected.Name);
+            UpdateMappedActionButtons();
+        }
     }
 
     private Element BuildLogTab() =>
@@ -264,11 +392,6 @@ internal sealed class MainWindow
             ShowSetupStatus();
         });
         _setupStatus = new TextBlock().Text("Looking for Star Citizen…");
-        _setupState = new TextBlock().Text("Configured telemetry: unknown").Bold();
-        _setupResult = new TextBlock().Text("");
-        _enableButton = new Button().Content("Enable telemetry").OnClick(() => ApplySetup(enable: true));
-        _disableButton = new Button().Content("Disable telemetry").OnClick(() => ApplySetup(enable: false));
-        _enableButton.IsEnabled = _disableButton.IsEnabled = false;
 
         return new StackPanel().Spacing(10).Children(
             new StackPanel().Horizontal().Spacing(8).Children(
@@ -279,22 +402,15 @@ internal sealed class MainWindow
             new StackPanel().Horizontal().Spacing(8).Children(
                 new TextBlock().Text("Channel:"),
                 _channelBox,
-                _enableButton,
-                _disableButton,
                 new Button().Content("Refresh").OnClick(ShowSetupStatus)),
-            _setupState,
-            _setupStatus,
-            _setupResult,
-            new TextBlock().Text("This shows the saved configuration, not the current in-game console setting."),
             new TextBlock().Text(
-                $"Enable sets the user environment variable {TelemetrySetup.EnvironmentVariable}=true and " +
-                $"{TelemetrySetup.ConsoleVariable} = 1 in the channel's user.cfg (backed up first). " +
-                "Disable sets the console variable to 0. Changes apply after restarting the RSI Launcher and the game."));
+                "Enable Game Telemetry in the game's FOIP options. Enable Game Telemetry Actions to use actions; " +
+                "Game Telemetry Debug Info is optional. This tab selects the installation for dynamic schema decoding."),
+            _setupStatus);
     }
 
     private async Task LocateGameAsync()
     {
-        _setupState.Text = "Configured telemetry: unknown";
         _setupStatus.Text = "Looking for Star Citizen…";
         try
         {
@@ -316,14 +432,11 @@ internal sealed class MainWindow
     private void ShowInstallation(StarCitizenInstallation? installation)
     {
         _installation = installation;
-        _setupResult.Text = "";
         if (installation is null || installation.Channels.Count == 0)
         {
             _setupChannel = null;
             _channelBox.Items([]);
-            _setupState.Text = "Configured telemetry: unknown";
             _setupStatus.Text = "Star Citizen was not found. Enter the install folder (the one containing LIVE or PTU).";
-            _enableButton.IsEnabled = _disableButton.IsEnabled = false;
             return;
         }
 
@@ -337,56 +450,41 @@ internal sealed class MainWindow
 
     private void ShowSetupStatus()
     {
-        _enableButton.IsEnabled = _disableButton.IsEnabled = _setupChannel is not null;
         if (_setupChannel is not { } channel)
         {
-            _setupState.Text = "Configured telemetry: unknown";
+            _setupStatus.Text = "Select an installed channel to inspect its game version.";
             return;
         }
         try
         {
-            var status = TelemetrySetup.GetStatus(channel);
-            _setupState.Text = SetupStatusText.DescribeState(status);
-            _setupStatus.Text = SetupStatusText.Describe(status, TelemetrySchema.CheckGameVersion(channel));
+            _setupStatus.Text = SetupStatusText.Describe(channel, TelemetrySchema.CheckGameVersion(channel));
         }
         catch (Exception ex)
         {
-            _setupState.Text = "Configured telemetry: unknown";
-            _setupStatus.Text = $"Could not read the configuration: {ex.Message}";
+            _setupStatus.Text = $"Could not read the game version: {ex.Message}";
         }
     }
 
-    private void ApplySetup(bool enable)
-    {
-        if (_setupChannel is not { } channel) return;
-        var action = enable ? "Enable" : "Disable";
-        try
-        {
-            var result = enable ? TelemetrySetup.Enable(channel) : TelemetrySetup.Disable(channel);
-            _setupResult.Text = SetupStatusText.Describe(action, result);
-            _model.LogAction($"Setup {channel.Name}", null, null, _setupResult.Text);
-        }
-        catch (Exception ex)
-        {
-            _setupResult.Text = $"{action} failed: {ex.Message}";
-        }
+    private bool CanTriggerAction(string actionName) =>
+        _session.Current.Status == TelemetryStreamEventKind.Connected && _actionCatalog.CanTrigger(actionName);
 
-        ShowSetupStatus();
-    }
+    private Task LoadActionsAsync() => _actionCatalog.RefreshAsync(_session.GetActionsAsync, _stop.Token);
 
-    private async Task LoadActionsAsync()
+    private void RefreshActionCatalog()
     {
-        if (_loadingActions) return;
-        _loadingActions = true;
-        _refreshActionsButton.IsEnabled = false;
-        try
+        var state = _actionCatalog.GetSnapshot();
+        if (ReferenceEquals(state, _shownActionCatalog)) return;
+        var catalogChanged = !ReferenceEquals(state.Catalog, _shownActionCatalog?.Catalog);
+        _shownActionCatalog = state;
+        _loadingActions = state.Loading;
+        _refreshActionsButton.IsEnabled = state.Connected && !state.Loading;
+        if (catalogChanged)
         {
-            var catalog = await ActionCatalog.LoadAsync(_session.GetActionsAsync, _stop.Token);
-            if (_stop.IsCancellationRequested) return;
+            var catalog = state.Catalog;
             _actions = catalog.Actions;
             _actionSource = catalog.Source;
             if (catalog.Error is { } error)
-                _model.LogAction("ListTriggerableActions", null, null, $"failed, using built-in catalog: {error}");
+                _model.LogAction("ListTriggerableActions", null, null, $"failed; action triggering unavailable: {error}");
 
             string[] categories = [AllCategories, .. _actions.Select(a => a.Category).Distinct().Order(StringComparer.Ordinal)];
             _categoryBox.Items(categories).SelectedIndex(0);
@@ -394,18 +492,20 @@ internal sealed class MainWindow
             SelectAction(null);
             ApplyActionFilter();
         }
-        catch (OperationCanceledException) when (_stop.IsCancellationRequested)
-        {
-        }
-        finally
-        {
-            _loadingActions = false;
-            if (!_stop.IsCancellationRequested) _refreshActionsButton.IsEnabled = true;
-        }
+        _triggerButton.IsEnabled = !_triggering && _selectedAction is { } selected && CanTriggerAction(selected.Name);
+        UpdateMappedActionButtons();
     }
 
     private void Refresh()
     {
+        RefreshActionCatalog();
+        var mappedSnapshot = _session.Current;
+        if (!ReferenceEquals(mappedSnapshot, _mappedSnapshot))
+        {
+            _mappedSnapshot = mappedSnapshot;
+            _mappedActionsView.Invalidate();
+            UpdateMappedActionButtons();
+        }
         var dynamicSnapshot = _dynamic.GetSnapshot();
         if (dynamicSnapshot.Version != _shownDynamicVersion)
         {
@@ -465,15 +565,17 @@ internal sealed class MainWindow
         _selectedAction = action;
         _selectedText.Text = action?.Name ?? "Select an action.";
         _hold.IsEnabled = action?.Holdable == true;
-        _triggerButton.IsEnabled = action is not null && !_triggering;
+        _triggerButton.IsEnabled = action is not null && !_triggering && CanTriggerAction(action.Name);
     }
 
     private async Task TriggerSelectedAsync()
     {
-        if (_selectedAction is not { } action || _triggering) return;
+        if (_selectedAction is not { } action || _triggering || _loadingActions ||
+            !CanTriggerAction(action.Name)) return;
         TimeSpan? hold = action.Holdable && _hold.Value > 0 ? TimeSpan.FromMilliseconds(_hold.Value) : null;
         _triggering = true;
         _triggerButton.IsEnabled = false;
+        UpdateMappedActionButtons();
         try
         {
             var result = await _session.TriggerActionAsync(action.Name, hold, _stop.Token);
@@ -486,7 +588,8 @@ internal sealed class MainWindow
         finally
         {
             _triggering = false;
-            _triggerButton.IsEnabled = _selectedAction is not null;
+            _triggerButton.IsEnabled = _selectedAction is { } selected && CanTriggerAction(selected.Name);
+            UpdateMappedActionButtons();
         }
     }
 
@@ -517,11 +620,18 @@ internal sealed class MainWindow
             _model.StreamStopped($"Stream stopped: {ex.Message}");
             _dynamic.StreamStopped(ex.Message);
         }
+        finally
+        {
+            _actionCatalog.SetConnection(false);
+        }
     }
 
     private void ApplySessionUpdate(TelemetrySessionUpdate update)
     {
+        if (_stop.IsCancellationRequested) return;
         _model.Apply(update.Snapshot);
         _dynamic.Apply(update);
+        if (_actionCatalog.SetConnection(update.Snapshot.Status == TelemetryStreamEventKind.Connected))
+            _ = LoadActionsAsync();
     }
 }
