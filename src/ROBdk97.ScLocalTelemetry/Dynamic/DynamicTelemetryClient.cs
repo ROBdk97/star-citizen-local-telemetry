@@ -23,6 +23,7 @@ public sealed class DynamicTelemetryClient : IDisposable
     private readonly GrpcChannel _channel;
     private readonly DynamicTelemetrySchema _schema;
     private readonly string? _passphrase;
+    private readonly TimeSpan _connectionTimeout = TimeSpan.FromSeconds(5);
 
     /// <summary>Creates a raw client; no connection is made until the stream is read.</summary>
     /// <param name="schema">Schema selected from an executable or a channel.</param>
@@ -31,7 +32,7 @@ public sealed class DynamicTelemetryClient : IDisposable
     {
         ArgumentNullException.ThrowIfNull(schema);
         _schema = schema;
-        _channel = GrpcChannel.ForAddress(address ?? StarCitizenTelemetryClient.DefaultAddress);
+        _channel = TelemetryTransport.CreateChannel(new() { Address = address ?? StarCitizenTelemetryClient.DefaultAddress });
     }
 
     /// <summary>Creates a raw client using shared connection settings, including an optional game passphrase.</summary>
@@ -49,7 +50,8 @@ public sealed class DynamicTelemetryClient : IDisposable
         TelemetryAuthentication.ValidatePassphrase(options.Passphrase, nameof(options));
         _schema = schema;
         _passphrase = options.Passphrase;
-        _channel = GrpcChannel.ForAddress(options.Address);
+        _connectionTimeout = options.ConnectionTimeout;
+        _channel = TelemetryTransport.CreateChannel(options);
     }
 
     /// <summary>Reads dynamically decoded frames until the stream ends or fails.</summary>
@@ -58,6 +60,7 @@ public sealed class DynamicTelemetryClient : IDisposable
     public async IAsyncEnumerable<IReadOnlyDictionary<string, object?>> ReadTelemetryAsync(
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
+        await TelemetryTransport.ConnectAsync(_channel, _connectionTimeout, cancellationToken).ConfigureAwait(false);
         using var call = _channel.CreateCallInvoker().AsyncServerStreamingCall(
             TelemetryWireStream.Method, null,
             new CallOptions(headers: TelemetryAuthentication.CreateHeaders(_passphrase), cancellationToken: cancellationToken),

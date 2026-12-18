@@ -1,0 +1,3 @@
+[src/ROBdk97.ScLocalTelemetry/obj/**/Protos/ScTelemetryTypes*.cs]
+# protoc emits nullable-oblivious signatures; keep generated sources untouched.
+dotnet_diagnostic.RS0041.severity = none

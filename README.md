@@ -1,31 +1,41 @@
 # ROBdk97.ScLocalTelemetry
 
 [![CI](https://github.com/ROBdk97/star-citizen-local-telemetry/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ROBdk97/star-citizen-local-telemetry/actions/workflows/ci.yml)
-[![NuGet](https://img.shields.io/nuget/vpre/ROBdk97.ScLocalTelemetry)](https://www.nuget.org/packages/ROBdk97.ScLocalTelemetry)
-[![License](https://img.shields.io/github/license/ROBdk97/star-citizen-local-telemetry)](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/LICENSE)
-![Targets](https://img.shields.io/badge/targets-.NET%20Standard%202.1%20%7C%20.NET%2011-blue)
+[![NuGet](https://img.shields.io/nuget/v/ROBdk97.ScLocalTelemetry)](https://www.nuget.org/packages/ROBdk97.ScLocalTelemetry)
+[![License](https://img.shields.io/github/license/ROBdk97/star-citizen-local-telemetry)](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/v1.0.0/LICENSE)
+![Targets](https://img.shields.io/badge/targets-.NET%20Standard%202.1%20%7C%20.NET%2010%20%7C%20.NET%2011-blue)
 
 An experimental, unofficial .NET library for the local gRPC telemetry service
 built into Star Citizen. Stream vehicle, weapon, actor and event telemetry as plain
 C# records, and discover and trigger in-game actions.
 
 > Not affiliated with Cloud Imperium Games or Roberts Space Industries. The
-> telemetry service is undocumented and may change with any game patch.
+> telemetry service may change with any game patch; this library is not the official SDK.
 
 ## Features
 
 - **Telemetry stream**: C# records and enums for the sections mapped by the library,
   with automatic reconnects, connection events and change detection.
 - **Shared snapshots**: one stream for multiple subscribers, with configurable
-  expiry of sections that stop arriving.
+  expiry of sections that stop arriving, revision-aware contract details and
+  suppression of repeated game-frame sequences.
 - **Unified session**: typed frames, shared snapshots and optional dynamic data
-  from the same reconnecting telemetry stream.
+  from the same reconnecting telemetry stream, cached actions, durable lifecycle
+  counters, jittered backoff and manual reconnect control.
+- **Full protocol**: public protobuf messages and generated gRPC client/server
+  APIs, plus lossless streaming and Rust-SDK-compatible capture files.
+- **Field catalog**: schema-derived paths, labels, units and enum metadata,
+  derived readings, configurable formatting, thresholds and action bindings.
+- **Offline testing**: optional `ROBdk97.ScLocalTelemetry.Testing` package with a
+  real loopback gRPC server, capture replay, authentication and fault injection.
 - **Dynamic telemetry**: optionally decode fields using descriptors recovered
   from a selected game executable or installation channel, with a bundled fallback.
 - **Actions**: a bundled catalog of known actions, discovery of actions advertised
   by the running game, and typed helpers such as `SetLightsAsync` and
-  `SetLandingGearAsync`.
+  `SetLandingGearAsync`, with configurable unary deadlines and no trigger retries.
 - **Game discovery**: find installed game channels and their executable versions.
+- **Optional profile credential**: explicitly read a local game's telemetry
+  passphrase without storing it, or continue to supply it manually.
 - **Schema checks**: warns when the game sends data that the bundled schema
   doesn't describe, instead of silently dropping it.
 - **App-friendly**: `ITelemetryClient` for testing, `ILogger` logging and
@@ -34,9 +44,12 @@ C# records, and discover and trigger in-game actions.
 
 ## Requirements
 
-- .NET Core 3.0+ or .NET 5+ (the package targets `netstandard2.1` and `net11.0`).
-  .NET Framework isn't supported: its HTTP stack can't connect to the game's
-  unencrypted HTTP/2 endpoint.
+- The main package targets **`netstandard2.1`, `net10.0` and `net11.0`**.
+  The compatibility build supports older runtimes implementing .NET Standard 2.1,
+  including .NET Core 3.0+ and .NET 5+, with an HTTP/2-capable platform.
+  This does not extend Microsoft's support lifetime for those runtimes.
+  .NET Framework isn't supported.
+- Only the optional mock-server package requires .NET 10+ and ASP.NET Core.
 - Windows, for the desktop sample and the game itself.
 - A game build that has the telemetry service. `TelemetrySchema.BundledGameVersion`
   identifies the executable used for the bundled schema; it is not a game-version
@@ -44,22 +57,25 @@ C# records, and discover and trigger in-game actions.
 
 ## Getting started
 
-The examples below use the current PTU service and the `0.4` API. For a desktop
+The examples below use the current PTU service and the `1.0` API. For a desktop
 UI instead of code, run
-[Telemetry Explorer](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/samples/TelemetryExplorer/README.md):
-paste the game's passphrase, connect, then inspect telemetry or select an action.
+[Telemetry Explorer](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/v1.0.0/samples/TelemetryExplorer/README.md):
+it reads the local game profile and displays its channel by default; connect,
+then inspect telemetry or select an action. Manual passphrase entry remains available.
+The Explorer also provides SDK-formatted fields, live capture recording and
+read-only capture replay without a running game.
 
 ### 1. Add the package
 
-Install the prerelease package from
+Install the package from
 [NuGet.org](https://www.nuget.org/packages/ROBdk97.ScLocalTelemetry):
 
 ```powershell
-dotnet add package ROBdk97.ScLocalTelemetry --prerelease
+dotnet add package ROBdk97.ScLocalTelemetry
 ```
 
 Upgrading from an earlier version? See the
-[migration guide](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/docs/migration.md).
+[migration guide](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/v1.0.0/docs/migration.md).
 
 ### 2. Enable telemetry in the game
 
@@ -68,7 +84,7 @@ Telemetry Actions** only if the app should trigger actions; **Game Telemetry Deb
 Info** is optional. Keep **Local Services Access** set to **Local Only** unless you
 specifically need access from another PC. Select **Game Telemetry Passphrase** to
 copy it, then provide that value to the app. The
-[setup guide](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/docs/setup.md)
+[setup guide](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/v1.0.0/docs/setup.md)
 shows the settings, connection steps and troubleshooting.
 
 ### 3. Read telemetry
@@ -92,23 +108,26 @@ await foreach (var vehicle in client.ReadTelemetryWithReconnectAsync(cancellatio
 you can start your app first. Each frame contains only the sections the game sent;
 missing ones are `null`. For connection status, use `ObserveTelemetryAsync`; for
 only changed sections, `ObserveChanges()`. See
-[telemetry reference](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/docs/telemetry.md)
+[telemetry reference](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/v1.0.0/docs/telemetry.md)
 for stream behaviour and field descriptions.
 
 ### Choosing a telemetry API
 
 | Need | Entry point | What you receive |
 |---|---|---|
-| Frames, snapshots and optional dynamic data together | `TelemetrySession` | Explicitly start it with `StartAsync`; each `WatchAsync` consumer gets independent updates from one reconnecting stream. See [the session example](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/docs/telemetry.md#unified-session). |
+| Frames, snapshots and optional dynamic data together | `TelemetrySession` | Explicitly start it with `StartAsync`; each `WatchAsync` consumer gets independent updates from one reconnecting stream. See [the session example](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/v1.0.0/docs/telemetry.md#unified-session). |
 | Individual messages | `ReadTelemetryAsync` or `ReadTelemetryWithReconnectAsync` | Typed partial frames; the latter reconnects. |
 | Connection status or changed sections | `ObserveTelemetryAsync` or `ObserveChanges()` | Connection events or changed portions of partial frames, respectively. |
 | Fields not yet mapped to typed models | `DynamicTelemetryClient` | Schema-driven dictionaries on a separate stream without automatic reconnect. |
+| Original protobuf, recording or protocol tools | `ReadProtocolTelemetryAsync`, `TelemetryCapture` | Unknown fields and optional presence preserved; no automatic reconnect or deduplication. |
+| Display metadata and formatted readings | `TelemetryFieldCatalog` | Schema paths, derived readings, units, enums, thresholds and action bindings. |
+| Integration tests without a game | `TelemetryMockServer` in the optional testing package | Real HTTP/2, replay and configurable failure scenarios. |
 | Discover or trigger actions | `GetActionsAsync` and action helpers | Available commands and their results; actions are not telemetry streams. |
 
 Use `TelemetrySession` when combining views, or the typed client for a simple
 stream. Dynamic decoding is optional. See the
-[telemetry reference](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/docs/telemetry.md)
-and [action guide](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/docs/actions.md)
+[telemetry reference](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/v1.0.0/docs/telemetry.md)
+and [action guide](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/v1.0.0/docs/actions.md)
 for examples and lifecycle details.
 
 ### 4. Trigger actions
@@ -128,9 +147,12 @@ Console.WriteLine(result.IsSuccess ? "OK" : $"{result.Status}: {result.Message}"
 ```
 
 Actions are never retried: after a transport failure it's unknown whether the
-game applied them. Typed helpers such as `SetLightsAsync` send their action names
+game applied them. Discovery and trigger RPCs default to a five-second deadline;
+set `StarCitizenTelemetryOptions.RpcTimeout` before construction to change it
+(`null` disables it). Timeout or cancellation does not prove a trigger was not
+executed. Typed helpers such as `SetLightsAsync` send their action names
 directly; discover supported actions before offering them in a UI. See the
-[action guide](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/docs/actions.md)
+[action guide](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/v1.0.0/docs/actions.md)
 for helpers, the 27 state-aware mappings and result semantics.
 
 ## Using it in an app
@@ -176,17 +198,17 @@ Set `DetectSchemaMismatches = false` in the options to turn this off.
 `TelemetrySchema.CheckGameVersion(channel)` compares an installed game's version
 with the one the schema was taken from; a different version doesn't necessarily
 mean a different schema. To update it, see the
-[tool guide](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/tools/README.md).
+[tool guide](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/v1.0.0/tools/README.md).
 
 ## Samples
 
-- [Telemetry Explorer](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/samples/TelemetryExplorer/README.md):
+- [Telemetry Explorer](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/v1.0.0/samples/TelemetryExplorer/README.md):
   a Windows desktop app with passphrase entry, live fields, dynamic raw data and
   mapped-action buttons that request the opposite of the reported state.
-- [Telemetry Monitor](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/samples/TelemetryMonitor/README.md):
+- [Telemetry Monitor](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/v1.0.0/samples/TelemetryMonitor/README.md):
   a minimal read-only console app. Set `SC_GAME_TELEMETRY_PASSPHRASE` before running it.
 
-![Telemetry Explorer](https://raw.githubusercontent.com/ROBdk97/star-citizen-local-telemetry/main/docs/images/telemetry-explorer.png)
+![Telemetry Explorer](https://raw.githubusercontent.com/ROBdk97/star-citizen-local-telemetry/v1.0.0/docs/images/telemetry-explorer.png)
 
 ```powershell
 dotnet run --project .\samples\TelemetryExplorer
@@ -203,17 +225,21 @@ to untrusted networks. Triggering actions can change gameplay.
 
 ## Documentation
 
-- [Setup](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/docs/setup.md):
+- [Setup](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/v1.0.0/docs/setup.md):
   enable telemetry, connect an app and troubleshoot.
-- [Telemetry](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/docs/telemetry.md):
+- [Telemetry](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/v1.0.0/docs/telemetry.md):
   choose an API and understand partial frames, snapshots and fields.
-- [Actions](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/docs/actions.md):
+- [Actions](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/v1.0.0/docs/actions.md):
   discover commands, display mapped states and request changes.
-- [Migration](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/docs/migration.md):
+- [SDK features](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/v1.0.0/docs/sdk.md):
+  public protobuf APIs, capture files, field formatting and a comparison with the official SDK.
+- [Offline testing](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/v1.0.0/docs/testing.md):
+  run a mock game, replay captures and inject failures.
+- [Migration](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/v1.0.0/docs/migration.md):
   update moved action constants, namespaces and session APIs.
-- [Tools](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/tools/README.md):
+- [Tools](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/v1.0.0/tools/README.md):
   refresh schemas and actions after a patch.
-- [Changelog](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/CHANGELOG.md):
+- [Changelog](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/v1.0.0/CHANGELOG.md):
   release notes and breaking changes.
 - All public types and members have XML documentation.
 
@@ -222,7 +248,7 @@ to untrusted networks. Triggering actions can change gameplay.
 Library sources under `src\ROBdk97.ScLocalTelemetry` are grouped by responsibility
 and matching namespaces: `Client` connects to the game, `Streaming` observes and
 combines frames, `Models` contains typed data grouped by domain, `Dynamic` decodes
-schema-driven data, `Actions` handles game commands, `Protocol` maps and inspects
+schema-driven data, `Fields` describes and formats readings, `Actions` handles game commands, `Protocol` maps and inspects
 protobuf data, and `Setup` locates game installations.
 
 ```powershell
@@ -231,18 +257,19 @@ dotnet test --solution .\ROBdk97.ScLocalTelemetry.slnx -c Release
 ```
 
 The tests use a fake service and never touch the game. See
-[contributor guide](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/CONTRIBUTING.md)
+[contributor guide](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/v1.0.0/CONTRIBUTING.md)
 for the format check, public API files, schema updates and releases.
 
 ## Versioning
 
 Versions follow [SemVer](https://semver.org) and come from git tags through MinVer
-(`v0.4.0-preview.1` produces `0.4.0-preview.1`). Untagged build versions depend on
+(`v1.0.0` produces the stable package `1.0.0`). Untagged build versions depend on
 the available tag history; release preparation can use `MinVerVersionOverride`
 without creating a tag. The library version is independent of the game version.
-While on `0.x`, a minor version may contain breaking changes, and a patch only
-refreshes the schema or actions or fixes bugs. Releases whose schema exists only
-on the PTU are prereleases (`-preview.N`).
+Starting with `1.0`, breaking public API changes require a major version;
+compatible additions use a minor version and fixes use a patch. Package release quality is
+independent of the game's LIVE/PTU channel: a stable package can target a PTU
+protocol. Use an explicit `-preview.N` version only for prerelease candidates.
 
 ## Acknowledgements
 

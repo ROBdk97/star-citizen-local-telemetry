@@ -5,9 +5,11 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/ROBdk97.ScLocalTelemetry/ROBdk97.ScLocalTelemetry.csproj" />
+    <Project Path="src/ROBdk97.ScLocalTelemetry.Testing/ROBdk97.ScLocalTelemetry.Testing.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/CompatibilitySmoke/CompatibilitySmoke.csproj" />
+    <Project Path="tests/TestingSmoke/TestingSmoke.csproj" />
     <Project Path="tests/StarCitizen.LocalTelemetry.Tests/StarCitizen.LocalTelemetry.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">

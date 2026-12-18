@@ -25,7 +25,7 @@ public sealed record GameTelemetry(GameState State, bool MenuOpen, string GameMo
 /// <param name="FrameTimeMs">Frame time in milliseconds.</param>
 /// <param name="MainThreadMs">Main-thread time in milliseconds.</param>
 /// <param name="RenderThreadMs">Render-thread time in milliseconds.</param>
-/// <param name="GpuMs">GPU time when supplied.</param>
+/// <param name="GpuMs">GPU time in milliseconds when supplied.</param>
 /// <param name="VideoMemory">Video-memory data when supplied.</param>
 /// <param name="Network">Network data when supplied.</param>
 /// <param name="Server">Server performance when supplied.</param>
@@ -37,8 +37,8 @@ public sealed record GameDebugTelemetry(float Fps, float FrameTimeMs, float Main
     long UniverseTimeUnixMilliseconds, string? ShardId, string? ShardName);
 
 /// <summary>Video-memory use and budget.</summary>
-/// <param name="UsedMb">Memory used in MB.</param>
-/// <param name="BudgetMb">Memory budget in MB.</param>
+/// <param name="UsedMb">Memory used in MiB (1,048,576 bytes), despite the wire field's MB suffix.</param>
+/// <param name="BudgetMb">Memory budget in MiB (1,048,576 bytes), despite the wire field's MB suffix.</param>
 public sealed record VideoMemoryTelemetry(uint UsedMb, uint BudgetMb);
 
 /// <summary>Network diagnostics.</summary>

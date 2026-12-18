@@ -115,6 +115,173 @@ public class SharedTelemetryStreamTests
         Assert.True(dead.ClearedSections.HasFlag(TelemetrySections.Vehicle));
     }
 
+    [Fact]
+    public async Task ContractDetailsSurviveRevisionOnlyFramesAndIdentifyPendingRevisions()
+    {
+        var client = new FeedClient();
+        using var shared = new SharedTelemetryStream(client, TimeSpan.FromMinutes(1));
+        var observer = new Observer();
+        using var subscription = shared.Subscribe(observer);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        var details = new ContractTelemetry("id", "Delivery", "Giver", "Collect", 0, 2, null);
+        var raw = ContractFrame(7, details);
+
+        async Task<TrackedContractTelemetry> Receive(TelemetryFrame frame)
+        {
+            await client.Feed.Writer.WriteAsync(new(TelemetryStreamEventKind.Frame, frame), timeout.Token);
+            return (await observer.WaitForAsync(snapshot => snapshot.IsFrame, timeout.Token)).Actor!.State!.TrackedContract!;
+        }
+
+        var first = await Receive(raw);
+        var unchanged = await Receive(ContractFrame(7, null));
+        Assert.Equal(first, unchanged);
+        Assert.Same(details, unchanged.Details);
+        Assert.Equal(7u, unchanged.DetailsRevision);
+        Assert.False(unchanged.IsPending);
+
+        var revisionOnly = ContractFrame(8, null);
+        var pending = await Receive(revisionOnly);
+        Assert.Equal(8u, pending.Revision);
+        Assert.Equal(7u, pending.DetailsRevision);
+        Assert.Same(details, pending.Details);
+        Assert.True(pending.IsPending);
+        Assert.Null(revisionOnly.Actor!.State!.TrackedContract!.Details);
+        Assert.Null(revisionOnly.Actor.State.TrackedContract.DetailsRevision);
+        Assert.True(revisionOnly.Actor.State.TrackedContract.IsPending);
+        Assert.Equal(7u, first.Revision);
+        Assert.False(first.IsPending);
+
+        var updatedDetails = details with { CurrentObjective = "Deliver", ObjectivesCompleted = 1 };
+        var updated = await Receive(ContractFrame(8, updatedDetails));
+        Assert.Same(updatedDetails, updated.Details);
+        Assert.Equal(8u, updated.DetailsRevision);
+        Assert.False(updated.IsPending);
+    }
+
+    [Theory]
+    [InlineData("untracked")]
+    [InlineData("zero")]
+    [InlineData("state-missing")]
+    [InlineData("death")]
+    [InlineData("disconnect")]
+    public async Task ContractCacheDoesNotSurviveActorOrConnectionInvalidation(string reset)
+    {
+        var client = new FeedClient();
+        using var shared = new SharedTelemetryStream(client, TimeSpan.FromMinutes(1));
+        var observer = new Observer();
+        using var subscription = shared.Subscribe(observer);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        var frame = ContractFrame(7, new("id", "Delivery", "Giver", null, 0, 1, null));
+        await client.Feed.Writer.WriteAsync(new(TelemetryStreamEventKind.Frame, frame), timeout.Token);
+        await observer.WaitForAsync(snapshot => snapshot.IsFrame, timeout.Token);
+
+        if (reset == "disconnect")
+        {
+            await client.Feed.Writer.WriteAsync(new(TelemetryStreamEventKind.Disconnected, Reason: reset), timeout.Token);
+            await observer.WaitForAsync(snapshot => snapshot.Reason == reset, timeout.Token);
+        }
+        else
+        {
+            var cleared = reset switch
+            {
+                "zero" => ContractFrame(0, null),
+                "death" => frame with { Events = new([GameEventType.ActorDead]) },
+                "state-missing" => frame with { Actor = frame.Actor! with { State = null } },
+                _ => frame with { Actor = frame.Actor! with { State = frame.Actor!.State! with { TrackedContract = null } } }
+            };
+            await client.Feed.Writer.WriteAsync(new(TelemetryStreamEventKind.Frame, cleared), timeout.Token);
+            var snapshot = await observer.WaitForAsync(snapshot => snapshot.IsFrame, timeout.Token);
+            Assert.Null(snapshot.Actor?.State?.TrackedContract);
+        }
+        await client.Feed.Writer.WriteAsync(new(TelemetryStreamEventKind.Frame, ContractFrame(7, null)), timeout.Token);
+        var recovered = (await observer.WaitForAsync(snapshot => snapshot.IsFrame, timeout.Token)).Actor!.State!.TrackedContract!;
+        Assert.Null(recovered.Details);
+        Assert.Null(recovered.DetailsRevision);
+        Assert.True(recovered.IsPending);
+    }
+
+    [Fact]
+    public async Task ContractCacheSurvivesVisibleStaleExpiryButNotUnsubscription()
+    {
+        var client = new FeedClient();
+        var clock = new ManualClock();
+        using var shared = new SharedTelemetryStream(client, TimeSpan.FromSeconds(10), clock);
+        var observer = new Observer();
+        var subscription = shared.Subscribe(observer);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        var details = new ContractTelemetry("id", "Delivery", "Giver", null, 0, 1, null);
+        await client.Feed.Writer.WriteAsync(new(TelemetryStreamEventKind.Frame, ContractFrame(7, details)), timeout.Token);
+        await observer.WaitForAsync(snapshot => snapshot.IsFrame, timeout.Token);
+        clock.Advance(TimeSpan.FromSeconds(11));
+        await observer.WaitForAsync(snapshot => snapshot.StaleSections.HasFlag(TelemetrySections.Actor), timeout.Token);
+        Assert.Null(shared.Snapshot.Actor);
+        await client.Feed.Writer.WriteAsync(new(TelemetryStreamEventKind.Frame, ContractFrame(7, null)), timeout.Token);
+        var refreshed = await observer.WaitForAsync(snapshot => snapshot.IsFrame, timeout.Token);
+        Assert.Same(details, refreshed.Actor!.State!.TrackedContract!.Details);
+        Assert.False(refreshed.Actor.State.TrackedContract.IsPending);
+        Assert.False(refreshed.StaleSections.HasFlag(TelemetrySections.Actor));
+
+        subscription.Dispose();
+        await client.Stopped.Task.WaitAsync(timeout.Token);
+        var restarted = new Observer();
+        using var nextSubscription = shared.Subscribe(restarted);
+        await client.Feed.Writer.WriteAsync(new(TelemetryStreamEventKind.Frame, ContractFrame(7, null)), timeout.Token);
+        var empty = await restarted.WaitForAsync(snapshot => snapshot.IsFrame, timeout.Token);
+        Assert.Null(empty.Actor!.State!.TrackedContract!.Details);
+    }
+
+    [Fact]
+    public async Task DuplicateSequencesDoNotReplayEventsOrRefreshStaleSectionsAndResetOnDisconnect()
+    {
+        var client = new FeedClient();
+        var clock = new ManualClock();
+        using var shared = new SharedTelemetryStream(client, TimeSpan.FromSeconds(10), clock);
+        var observer = new Observer();
+        using var subscription = shared.Subscribe(observer);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        var frame = ContractFrame(7, null) with
+        {
+            Header = new TelemetryHeader(0, 1),
+            Events = new([GameEventType.ActorDowned])
+        };
+        await client.Feed.Writer.WriteAsync(new(TelemetryStreamEventKind.Frame, frame), timeout.Token);
+        await observer.WaitForAsync(snapshot => snapshot.IsFrame, timeout.Token);
+        clock.Advance(TimeSpan.FromSeconds(5));
+        await client.Feed.Writer.WriteAsync(new(TelemetryStreamEventKind.Frame, frame), timeout.Token);
+        await client.Feed.Writer.WriteAsync(new(TelemetryStreamEventKind.SchemaMismatch,
+            Mismatch: new(SchemaMismatchKind.UnknownField, "test", 99)), timeout.Token);
+        await observer.WaitForAsync(snapshot => snapshot.Mismatch is not null, timeout.Token);
+        Assert.Equal(1, observer.FrameCount);
+        Assert.Equal(1, observer.EventCount);
+        clock.Advance(TimeSpan.FromSeconds(6));
+        await observer.WaitForAsync(snapshot => snapshot.StaleSections.HasFlag(TelemetrySections.Actor), timeout.Token);
+        Assert.Null(shared.Snapshot.Actor);
+
+        await client.Feed.Writer.WriteAsync(new(TelemetryStreamEventKind.Frame, frame with { Header = new(1, 2) }), timeout.Token);
+        await observer.WaitForAsync(snapshot => snapshot.IsFrame, timeout.Token);
+        Assert.Equal(2, observer.FrameCount);
+        await client.Feed.Writer.WriteAsync(new(TelemetryStreamEventKind.Disconnected, Reason: "reset"), timeout.Token);
+        await observer.WaitForAsync(snapshot => snapshot.Reason == "reset", timeout.Token);
+        await client.Feed.Writer.WriteAsync(new(TelemetryStreamEventKind.Frame, frame with { Header = new(1, 3) }), timeout.Token);
+        await observer.WaitForAsync(snapshot => snapshot.IsFrame, timeout.Token);
+        Assert.Equal(3, observer.FrameCount);
+
+        for (var i = 0; i < 2; i++)
+        {
+            await client.Feed.Writer.WriteAsync(new(TelemetryStreamEventKind.Frame, frame with { Header = null }), timeout.Token);
+            await observer.WaitForAsync(snapshot => snapshot.IsFrame, timeout.Token);
+        }
+        Assert.Equal(5, observer.FrameCount);
+        Assert.Equal(5, observer.EventCount);
+    }
+
+    private static TelemetryFrame ContractFrame(uint revision, ContractTelemetry? details) =>
+        new(DateTimeOffset.UtcNow, null, null, ValueList<GameEventType>.Empty,
+            new(null, new(LocomotionState.OnFoot, CrewRole.Unknown, "", 0)
+            {
+                TrackedContract = new(revision, details)
+            }, null), null, null);
+
     private sealed class ManualClock : TimeProvider
     {
         private long _ticks = DateTimeOffset.UtcNow.UtcTicks;
@@ -127,7 +294,14 @@ public class SharedTelemetryStreamTests
     private sealed class Observer : IObserver<TelemetrySnapshot>
     {
         private readonly Channel<TelemetrySnapshot> _values = Channel.CreateUnbounded<TelemetrySnapshot>();
-        public void OnNext(TelemetrySnapshot value) => _values.Writer.TryWrite(value);
+        public int FrameCount;
+        public int EventCount;
+        public void OnNext(TelemetrySnapshot value)
+        {
+            if (value.IsFrame) Interlocked.Increment(ref FrameCount);
+            Interlocked.Add(ref EventCount, value.Events.Count);
+            _values.Writer.TryWrite(value);
+        }
         public void OnError(Exception error) => _values.Writer.TryComplete(error);
         public void OnCompleted() => _values.Writer.TryComplete();
         public async Task<TelemetrySnapshot> WaitForAsync(Func<TelemetrySnapshot, bool> predicate, CancellationToken token)

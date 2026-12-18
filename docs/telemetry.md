@@ -6,9 +6,12 @@ Each game message is mapped to a partial `TelemetryFrame`: a missing section is
 Use `TelemetrySession` to merge frames into a snapshot with stale-section expiry;
 the Telemetry Explorer uses one session.
 
-The game doesn't document units, ranges or sentinel values. The descriptions
-below are based on the bundled telemetry schema from PTU `5.0.205.26720`. Public
-types and members also have XML documentation.
+The bundled schema comes from PTU `5.0.205.26720` and matches the declarations in
+the [official 5.0.0 telemetry API](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/api/sc-game-telemetry-v1/).
+The reference below incorporates the published units and revision semantics;
+values remain in wire units rather than being converted for display. Public
+types and members also have XML documentation. Matching declarations do not
+guarantee identical behavior in every game build.
 
 ## Unified session
 
@@ -46,7 +49,7 @@ try
 catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
 ```
 
-`Frame` and `DynamicFrame` describe the same individual message and are null
+`Frame`, `ProtocolFrame` and `DynamicFrame` describe the same individual message and are null
 for connection, expiry and initial-snapshot notifications. The snapshot merges
 sections and expires stale sections as described below. `Current` is the latest
 snapshot; events belong to updates, not to `Current`. `GetActionsAsync` and
@@ -67,8 +70,9 @@ updates by default, configurable with `watchBufferCapacity`). If the queue fills
 that watcher fails with `InvalidOperationException` after consuming its buffered
 updates; events and connection transitions are not silently dropped. Other
 watchers and reception continue. Re-subscribe and read `Current` after overflow;
-missed events cannot be replayed. Permanent transport or decoding errors fault the
-session and terminate watchers with the error. A caller can explicitly restart it.
+missed events cannot be replayed. Authentication rejection faults the session with
+`Unauthenticated` before terminating watchers with the RPC error. Unexpected
+application errors also fault watchers; malformed protobuf is retried instead.
 
 For UI state, select a value from the merged snapshot instead of processing every
 event. For example, using the session and `ct` from above:
@@ -99,12 +103,57 @@ UI state, not for events. The selector runs as the consumer reads, outside the
 session's locks; it should be fast and side-effect-free. A selector exception
 ends only that watcher. Cancellation and disposal follow `WatchAsync` semantics.
 
-Transient `Unavailable` errors and stream endings reconnect with exponential
-backoff, starting at `RetryDelay` and capped by `MaximumRetryDelay` (default at
-least 30 seconds, or `RetryDelay` if larger). A received frame resets the delay.
-Both delays must be positive, the maximum must not be smaller than the initial
-delay, and neither may exceed `int.MaxValue` milliseconds. The disconnected snapshot
-reports the reason and next `RetryDelay`; other errors are not retried.
+### Connection policy and shared state
+
+Sessions discover actions before opening each stream. `update.Kind` identifies
+source events independently of `Snapshot.Status`. `ActionsDiscovered` does
+not mean telemetry is flowing: `Connected` still means the first decoded frame.
+`Snapshot.Actions` is null before discovery, after disconnect or when discovery
+is unsupported; an empty list means successful discovery advertised no actions.
+Set `AutoDiscoverActions = false` to skip this step. `Unimplemented` discovery
+is tolerated; other discovery failures follow the session retry policy.
+`GetActionsAsync` always makes a fresh request and does not change the cached list.
+
+Stream endings, malformed protobuf and all non-authentication gRPC failures
+reconnect by default. `RetryNonAuthenticationErrors = false` narrows gRPC retries
+to `Unavailable`; malformed and idle streams still reconnect.
+`Unauthenticated` is never automatically retried. Replace the credential and
+construct a new session; set `InitialConnectDelay = TimeSpan.FromSeconds(1)`
+after rejection to respect the game's authentication cooldown.
+
+Backoff starts at `RetryDelay` (two seconds), doubles to `MaximumRetryDelay`
+(at least 30 seconds by default), then applies `RetryJitter` (default +/-20%).
+The cap applies to the base delay; jitter may exceed it. Backoff resets only
+after a connection lasts `BackoffResetAfter` (one second). `FastRetryUntil`
+and `FastRetryDelay` can cap actual delays while a game is launching.
+`ReconnectNow()` skips a pending delay, or queues one skip for when the live
+connection ends. It does not tear down a healthy stream or retry actions.
+`Snapshot.RetryDelay` reports the actual next delay.
+
+`ConnectionTimeout` bounds TCP/TLS connecting on modern targets (five seconds).
+The `netstandard2.1` build has no portable connection probe, so it instead
+bounds waiting for initial HTTP response headers on each call. That budget
+ends when headers arrive; it does not cap an established stream's lifetime.
+`MaximumMessageBytes` bounds incoming and outgoing messages (four MiB).
+`StreamTimeout` optionally reconnects after a gap between wire messages;
+null disables it. Repeated sequences count as wire activity even though they
+do not refresh merged state. Connection, RPC and idle timeouts are independent.
+Delay options must fit `int.MaxValue` milliseconds; see their XML documentation
+for positive/zero/null constraints.
+
+On .NET Core 3.x, enable unencrypted HTTP/2 before creating any HTTP clients:
+`AppContext.SetSwitch("System.Net.Http.SocketsHttpHandler.Http2UnencryptedSupport", true)`.
+Newer .NET runtimes enable it by default. Compatibility does not imply that
+an older runtime still receives security updates from Microsoft.
+
+`Snapshot.Life` counts observed actor deaths and spawns/respawns, retaining the
+counter and last kind across reconnects and explicit stop/start. It can be
+selected with `WatchStateAsync(snapshot => snapshot.Life, latestOnly: true)`:
+the sequence delta exposes intervening lifecycle transitions even when a
+coalescing watcher skips updates. It is not a historical death count; messages
+missed while disconnected cannot be reconstructed, and the counter wraps.
+Treat `ProtocolFrame` as immutable when sharing updates between consumers.
+For lossless recording and formatted readings, see [SDK features](sdk.md).
 
 `LastReceived` records the last receipt time per section. A null value with no
 stale or cleared flag means the section has not been received in the current
@@ -162,6 +211,32 @@ only the events from the frame causing that notification; a new subscriber and
 non-frame updates receive an empty event list. `Mismatch` carries schema-mismatch
 notifications and is null for other updates. `IsFrame` distinguishes a newly received
 frame from a connection, expiration, or initial-snapshot notification.
+
+When a header is present, the session ignores consecutive messages with the same
+`Header.Sequence`: they repeat one built game frame, not new state. They do not
+replay events, refresh receipt times or postpone stale-section expiry. Sequence
+tracking resets on disconnect or stop. Headerless legacy frames are always
+processed. Low-level client streams remain unfiltered, including repeated frames.
+
+### Tracked contracts
+
+The game sends contract `Details` once per `Revision`, potentially a little after
+the revision changes. In a raw `Frame`, omitted details remain null. In the merged
+snapshot, `Actor.State.TrackedContract` retains the last details instead:
+
+| Incoming contract | Merged snapshot |
+|---|---|
+| Same revision, details omitted | Keeps the details; `IsPending` remains false if that revision's details were received. |
+| New revision, details omitted | Retains older details; `IsPending` is true and `DetailsRevision` identifies their actual revision. |
+| Details arrive | Replaces the details, sets `DetailsRevision` to `Revision`, clears `IsPending`. |
+| No tracked contract, revision zero, or missing actor state in a received actor section | Clears the contract cache. |
+
+`DetailsRevision` is null until details arrive. Use `IsPending` before treating
+retained objectives or deadlines as current. A missing actor section preserves the
+cache, as with other partial sections. Stale expiry hides the actor but retains the
+private cache so a fresh revision-only actor frame can restore the details.
+Disconnect, stop and actor death/spawn/respawn discard it. Initial snapshots for
+new watchers share the same cached state, not a separately opened stream.
 
 ## Dynamic telemetry
 
@@ -250,8 +325,7 @@ destination and optional ETA and remaining distance.
   - `LandingGear`, `Vtol`, `Transformation`: `DeploymentState?`. `null` means
     the game didn't report it, for example on a ship without VTOL.
   - `Settings` → `FlightSettings`. IFCS and HUD settings. Most are
-    `Availability(Enabled, Active)`: `Enabled` is the switch, `Active` is whether
-    it currently applies.
+    `Availability(Enabled, Active)`: these are distinct reported flags; see below.
   - `Instruments` → `FlightInstruments`: `Speed`, `HydrogenFuel`, `QuantumFuel`,
     `GMeter` (`Gauge`), `Boost` (`BoostStatus`), `Altitude`, `RadarAltitude`,
     `VerticalSpeed`, `AtmosphericDensity`, `Heading`.
@@ -260,6 +334,28 @@ destination and optional ETA and remaining distance.
 `QuantumFuel` remains zero in that case. `Altitude` is also null when absent.
 `Altitude` and `RadarAltitude` are `null` when the game sends `float.MaxValue`.
 This was observed in space. Reading it as "unavailable" is an assumption.
+
+The official API describes `Enabled` as availability/enablement and `Active` as
+currently in effect. The official StarDeck reference client also uses `Enabled`
+for toggle state, so the existing `GameToggles` mappings retain that interpretation.
+Do not treat the flags as interchangeable or infer that `Active` is always the
+desired on/off state.
+
+### Units and ranges
+
+| Values | Wire units / range |
+|---|---|
+| Speed, vertical speed | Metres per second, not km/h. |
+| Altitude, radar altitude, remaining quantum distance | Metres. |
+| Heading; atmospheric density | Degrees; kg/m^3. |
+| Vehicle health, fuel, boost output/reserves, shield level and face health | Ratios from 0 to 1. Multiply by 100 for display percentages. |
+| Shield faces | Front, back, left, right order; 1, 2 or 4 entries according to layout. |
+| Body and external temperature; heart rate | Degrees Celsius; beats per minute. |
+| Actor gravity; ambient pressure | G; atmospheres. |
+| Video memory `UsedMb` / `BudgetMb` | **MiB**, despite the retained public names and wire-field suffixes. |
+| Network bandwidth; packet loss; ping | Bits/s (not bytes/s); percent; milliseconds. |
+| Frame/thread/GPU time | Milliseconds. |
+| Contract deadline, header time, universe time | Unix milliseconds. Header game time and debug universe time are distinct clocks. |
 
 ## Weapons
 
@@ -275,20 +371,30 @@ pips, convergence, staggered fire, gimbal lock), `Weapons` (a list of
 - `Vitals` → `ActorVitals`: `Health`, `Oxygen`, `Hunger`, `Thirst`, `BodyTemperature`
   as `Gauge(Current, Max)`, plus `HeartRate`, `Gravity`, `Pressure`, `IntoxicationLevel`.
   `Gauge.Fraction` is `Current / Max`, or `null` when `Max` is 0.
+  Oxygen measures blood oxygen saturation, not remaining suit oxygen.
+  Intoxication is 0 sober, 1 mild, 2 intoxicated or 3 overdosed.
 - `State` → `ActorStatus(Locomotion, CrewRole, SeatName, UecBalance)`, plus operator
   mode, location, tracked contract, crime stat and player name.
 - `Environment` → `ActorEnvironment(ExternalTemperature, AmbientRadiationRate, BreathableAtmosphere)`.
+
+Location hierarchy is ordered outermost first; jurisdiction is optional. Tracked
+contract details follow the [revision caching rules](#tracked-contracts) above.
 
 ## Game
 
 The `Game` section contains game state, menu state, mode and optional frame, GPU,
 video-memory, network, server and shard diagnostics. Shared snapshots expire it
 independently like other sections; frame `Header` is metadata from the latest frame.
+While debug info is enabled, its values refresh about once per second but the
+debug message accompanies every emitted game section. Repeated diagnostic values
+do not imply that the telemetry stream has stopped.
 
 ## Force feedback and turret
 
 - `ForceFeedbackTelemetry`: `Angular` and `Linear` are `FeedbackAxes(X, Y, Z)` of
   `AxisFeedback(Resistance, Damping)`. Also `Gunfire` and `StickShaker` intensity.
+  Angular X/Y/Z means pitch/roll/yaw; linear X/Y/Z means lateral/longitudinal/vertical.
+  Feedback intensities, resistance and damping range from 0 to 1.
 - `TurretTelemetry`: `LightAmplification`.
 
 ## Equality

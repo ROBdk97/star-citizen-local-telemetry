@@ -95,7 +95,7 @@ public enum AnnunciatorState
 /// <param name="Flight">Flight state, settings and instruments.</param>
 /// <param name="Power">Which component groups are powered.</param>
 /// <param name="Shields">Shield levels.</param>
-/// <param name="Health">Vehicle health as reported by the game; the scale is not documented.</param>
+/// <param name="Health">Vehicle health as a 0-1 ratio; zero also represents an absent value. Prefer <see cref="ReportedHealth"/> to distinguish absence.</param>
 /// <param name="MasterMode">Master mode state.</param>
 public sealed record VehicleTelemetry(
     string Name,
@@ -129,8 +129,8 @@ public sealed record DoorStatus(DoorOpenState OpenState, DoorLockState LockState
 public sealed record MasterModeStatus(MasterMode Mode, bool Spooled);
 
 /// <summary>Shield levels.</summary>
-/// <param name="Level">Overall shield level as reported by the game; the scale is not documented.</param>
-/// <param name="Faces">Per-face shield levels, in the order the game reports them.</param>
+/// <param name="Level">Overall shield level as a 0-1 ratio.</param>
+/// <param name="Faces">Per-face 0-1 health ratios in front, back, left, right order, with 1, 2 or 4 entries according to layout.</param>
 public sealed record ShieldStatus(float Level, ValueList<float> Faces);
 
 /// <summary>Which component groups of the vehicle are powered.</summary>
@@ -233,20 +233,20 @@ public sealed record FlightSettings(
     Availability? CommandBehaviour,
     bool LightAmplification);
 
-/// <summary>Flight instruments. Units are not documented by the game.</summary>
-/// <param name="Speed">Speed.</param>
-/// <param name="HydrogenFuel">Hydrogen fuel level.</param>
-/// <param name="QuantumFuel">Quantum fuel level.</param>
+/// <summary>Flight instruments in the game's wire units; no display-unit conversion is applied.</summary>
+/// <param name="Speed">Speed in metres per second.</param>
+/// <param name="HydrogenFuel">Hydrogen fuel as a 0-1 ratio.</param>
+/// <param name="QuantumFuel">Quantum fuel as a 0-1 ratio; zero also represents an absent value. Prefer <see cref="ReportedQuantumFuel"/>.</param>
 /// <param name="GMeter">Current and maximum G-force.</param>
 /// <param name="Boost">Boost state.</param>
 /// <param name="Altitude">
-/// <see langword="null"/> when absent or when the game reports <see cref="float.MaxValue"/>, which was
+/// Altitude in metres; <see langword="null"/> when absent or when the game reports <see cref="float.MaxValue"/>, which was
 /// observed in space and is assumed to mean "unavailable".
 /// </param>
-/// <param name="RadarAltitude">As <paramref name="Altitude"/>, <see langword="null"/> for <see cref="float.MaxValue"/>.</param>
-/// <param name="VerticalSpeed">Vertical speed.</param>
-/// <param name="AtmosphericDensity">Atmospheric density.</param>
-/// <param name="Heading">Heading.</param>
+/// <param name="RadarAltitude">Radar altitude in metres; <see langword="null"/> for <see cref="float.MaxValue"/>.</param>
+/// <param name="VerticalSpeed">Vertical speed in metres per second.</param>
+/// <param name="AtmosphericDensity">Atmospheric density in kilograms per cubic metre.</param>
+/// <param name="Heading">Heading in degrees.</param>
 public sealed record FlightInstruments(
     float Speed,
     float HydrogenFuel,
@@ -266,8 +266,8 @@ public sealed record FlightInstruments(
 
 /// <summary>Boost (afterburner) state.</summary>
 /// <param name="Engaged">Whether boost is engaged.</param>
-/// <param name="Output">Current boost output.</param>
-/// <param name="Reserves">Remaining boost reserves.</param>
+/// <param name="Output">Current boost output as a 0-1 ratio.</param>
+/// <param name="Reserves">Remaining boost reserves as a 0-1 ratio.</param>
 /// <param name="Critical">Whether reserves are critically low.</param>
 public sealed record BoostStatus(bool Engaged, float Output, float Reserves, bool Critical);
 

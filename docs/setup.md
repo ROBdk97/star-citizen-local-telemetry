@@ -30,17 +30,48 @@ Telemetry Explorer.
 
 ### Telemetry Explorer
 
-Run the [desktop sample](../samples/TelemetryExplorer/README.md), paste the
-passphrase into its masked field, then press **Connect**. It keeps the value in
-memory only. You do not need an environment variable for this flow.
+Run the [desktop sample](../samples/TelemetryExplorer/README.md). It reads the
+local profile automatically and displays the selected channel and folder; then
+press **Connect**. You can paste a passphrase instead, or enter a specific channel
+folder and press **Read passphrase from local game profile**. A passphrase
+prefilled from the environment takes precedence over automatic lookup. Reading
+and connecting are separate actions. Explorer keeps the value in memory only.
 
 ### Library, console sample and tools
 
 Set `StarCitizenTelemetryOptions.Passphrase` when creating a client or session.
 The client sends it as a bearer token in the gRPC `authorization` metadata header.
+The library accepts 1-128 printable ASCII characters, including internal spaces
+but not leading/trailing spaces. It rejects control characters and non-ASCII text
+before connecting. Trim clipboard whitespace before assigning pasted text;
+Explorer does this for its connection field. `null` omits authentication for
+legacy services; an empty string is invalid.
 The console sample and action-generation tool read
 `SC_GAME_TELEMETRY_PASSPHRASE` from their process environment. Explorer can also
 use that variable to prefill its input; it is an app setting, not a game-startup flag.
+
+As an explicit alternative to manual input, the library can read the local
+game profile. It does not read a profile unless called:
+
+```csharp
+using ROBdk97.ScLocalTelemetry.Setup;
+using ROBdk97.ScLocalTelemetry.Client;
+
+var credential = await TelemetryProfilePassphrase.FindAsync()
+    ?? throw new InvalidOperationException("No valid local profile passphrase found.");
+using var client = new StarCitizenTelemetryClient(
+    new StarCitizenTelemetryOptions { Passphrase = credential.Passphrase.Value }, logger: null);
+```
+
+`FindAsync` searches the running game's channel when its executable is accessible
+on Windows; otherwise it searches the installation found by `StarCitizenLocator`
+in channel order. If multiple profiles exist, it uses the newest valid one in
+each channel. To select a specific channel instead, call
+`TelemetryProfilePassphrase.Read(gameChannel)`. Both methods return `null` when
+no valid profile credential is readable. They do not modify the profile or cache
+the result. The profile contains a plaintext credential: protect it, do not log
+`.Passphrase.Value`, and only send it to a trusted endpoint. A profile on the
+local computer does not necessarily match a game running on another computer.
 
 For example, enter the value without including it in PowerShell 7 history:
 
@@ -57,9 +88,12 @@ using var client = new StarCitizenTelemetryClient(
     new StarCitizenTelemetryOptions { Passphrase = passphrase }, logger: null);
 ```
 
-After regenerating the passphrase, create a new client or restart the sample
-with the replacement value. Updating an environment variable does not change
-an already constructed client's credentials.
+After regenerating the passphrase, use **Disconnect / change passphrase** in
+Telemetry Explorer; it will read the profile again, or you can enter the replacement.
+Restarting Explorer is unnecessary. Profile lookup does not monitor changes. For library clients and
+sessions, re-read the profile if desired and create a new instance. Restart the console
+sample with the replacement environment value. Updating an environment variable
+does not change an already constructed client's credentials.
 
 ## Network access
 
@@ -72,7 +106,9 @@ the network is trusted, and do not expose the port to the internet.
 | Symptom | Check |
 |---|---|
 | Connection refused or `Unavailable` | The game must be running with telemetry enabled. Verify the address and port. |
-| `Unauthenticated` | Copy the current passphrase again. If it was regenerated, recreate the client or restart the sample. |
+| `Unauthenticated` | Copy the current passphrase again. In Explorer, use **Disconnect / change passphrase**; otherwise recreate the client or restart the console sample. |
+| `ResourceExhausted` immediately after authentication failures | The game can temporarily reject all new calls for about one second after repeated wrong passphrases, even with correct credentials. Wait before reconnecting; do not automatically retry triggers. |
+| `DeadlineExceeded` on discovery or triggering | Unary calls default to five seconds. Check game responsiveness; configure `RpcTimeout` if needed. A timed-out trigger might still have executed. |
 | No actions or failed action discovery | Enable **Game Telemetry Actions**, then use Explorer's **Refresh actions**. The app does not substitute a bundled catalog when discovery fails. |
 | Rejected action | Check the returned status. The game can reject actions that are not permitted in the current context. |
 | **Unknown** mapped state | The relevant telemetry is missing, stale or transitioning. Enter the appropriate vehicle/seat and wait for fresh data; do not assume unknown means off. |

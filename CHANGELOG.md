@@ -8,71 +8,106 @@ When releasing, rename `Unreleased` to the version being tagged, for example
 `## [0.1.0-preview.1] - 2025-01-31`. The release workflow uses that section as the
 GitHub release notes.
 
-## [0.4.0-preview.1] - 2026-12-18
+## [1.0.0] - 2026-12-18
+
+First stable release of the unofficial .NET client. It supports the current
+authenticated telemetry service and provides protocol, capture, field-catalog
+and testing APIs informed by the official 5.0.0 SDK. See the
+[SDK guide](docs/sdk.md) and [migration guide](docs/migration.md).
 
 ### Added
 
-- Expanded `GameToggles.Known` from 14 to 27 telemetry-backed action pairs,
-  covering flight assists, speed-limiter enablement and weapon settings.
-- `GameToggle.OnStateLabel` and `OffStateLabel` for meaningful mode names:
-  NAV/SCM, Lag/Lead, Single/Combined and Open/Closed, with On/Off for other mappings.
-- `GameToggle.GetStateFromSnapshot(snapshot)` and
-  `GetStateFromSections(vehicle, turret, weapons)` to read weapon-setting toggle
-  states from shared snapshots or application-managed sections while retaining
-  the existing vehicle/turret method.
-- A **Mapped actions** tab in Telemetry Explorer showing each action pair
-  alongside its current reported telemetry state, with a single button requesting
-  the opposite state, catalog-aware availability and action-result logging.
-  Toggling is disabled when the telemetry state is unknown.
-- `StarCitizenTelemetryOptions.Passphrase` for bearer authentication on telemetry,
-  action discovery and action-trigger RPCs, including shared sessions.
-- `DynamicTelemetryClient.Create(options, schema)` for authenticated dynamic
-  telemetry without changing the existing constructor.
-- A masked passphrase field and **Connect** button in Telemetry Explorer.
-  The passphrase is kept in memory only; the environment variable can optionally
-  prefill the field.
+- **Authentication:** `StarCitizenTelemetryOptions.Passphrase` supplies bearer
+  authentication to telemetry and action RPCs. `TelemetryPassphrase` validates
+  pasted credentials and redacts its string representation.
+  `TelemetryProfilePassphrase` can explicitly read a local game's saved
+  passphrase. `DynamicTelemetryClient.Create(options, schema)` supports
+  authenticated dynamic decoding.
+- **Protocol and captures:** public `Sc.Game.Telemetry.V1` protobuf messages and
+  generated gRPC client/server APIs. `ReadProtocolTelemetryAsync` preserves
+  optional presence and unknown fields. `TelemetryCapture` reads and writes
+  bounded captures compatible with the Rust SDK.
+- **Field catalog:** `TelemetryFieldCatalog` provides schema-derived fields,
+  derived readings, formatting rules, enum metadata, thresholds and action
+  bindings.
+- **Testing:** the optional `ROBdk97.ScLocalTelemetry.Testing` package provides a
+  loopback HTTP/2 mock server with capture replay, credential rotation,
+  configurable faults, counters and wait helpers. See the
+  [testing guide](docs/testing.md).
+- **Sessions:** cached action discovery, `ActionsDiscovered`, durable `Life`
+  counters, original `ProtocolFrame`, `ReconnectNow`, configurable retry jitter,
+  a fast-retry window, initial connection delay and an optional stream idle timeout.
+- **Actions:** expanded `GameToggles.Known` from 14 to 27 telemetry-backed pairs.
+  New display labels distinguish modes such as NAV/SCM and Lead/Lag;
+  `GetStateFromSnapshot` and `GetStateFromSections` include weapon-setting state.
+- **Telemetry Explorer:** automatic local profile lookup displays the selected
+  channel and fills the masked passphrase field; connection still requires
+  **Connect**. Manual entry, explicit profile re-reading and the environment
+  variable remain available. Passphrases are not saved by Explorer.
+- **Telemetry Explorer:** a searchable field catalog, live capture recording and
+  isolated read-only replay, including offline startup. The mapped-actions tab
+  displays reported state and only offers the advertised opposite action when
+  that state is known.
+- **Telemetry Explorer:** retry control, passphrase replacement without restart,
+  explicit authentication errors, lifecycle/retry status and bundled-schema
+  dynamic decoding.
+- `TrackedContractTelemetry.DetailsRevision` and `IsPending` identify cached
+  contract details that do not yet match the latest revision.
 
 ### Changed
 
-- Updated the bundled telemetry schema to `StarCitizen.exe`
-  `5.0.205.26720` (PTU).
-- Refreshed the generated action catalog to the 191 actions advertised by the
-  running PTU game, including mining, salvage, scanning, flight-system, optical
-  tracking and weapon-UI actions.
-- **Breaking:** door and port constants moved from `GameActions.SpaceshipGeneral`
-  to `GameActions.SeatGeneral`, matching the game's `seat_general` category.
-  The nine old constants are removed without compatibility aliases; update
-  source references before recompiling.
-- Telemetry Explorer offers only actions advertised by the connected game.
-  Failed discovery leaves actions unavailable instead of using the bundled catalog.
-- Updated setup documentation for the in-game FOIP telemetry options, passphrase,
-  action permissions, optional debug statistics and local-network access.
-- Updated the sample applications and action-generation tooling to accept
-  `SC_GAME_TELEMETRY_PASSPHRASE`.
-- Updated the runtime `Google.Protobuf` dependency to `3.37.0`.
-- Updated Telemetry Explorer to MewUI `0.23.0` and its current numeric-input API.
-- Current setup instructions use the in-game telemetry options. Telemetry
-  Explorer's Setup tab now shows installation and game-version information for
-  schema checks and dynamic decoding instead of editing configuration.
-- Consolidated legacy LIVE startup instructions and missing capabilities in the
-  setup guide's legacy note; current setup documentation targets the PTU.
-- Reorganized setup, migration and mapped-action documentation, including the
-  in-game settings screenshot, troubleshooting and clearer release-preparation steps.
+- **Breaking:** nine door and port constants moved from
+  `GameActions.SpaceshipGeneral` to `GameActions.SeatGeneral` without aliases.
+  Update source references before recompiling; their action strings are unchanged.
+  The affected names and examples are in the [migration guide](docs/migration.md).
+- **Session defaults:** action discovery now runs before streaming and its
+  results are cached. Set `AutoDiscoverActions = false` for stream-only
+  services; an `Unimplemented` discovery response is tolerated. Sessions retry
+  non-authentication gRPC errors and malformed frames by default, with +/-20%
+  jitter and backoff reset after a stable connection. Authentication rejection
+  is terminal. Low-level reconnecting client methods retain their narrower policy.
+- **Timeouts and cancellation:** connection timeout defaults to five seconds,
+  and sent/received messages are limited to four MiB. Discovery and trigger RPCs
+  now have a configurable five-second deadline; `RpcTimeout = null` disables it.
+  Caller cancellation throws `OperationCanceledException`; deadline expiry
+  remains `RpcException` with `DeadlineExceeded`. Triggers are never retried.
+- The core package retains `netstandard2.1` and `net11.0` and adds a dedicated
+  `net10.0` asset. On `netstandard2.1`, the connection timeout bounds waiting for
+  initial HTTP response headers. The optional testing package requires .NET 10+
+  and ASP.NET Core.
+- Passphrases must be 1-128 printable ASCII characters without leading or
+  trailing spaces. `null` continues to omit authentication for legacy services.
+- Updated the bundled schema to `StarCitizen.exe` `5.0.205.26720` (PTU) and the
+  generated action catalog to 191 actions advertised by a PTU game. The catalog's
+  supplied version is not verified by the service; discover actions at runtime.
+  Matching schema declarations do not guarantee behavior in every game build.
+- Telemetry Explorer only offers actions advertised by the connected game;
+  failed discovery does not fall back to the bundled catalog. Its Setup tab
+  reports installation and version information rather than editing game settings.
+- Updated setup, telemetry and migration documentation for the official API,
+  wire units, in-game settings, local-network access and legacy LIVE.
+  Samples and the action-generation tool accept `SC_GAME_TELEMETRY_PASSPHRASE`.
+- Updated the runtime `Google.Protobuf` dependency to `3.37.0` and Explorer to
+  MewUI `0.23.0`.
 
 ### Fixed
 
-- Telemetry Explorer clears discovered actions on disconnect and automatically
-  reloads them after reconnecting, ignoring discovery replies from older connections.
-- Clarified mapping names for Master Mode, exterior lights, vehicle power, doors,
-  door locks, gimbal lock and pip modes. Stable IDs and action mappings are unchanged.
-- Telemetry Explorer displays NAV/SCM, Lead/Lag, Single/Combined and Open/Closed
-  in the reported state column, not in mapping names. Its single toggle button
-  names the opposite state.
-- Telemetry Explorer no longer exits before showing a window when the passphrase
+- Shared snapshots retain contract details across revision-only updates, mark
+  older details pending and clear the cache on untracking, actor lifecycle
+  invalidation, disconnect or stop. Stale expiry no longer permanently loses
+  details the game does not resend.
+- Shared sessions suppress consecutive repeated frame sequences so events are
+  not replayed and stale data is not kept fresh. Reconnect resets tracking; raw
+  client streams and headerless legacy frames are unchanged.
+- Explorer clears action discovery on disconnect, reloads it on reconnect and
+  ignores replies from older connections. Initial discovery reuses the session
+  cache, and hold controls follow the game's ten-second limit.
+- Clarified mapped-action names and state labels without changing their stable
+  IDs or action mappings. Explorer's toggle button names the opposite state.
+- Explorer no longer exits before showing a window when the passphrase
   environment variable is missing.
-- `TelemetrySetup.WriteUserCfg` now persists changes to an existing telemetry
-  setting while preserving unrelated configuration, including optional debug
-  telemetry settings.
+- `TelemetrySetup.WriteUserCfg` persists updates to an existing telemetry setting
+  while preserving unrelated configuration, including optional debug settings.
 
 ## [0.3.0-preview.1] - 2026-12-04
 

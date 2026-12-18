@@ -32,16 +32,16 @@ public enum CrewRole
 /// <param name="Environment">Surroundings of the character.</param>
 public sealed record ActorTelemetry(ActorVitals? Vitals, ActorStatus? State, ActorEnvironment? Environment);
 
-/// <summary>Health and body values of the player character. Units are not documented by the game.</summary>
+/// <summary>Health and body values of the player character, in the game's wire units.</summary>
 /// <param name="Health">Health.</param>
-/// <param name="Oxygen">Oxygen supply.</param>
+/// <param name="Oxygen">Blood oxygen saturation, not the suit's oxygen supply.</param>
 /// <param name="Hunger">Hunger.</param>
 /// <param name="Thirst">Thirst.</param>
-/// <param name="BodyTemperature">Body temperature.</param>
-/// <param name="HeartRate">Heart rate.</param>
-/// <param name="Gravity">Gravity experienced by the character.</param>
-/// <param name="Pressure">Ambient pressure.</param>
-/// <param name="IntoxicationLevel">Intoxication level.</param>
+/// <param name="BodyTemperature">Body temperature in degrees Celsius.</param>
+/// <param name="HeartRate">Heart rate in beats per minute.</param>
+/// <param name="Gravity">Gravity experienced by the character in G.</param>
+/// <param name="Pressure">Ambient pressure in atmospheres.</param>
+/// <param name="IntoxicationLevel">Intoxication: 0 sober, 1 mild, 2 intoxicated, 3 overdosed.</param>
 public sealed record ActorVitals(
     Gauge? Health,
     Gauge? Oxygen,
@@ -73,7 +73,7 @@ public sealed record ActorStatus(LocomotionState Locomotion, CrewRole CrewRole, 
 }
 
 /// <summary>Surroundings of the player character.</summary>
-/// <param name="ExternalTemperature">Outside temperature.</param>
+/// <param name="ExternalTemperature">Outside temperature in degrees Celsius.</param>
 /// <param name="AmbientRadiationRate">Ambient radiation rate.</param>
 /// <param name="BreathableAtmosphere">Whether the atmosphere is breathable.</param>
 public sealed record ActorEnvironment(float ExternalTemperature, float AmbientRadiationRate, bool BreathableAtmosphere);
@@ -106,7 +106,7 @@ public enum OperatorMode
 }
 
 /// <summary>Actor location and jurisdiction.</summary>
-/// <param name="Hierarchy">Reported location hierarchy.</param>
+/// <param name="Hierarchy">Reported location hierarchy, outermost location first.</param>
 /// <param name="Jurisdiction">Jurisdiction when supplied.</param>
 /// <param name="ArmisticeZone">Whether an armistice zone is reported.</param>
 public sealed record ActorLocationTelemetry(ValueList<TelemetryLocation> Hierarchy, TelemetryLocation? Jurisdiction, bool ArmisticeZone);
@@ -114,7 +114,14 @@ public sealed record ActorLocationTelemetry(ValueList<TelemetryLocation> Hierarc
 /// <summary>The tracked contract and its revision.</summary>
 /// <param name="Revision">Reported revision.</param>
 /// <param name="Details">Contract details when supplied.</param>
-public sealed record TrackedContractTelemetry(uint Revision, ContractTelemetry? Details);
+public sealed record TrackedContractTelemetry(uint Revision, ContractTelemetry? Details)
+{
+    /// <summary>The revision of <see cref="Details"/>, or null before any details arrive.</summary>
+    public uint? DetailsRevision { get; init; } = Details is null ? null : Revision;
+    /// <summary>Whether a tracked contract is waiting for details for <see cref="Revision"/>; false for revision zero.</summary>
+    /// <remarks>A shared snapshot can retain older details while this is true. Raw frames contain only the details sent in that frame.</remarks>
+    public bool IsPending => Revision != 0 && (Details is null || DetailsRevision != Revision);
+}
 
 /// <summary>Details of a tracked contract.</summary>
 /// <param name="ContractId">Contract identifier.</param>

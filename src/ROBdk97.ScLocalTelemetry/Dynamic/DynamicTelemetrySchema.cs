@@ -17,6 +17,9 @@ public sealed class DynamicTelemetrySchema
 
     internal MessageDescriptor Response { get; }
 
+    /// <summary>The explicitly selected bundled schema, without installation discovery or a fallback warning.</summary>
+    public static DynamicTelemetrySchema Bundled { get; } = new(Proto.TelemetryStreamResponse.Descriptor, null);
+
     /// <summary>Whether the bundled schema was used instead of the selected executable.</summary>
     public bool IsFallback => FallbackReason is not null;
 

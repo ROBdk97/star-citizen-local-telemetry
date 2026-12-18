@@ -51,18 +51,40 @@ jobs:
       - name: Test action source version detection
         run: ./tools/Test-UpdateActions.ps1
 
-      - name: Run netstandard consumer smoke test
+      - name: Run .NET 10 consumer smoke test
         run: dotnet run --project tests/CompatibilitySmoke/CompatibilitySmoke.csproj -c Release -f net10.0 --no-build --no-restore
+
+      - name: Run .NET 10 and .NET 11 mock networking smoke tests
+        run: |
+          dotnet run --project tests/TestingSmoke/TestingSmoke.csproj -c Release -f net10.0 --no-build --no-restore
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet run --project tests/TestingSmoke/TestingSmoke.csproj -c Release -f net11.0 --no-build --no-restore
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       # Always pack to catch packaging errors, but only keep packages from tag (release) builds.
       - name: Pack
-        run: dotnet pack src/ROBdk97.ScLocalTelemetry/ROBdk97.ScLocalTelemetry.csproj -c Release --no-build -o artifacts
+        run: |
+          dotnet pack src/ROBdk97.ScLocalTelemetry/ROBdk97.ScLocalTelemetry.csproj -c Release --no-build -o artifacts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet pack src/ROBdk97.ScLocalTelemetry.Testing/ROBdk97.ScLocalTelemetry.Testing.csproj -c Release --no-build -o artifacts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Publish and run Native AOT smoke test
+      - name: Run netstandard2.1 networking consumer on self-contained .NET 8
+        run: |
+          dotnet publish tests/CompatibilitySmoke/CompatibilitySmoke.csproj -c Release -f net8.0 -r win-x64 --self-contained true
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet run --project tests/TestingSmoke/TestingSmoke.csproj -c Release -f net10.0 --no-build --no-restore -- --test-legacy "$PWD/tests/CompatibilitySmoke/bin/Release/net8.0/win-x64/publish/CompatibilitySmoke.exe"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Publish and run Native AOT smoke tests
         run: |
           dotnet publish tests/CompatibilitySmoke/CompatibilitySmoke.csproj -c Release -f net11.0 -r win-x64 -p:PublishAot=true -p:TargetFrameworks=net11.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & ./tests/CompatibilitySmoke/bin/Release/net11.0/win-x64/publish/CompatibilitySmoke.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet publish tests/TestingSmoke/TestingSmoke.csproj -c Release -f net11.0 -r win-x64 -p:PublishAot=true -p:TargetFrameworks=net11.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & ./tests/TestingSmoke/bin/Release/net11.0/win-x64/publish/TestingSmoke.exe
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - uses: actions/upload-artifact@v7

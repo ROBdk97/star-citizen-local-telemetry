@@ -44,6 +44,6 @@ public sealed record TelemetryFrame(
 }
 
 /// <summary>Per-frame metadata.</summary>
-/// <param name="Sequence">Game-provided sequence number.</param>
-/// <param name="GameTimeUnixMilliseconds">Game-provided Unix time in milliseconds.</param>
+/// <param name="Sequence">Sequence of the built game frame, increasing for the life of the game process. Repeated values identify the same frame.</param>
+/// <param name="GameTimeUnixMilliseconds">Game-clock Unix time in milliseconds; distinct from the universe clock in debug telemetry.</param>
 public sealed record TelemetryHeader(ulong Sequence, long GameTimeUnixMilliseconds);

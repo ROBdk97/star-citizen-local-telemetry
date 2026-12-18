@@ -7,6 +7,7 @@ using ROBdk97.ScLocalTelemetry;
 using ROBdk97.ScLocalTelemetry.Actions;
 using ROBdk97.ScLocalTelemetry.Protocol;
 using ROBdk97.ScLocalTelemetry.Streaming;
+using Proto = Sc.Game.Telemetry.V1;
 
 namespace TelemetryExplorer;
 
@@ -25,6 +26,9 @@ public sealed record ModelSnapshot(
     string Json)
 {
     public TelemetrySections StaleSections { get; init; }
+    public TelemetryLifeEvents Life { get; init; } = new(0, null);
+    public Proto.TelemetryStreamResponse? ProtocolFrame { get; init; }
+    public TimeSpan? RetryDelay { get; init; }
 }
 
 /// <summary>Thread-safe, UI-free state for the explorer. The stream writes it; the UI polls snapshots.</summary>
@@ -50,6 +54,9 @@ public sealed class TelemetryModel(TimeProvider? timeProvider = null)
     private long _frameCount;
     private DateTimeOffset? _lastFrameAt;
     private TelemetrySections _staleSections;
+    private TelemetryLifeEvents _life = new(0, null);
+    private Proto.TelemetryStreamResponse? _protocolFrame;
+    private TimeSpan? _retryDelay;
     private ModelSnapshot? _cached;
 
     public long Version
@@ -80,6 +87,16 @@ public sealed class TelemetryModel(TimeProvider? timeProvider = null)
                         _disconnectLogged = true;
                     }
                     break;
+                case TelemetryStreamEventKind.Unauthenticated:
+                    _status = "Authentication rejected. Use Disconnect / change passphrase to enter the current passphrase.";
+                    if (!_disconnectLogged) AddLog("Connection", _status);
+                    _disconnectLogged = true;
+                    break;
+                case TelemetryStreamEventKind.Faulted:
+                    _status = $"Stream stopped: {snapshot.Reason ?? "unknown error"}";
+                    if (!_disconnectLogged) AddLog("Connection", _status);
+                    _disconnectLogged = true;
+                    break;
             }
 
             if (snapshot.Mismatch is { } mismatch)
@@ -91,6 +108,9 @@ public sealed class TelemetryModel(TimeProvider? timeProvider = null)
             }
             _lastFrameAt = snapshot.LastFrameAt;
             _staleSections = snapshot.StaleSections;
+            _life = snapshot.Life;
+            _retryDelay = snapshot.RetryDelay;
+            if (snapshot.Status != TelemetryStreamEventKind.Connected) _protocolFrame = null;
             ReplaceSection(nameof(snapshot.Vehicle), snapshot.Vehicle);
             ReplaceSection(nameof(snapshot.Weapons), snapshot.Weapons);
             ReplaceSection(nameof(snapshot.Actor), snapshot.Actor);
@@ -99,6 +119,16 @@ public sealed class TelemetryModel(TimeProvider? timeProvider = null)
             ReplaceSection(nameof(snapshot.Game), snapshot.Game);
             ReplaceSection(nameof(snapshot.Header), snapshot.Header);
             Changed();
+        }
+    }
+
+    public void Apply(TelemetrySessionUpdate update)
+    {
+        ArgumentNullException.ThrowIfNull(update);
+        lock (_gate)
+        {
+            Apply(update.Snapshot);
+            if (update.ProtocolFrame is { } frame) _protocolFrame = frame;
         }
     }
 
@@ -122,6 +152,8 @@ public sealed class TelemetryModel(TimeProvider? timeProvider = null)
             _fields.Clear();
             _lastFrameAt = null;
             _staleSections = TelemetrySections.None;
+            _protocolFrame = null;
+            _retryDelay = null;
             Changed();
         }
     }
@@ -139,7 +171,7 @@ public sealed class TelemetryModel(TimeProvider? timeProvider = null)
                 [.. _fields.Values],
                 [.. _log],
                 JsonSerializer.Serialize(_sections, JsonOptions))
-            { StaleSections = _staleSections };
+            { StaleSections = _staleSections, Life = _life, ProtocolFrame = _protocolFrame, RetryDelay = _retryDelay };
         }
     }
 

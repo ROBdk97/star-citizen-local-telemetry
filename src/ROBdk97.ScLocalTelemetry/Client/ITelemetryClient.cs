@@ -39,6 +39,7 @@ public interface ITelemetryClient
     /// <summary>Returns the actions the running game currently advertises.</summary>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The advertised actions.</returns>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
     Task<IReadOnlyList<GameAction>> GetActionsAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -46,11 +47,12 @@ public interface ITelemetryClient
     /// performed the action is unknown.
     /// </summary>
     /// <param name="actionName">An action name, for example <see cref="GameActions.LightsController.LightsOn"/>.</param>
-    /// <param name="hold">How long to hold the action; only valid for holdable actions.</param>
+    /// <param name="hold">How long to hold the action; only valid for holdable actions. The game clamps it to ten seconds; null or zero sends a normal tap.</param>
     /// <param name="cancellationToken">Cancels the request; the game may still have performed the action.</param>
     /// <returns>The game's response; check <see cref="ActionResult.IsSuccess"/>.</returns>
     /// <exception cref="ArgumentException"><paramref name="actionName"/> is empty or whitespace.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="hold"/> is negative or too large.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled; the action may still have been performed.</exception>
     Task<ActionResult> TriggerActionAsync(
         string actionName,
         TimeSpan? hold = null,
