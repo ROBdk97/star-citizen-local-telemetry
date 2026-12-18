@@ -1,6 +1,6 @@
 name: Release
 
-# Push a SemVer tag such as v0.2.0 or v0.2.0-preview.1 to create a GitHub release
+# Push a SemVer tag such as v1.0.0 (stable) or v1.1.0-preview.1 to create a GitHub release
 # with that commit's packages attached.
 on:
   push:
@@ -29,9 +29,11 @@ jobs:
 
       - name: Check package version matches tag
         run: |
-          expected="ROBdk97.ScLocalTelemetry.${GITHUB_REF_NAME#v}.nupkg"
           ls artifacts
-          test -f "artifacts/$expected" || { echo "::error::Expected artifacts/$expected"; exit 1; }
+          for package in ROBdk97.ScLocalTelemetry ROBdk97.ScLocalTelemetry.Testing; do
+            expected="$package.${GITHUB_REF_NAME#v}.nupkg"
+            test -f "artifacts/$expected" || { echo "::error::Expected artifacts/$expected"; exit 1; }
+          done
 
       - name: NuGet login (OIDC)
         uses: NuGet/login@v1

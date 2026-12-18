@@ -83,9 +83,11 @@ internal sealed class DynamicTelemetryModel : IDisposable
                     update.Snapshot.Reason is { } reason ? $"Disconnected; retrying: {reason}" : "Disconnected; retrying…",
                 TelemetryStreamEventKind.Faulted =>
                     update.Snapshot.Reason is { } reason ? $"Stream stopped: {reason}" : "Stream stopped.",
+                TelemetryStreamEventKind.Unauthenticated => "Authentication rejected; change the passphrase.",
                 _ => _snapshot.Status
             };
-            var json = update.Snapshot.Status is TelemetryStreamEventKind.Disconnected or TelemetryStreamEventKind.Faulted
+            var json = update.Snapshot.Status is TelemetryStreamEventKind.Disconnected or
+                TelemetryStreamEventKind.Faulted or TelemetryStreamEventKind.Unauthenticated
                 ? ""
                 : _snapshot.Json;
             var frameCount = _snapshot.FrameCount;
@@ -138,7 +140,8 @@ internal sealed class DynamicTelemetryModel : IDisposable
         {
             var schema = await loadSchema(lifetime.Token).ConfigureAwait(false);
             lifetime.Token.ThrowIfCancellationRequested();
-            var schemaText = schema.IsFallback
+            var schemaText = ReferenceEquals(schema, DynamicTelemetrySchema.Bundled) ? "Bundled SDK schema"
+                : schema.IsFallback
                 ? $"Bundled fallback ({source}): {schema.FallbackReason}"
                 : $"Executable schema: {source}";
             lock (_gate)
@@ -147,7 +150,7 @@ internal sealed class DynamicTelemetryModel : IDisposable
                 var session = _session ?? throw new InvalidOperationException("The telemetry session is no longer available.");
                 _selectedSchema = schema;
                 session.DynamicSchema = schema;
-                var status = session.Current.Status == TelemetryStreamEventKind.Connected ? "Connected" : "Connecting…";
+                var status = session.Current.Status == TelemetryStreamEventKind.Connected ? "Connected" : "Waiting for telemetry";
                 _snapshot = _snapshot with
                 {
                     Version = _snapshot.Version + 1,

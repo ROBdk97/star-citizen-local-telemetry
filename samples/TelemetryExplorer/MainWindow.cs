@@ -5,6 +5,7 @@ using ROBdk97.ScLocalTelemetry;
 using ROBdk97.ScLocalTelemetry.Actions;
 using ROBdk97.ScLocalTelemetry.Client;
 using ROBdk97.ScLocalTelemetry.Dynamic;
+using ROBdk97.ScLocalTelemetry.Fields;
 using ROBdk97.ScLocalTelemetry.Protocol;
 using ROBdk97.ScLocalTelemetry.Setup;
 using ROBdk97.ScLocalTelemetry.Streaming;
@@ -23,6 +24,7 @@ internal sealed class MainWindow : IAsyncDisposable
     private readonly TelemetryModel _model = new();
     private readonly DynamicTelemetryModel _dynamic = new();
     private readonly ActionCatalogModel _actionCatalog = new();
+    private readonly CaptureModel _capture = new();
     private readonly CancellationTokenSource _stop = new();
 
     private readonly List<FieldRow> _fieldRows = [];
@@ -32,6 +34,30 @@ internal sealed class MainWindow : IAsyncDisposable
     private readonly ItemsView<GameAction> _actionsView;
     private readonly ItemsView<GameToggle> _mappedActionsView;
     private readonly ItemsView<LogEntry> _logView;
+    private readonly List<CatalogRow> _catalogRows = [];
+    private readonly ItemsView<CatalogRow> _catalogView;
+    private readonly List<CatalogRow> _replayRows = [];
+    private readonly ItemsView<CatalogRow> _replayView;
+    private string _catalogFilter = "";
+    private TelemetryDisplaySurface _catalogSurface;
+    private ModelSnapshot? _catalogSnapshot;
+    private bool _catalogDirty = true;
+    private long _shownCaptureVersion = -1;
+    private TextBox _capturePath = null!;
+    private TextBlock _captureStatus = null!;
+    private MultiLineTextBox _captureJson = null!;
+    private Button _recordButton = null!;
+    private Button _replayButton = null!;
+    private Button _stopCaptureButton = null!;
+    private Button _retryButton = null!;
+    private Button _disconnectButton = null!;
+    private Task _watchTask = Task.CompletedTask;
+    private DispatcherTimer? _refreshTimer;
+    private DispatcherTimer? _profileTimer;
+    private readonly ProfileLookupModel _profileLookup = new();
+    private Action? _passwordChanged;
+    private bool _disconnecting;
+    private bool _authenticationRejected;
     private TelemetrySnapshot? _mappedSnapshot;
 
     private IReadOnlyList<GameAction> _actions = [];
@@ -81,38 +107,21 @@ internal sealed class MainWindow : IAsyncDisposable
         _actionsView = new ItemsView<GameAction>(_actionRows, a => a.Name, a => a.Name);
         _mappedActionsView = new ItemsView<GameToggle>(GameToggles.Known.ToList(), t => t.Id, t => t.Name);
         _logView = new ItemsView<LogEntry>(_logRows, e => e.Text, e => e);
+        _catalogView = new ItemsView<CatalogRow>(_catalogRows, r => r.Id, r => r.Id);
+        _replayView = new ItemsView<CatalogRow>(_replayRows, r => r.Id, r => r.Id);
     }
 
     public Window Build()
     {
-        var validation = new TextBlock().Text("");
         _window = new Window()
             .Title("Star Citizen Local Telemetry Explorer")
-            .Resizable(1200, 800, minWidth: 800, minHeight: 500)
-            .Content(new StackPanel().Spacing(12).Margin(24).Children(
-                new TextBlock().Text("Connect to Star Citizen telemetry").Bold(),
-                new TextBlock().Text($"Endpoint: {_address}"),
-                new TextBlock().Text("Paste the Game Telemetry Passphrase from the game's FOIP options."),
-                _passphrase,
-                new TextBlock().Text("The passphrase is masked and is not saved to disk."),
-                validation,
-                new Button().Content("Connect").OnClick(() =>
-                {
-                    if (string.IsNullOrEmpty(_passphrase.Password))
-                    {
-                        validation.Text = "Enter the game's telemetry passphrase.";
-                        return;
-                    }
-                    _session = new TelemetrySession(new StarCitizenTelemetryOptions
-                    {
-                        Address = _address,
-                        Passphrase = _passphrase.Password
-                    });
-                    _passphrase.Password = "";
-                    ShowExplorer();
-                })));
+            .Resizable(1200, 800, minWidth: 800, minHeight: 500);
+        ShowConnection();
         _window.Closed += () =>
         {
+            _refreshTimer?.Stop();
+            _profileTimer?.Stop();
+            _profileLookup.Cancel();
             _stop.Cancel();
             _actionCatalog.SetConnection(false);
             _passphrase.Password = "";
@@ -122,33 +131,285 @@ internal sealed class MainWindow : IAsyncDisposable
         return _window;
     }
 
-    private void ShowExplorer()
+    private void ShowConnection()
     {
-        _status = new TextBlock().Text("Starting…");
-        _window.Content = new DockPanel().Spacing(6).Margin(8).Children(
-                _status.DockTo(Dock.Bottom),
-                new TabControl()
+        var validation = new TextBlock().Text("");
+        if (_passwordChanged is not null) _passphrase.PasswordChanged -= _passwordChanged;
+        var channelPath = new TextBox().Width(420).Placeholder(@"Optional channel folder, e.g. C:\Games\StarCitizen\PTU");
+        var readProfile = new Button().Content("Read passphrase from local game profile");
+        var applyingProfile = false;
+        _passwordChanged = () =>
+        {
+            if (applyingProfile) return;
+            _profileTimer?.Stop();
+            _profileLookup.Cancel();
+            readProfile.IsEnabled = true;
+            validation.Text = "Passphrase edited; channel is unknown.";
+        };
+        _passphrase.PasswordChanged += _passwordChanged;
+        readProfile.OnClick(() => StartProfileLookup(automatic: false));
+        _profileTimer = new DispatcherTimer().IntervalMs(100).OnTick(CompleteProfileLookup);
+        _window.Content = new StackPanel().Spacing(12).Margin(24).Children(
+                new TextBlock().Text("Connect to Star Citizen telemetry").Bold(),
+                new TextBlock().Text($"Endpoint: {_address}"),
+                new TextBlock().Text("The local game profile is read automatically; you can also enter a passphrase."),
+                channelPath,
+                readProfile,
+                _passphrase,
+                new TextBlock().Text("The passphrase is masked and not saved by Explorer. Connect only to a trusted endpoint."),
+                validation,
+                new Button().Content("Connect").OnClick(() =>
+                {
+                    var passphrase = _passphrase.Password.Trim();
+                    if (string.IsNullOrEmpty(passphrase))
+                    {
+                        validation.Text = "Enter the game's telemetry passphrase.";
+                        return;
+                    }
+                    try
+                    {
+                        _session = new TelemetrySession(new StarCitizenTelemetryOptions
+                        {
+                            Address = _address,
+                            Passphrase = TelemetryPassphrase.Parse(passphrase)?.Value,
+                            InitialConnectDelay = _authenticationRejected ? TimeSpan.FromSeconds(1) : TimeSpan.Zero
+                        });
+                    }
+                    catch (ArgumentException)
+                    {
+                        validation.Text = "Use 1-128 printable ASCII characters without leading or trailing spaces.";
+                        return;
+                    }
+                    StopProfileLookup();
+                    _passphrase.Password = "";
+                    ShowExplorer();
+                }),
+                new Button().Content("Open capture offline").OnClick(() => { StopProfileLookup(); ShowExplorer(offline: true); }));
+        StartProfileLookup(automatic: true);
+
+        void StartProfileLookup(bool automatic)
+        {
+            var started = _profileLookup.Start(automatic, _passphrase.Password, channelPath.Text, async (path, token) =>
+            {
+                path = path.Trim().Trim('"');
+                return path.Length == 0
+                    ? await TelemetryProfilePassphrase.FindAsync(token).ConfigureAwait(false)
+                    : TelemetryProfilePassphrase.Read(new GameChannel(Path.GetFileName(path), path, null));
+            }, _stop.Token);
+            if (!started)
+            {
+                validation.Text = "Using the provided passphrase. You can read a local profile instead.";
+                return;
+            }
+            readProfile.IsEnabled = false;
+            validation.Text = "Looking for a local game profile...";
+            _profileTimer!.Start();
+        }
+
+        void CompleteProfileLookup()
+        {
+            var result = _profileLookup.Poll(_passphrase.Password, channelPath.Text);
+            if (result is null) return;
+            _profileTimer!.Stop();
+            readProfile.IsEnabled = true;
+            if (result is { Status: ProfileLookupStatus.Found, Credential: { } credential })
+            {
+                applyingProfile = true;
+                try { _passphrase.Password = credential.Passphrase.Value; }
+                finally { applyingProfile = false; }
+                var channel = Path.GetFileName(Path.TrimEndingDirectorySeparator(credential.ChannelPath));
+                validation.Text = $"Channel: {channel} ({credential.ChannelPath}). Check the endpoint, then press Connect.";
+            }
+            else validation.Text = result.Status switch
+            {
+                ProfileLookupStatus.NotFound => "No valid profile passphrase found. Enter the channel folder or paste it manually.",
+                ProfileLookupStatus.Failed => "Could not read the profile. Check the channel folder or paste the passphrase manually.",
+                _ => "Input changed; the profile result was not applied."
+            };
+        }
+
+        void StopProfileLookup()
+        {
+            _profileTimer?.Stop();
+            _profileLookup.Cancel();
+        }
+    }
+
+    private void ShowExplorer(bool offline = false)
+    {
+        if (offline)
+        {
+            _passphrase.Password = "";
+            _session = new TelemetrySession(new StarCitizenTelemetryOptions { Address = _address });
+            _model.StreamStopped("Offline; use Capture to replay a file.");
+        }
+        _disconnecting = false;
+        _shownVersion = -1;
+        _shownDynamicVersion = -1;
+        _shownCaptureVersion = -1;
+        _shownActionCatalog = null;
+        _shownSections = [];
+        _section = AllSections;
+        _fieldFilter = "";
+        _actionFilter = "";
+        _catalogFilter = "";
+        _catalogSurface = TelemetryDisplaySurface.Title;
+        _catalogDirty = true;
+        _status = new TextBlock().Text(offline ? "Offline; use Capture to replay a file." : "Starting…");
+        _retryButton = new Button().Content("Retry now").OnClick(() => _session.ReconnectNow());
+        _retryButton.IsEnabled = false;
+        _disconnectButton = new Button().Content("Disconnect / change passphrase").OnClick(() => _ = DisconnectAsync());
+        var tabs = new TabControl()
                     .Tab("Telemetry", BuildTelemetryTab())
+                    .Tab("Field catalog", BuildCatalogTab())
+                    .Tab("Capture", BuildCaptureTab())
                     .Tab("Actions", BuildActionsTab())
                     .Tab("Mapped actions", BuildMappedActionsTab())
                     .Tab("Log", BuildLogTab())
                     .Tab("Raw JSON", BuildJsonTab())
                     .Tab("Dynamic", BuildDynamicTab())
-                    .Tab("Setup", BuildSetupTab()));
+                    .Tab("Setup", BuildSetupTab());
+        tabs.SelectedIndex = offline ? 2 : 0;
+        _window.Content = new DockPanel().Spacing(6).Margin(8).Children(
+                new StackPanel().Horizontal().Spacing(8).DockTo(Dock.Top).Children(_retryButton, _disconnectButton),
+                _status.DockTo(Dock.Bottom),
+                tabs);
         ApplyActionFilter();
         RefreshActionCatalog();
-        _ = WatchSessionAsync();
+        _watchTask = offline ? Task.CompletedTask : WatchSessionAsync();
         _ = LocateGameAsync();
-        new DispatcherTimer().IntervalMs(250).OnTick(Refresh).Start();
+        _refreshTimer = new DispatcherTimer().IntervalMs(250).OnTick(Refresh);
+        _refreshTimer.Start();
     }
 
     public async ValueTask DisposeAsync()
     {
         _stop.Cancel();
+        _refreshTimer?.Stop();
         _actionCatalog.SetConnection(false);
+        _dynamic.Dispose();
+        await _capture.DisposeAsync().ConfigureAwait(false);
         if (_session is not null)
-            await _session.DisposeAsync();
+            await _session.DisposeAsync().ConfigureAwait(false);
+        await _watchTask.ConfigureAwait(false);
         _stop.Dispose();
+    }
+
+    private async Task DisconnectAsync()
+    {
+        if (_disconnecting) return;
+        _disconnecting = true;
+        _disconnectButton.IsEnabled = false;
+        _retryButton.IsEnabled = false;
+        _refreshTimer?.Stop();
+        _actionCatalog.SetConnection(false);
+        _dynamic.Stop();
+        await _capture.StopAsync();
+        await _session.DisposeAsync();
+        await _watchTask;
+        _model.StreamStopped("Not connected");
+        _selectedAction = null;
+        _selectedToggle = null;
+        _mappedSnapshot = null;
+        ShowConnection();
+    }
+
+    private Element BuildCatalogTab()
+    {
+        var selection = new TextBlock().Text("Select a field for enum values and action bindings.");
+        return new DockPanel().Spacing(6).Children(
+            new StackPanel().Spacing(6).DockTo(Dock.Top).Children(
+                new TextBlock().Text("Bundled SDK catalog, including derived readings. Latest partial frame only; missing values are --, not zero."),
+                new StackPanel().Horizontal().Spacing(8).Children(
+                    new TextBox().Width(360).Placeholder("Search paths, labels or values").OnTextChanged(text =>
+                    {
+                        _catalogFilter = text;
+                        _catalogDirty = true;
+                    }),
+                    new ComboBox().Width(160).Items(["Title", "Touch", "Compact"]).SelectedIndex(0)
+                        .OnSelectionChanged(item =>
+                        {
+                            _catalogSurface = Enum.TryParse<TelemetryDisplaySurface>(item as string, out var surface)
+                                ? surface : TelemetryDisplaySurface.Title;
+                            _catalogDirty = true;
+                        }))),
+            selection.DockTo(Dock.Bottom),
+            CatalogGrid(_catalogView).OnSelectionChanged(item =>
+            {
+                selection.Text = item is CatalogRow row
+                    ? $"{row.Id} | Actions: {EmptyAsNone(row.Bindings)} | Enum: {EmptyAsNone(row.States)}"
+                    : "Select a field for enum values and action bindings.";
+            }));
+    }
+
+    private static GridView CatalogGrid(ItemsView<CatalogRow> rows) =>
+        new GridView().ZebraStriping().Columns(
+            new GridViewColumn<CatalogRow>().Header("SDK field ID").Width(GridLength.Star, 300, double.PositiveInfinity)
+                .Text(r => r.Id).SortBy(r => r.Id, StringComparer.Ordinal),
+            new GridViewColumn<CatalogRow>().Header("Label").Width(180).Text(r => r.Label),
+            new GridViewColumn<CatalogRow>().Header("Formatted value").Width(230).Text(r => r.Value),
+            new GridViewColumn<CatalogRow>().Header("Kind").Width(110).Text(r => r.Kind))
+            .ItemsSource(rows);
+
+    private static string EmptyAsNone(string text) => text.Length == 0 ? "(none)" : text;
+
+    private Element BuildCaptureTab()
+    {
+        _capturePath = new TextBox().Width(540).Placeholder(@"C:\Captures\flight.capture");
+        _captureStatus = new TextBlock().Text("Stopped");
+        _captureJson = new MultiLineTextBox().IsReadOnly(true).FontFamily("Consolas");
+        var interval = new NumericUpDown().Minimum(1).Maximum(60_000).Value(50).IsInteger(true).Width(100);
+        _recordButton = new Button().Content("Record live").OnClick(() => StartCapture(replay: false, TimeSpan.Zero));
+        _replayButton = new Button().Content("Replay file").OnClick(() => StartCapture(replay: true, TimeSpan.FromMilliseconds(interval.Value)));
+        _stopCaptureButton = new Button().Content("Stop / flush").OnClick(() => _ = _capture.StopAsync());
+        return new DockPanel().Spacing(6).Children(
+            new StackPanel().Spacing(6).DockTo(Dock.Top).Children(
+                _capturePath,
+                new StackPanel().Horizontal().Spacing(8).Children(
+                    _recordButton, _replayButton, _stopCaptureButton,
+                    new TextBlock().Text("Replay interval (ms):"), interval),
+                new TextBlock().Text("Recording never overwrites a file. Captures contain player, contract and location data, but no passphrase."),
+                new TextBlock().Text("Replay is read-only and isolated from live telemetry/actions. Uses a fixed interval, not original timing."),
+                _captureStatus),
+            new TabControl().Tab("Replay fields", CatalogGrid(_replayView)).Tab("Replay protobuf JSON", _captureJson));
+    }
+
+    private void StartCapture(bool replay, TimeSpan interval)
+    {
+        if (_disconnecting || _capture.GetSnapshot().Active) return;
+        var path = _capturePath.Text.Trim().Trim('"');
+        if (path.Length == 0)
+        {
+            _captureStatus.Text = "Enter a capture file path.";
+            return;
+        }
+        try
+        {
+            if (replay) _capture.Replay(path, interval);
+            else if (_session.Current.Status == TelemetryStreamEventKind.Connected) _capture.Record(path, _session);
+            RefreshCapture();
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            _captureStatus.Text = ex.Message;
+        }
+    }
+
+    private void RefreshCapture()
+    {
+        var snapshot = _capture.GetSnapshot();
+        _recordButton.IsEnabled = !_disconnecting && !snapshot.Active &&
+            _session.Current.Status == TelemetryStreamEventKind.Connected;
+        _replayButton.IsEnabled = !_disconnecting && !snapshot.Active;
+        _stopCaptureButton.IsEnabled = snapshot.Active;
+        _capturePath.IsEnabled = !snapshot.Active;
+        if (snapshot.Version == _shownCaptureVersion) return;
+        _shownCaptureVersion = snapshot.Version;
+        _captureStatus.Text = $"{snapshot.Status} | {snapshot.Frames} frames | {snapshot.Bytes:N0} bytes";
+        _captureJson.Text = snapshot.Json;
+        _replayRows.Clear();
+        _replayRows.AddRange(snapshot.Fields);
+        _replayView.Invalidate();
     }
 
     private Element BuildTelemetryTab()
@@ -198,7 +459,7 @@ internal sealed class MainWindow : IAsyncDisposable
             });
 
         _selectedText = new TextBlock().Text("Select an action.").Bold();
-        _hold = new NumericUpDown().Minimum(0).Maximum(60_000).Value(0).IsInteger(true).SmallChange(50).Width(120);
+        _hold = new NumericUpDown().Minimum(0).Maximum(10_000).Value(0).IsInteger(true).SmallChange(50).Width(120);
         _hold.IsEnabled = false;
         _triggerButton = new Button().Content("Trigger").OnClick(() => _ = TriggerSelectedAsync());
         _triggerButton.IsEnabled = false;
@@ -349,6 +610,8 @@ internal sealed class MainWindow : IAsyncDisposable
         return new DockPanel().Spacing(6).Children(
             new StackPanel().Spacing(6).DockTo(Dock.Top).Children(
                 new StackPanel().Horizontal().Spacing(8).Children(
+                    new Button().Content("Start bundled schema").OnClick(() =>
+                        _dynamic.Start("bundled", _ => Task.FromResult(DynamicTelemetrySchema.Bundled), _session)),
                     new Button().Content("Start selected channel").OnClick(StartDynamicChannel),
                     new Button().Content("Stop").OnClick(() => _dynamic.Stop()),
                     new TextBlock().Text("Select the channel on the Setup tab.")),
@@ -498,6 +761,7 @@ internal sealed class MainWindow : IAsyncDisposable
 
     private void Refresh()
     {
+        RefreshCapture();
         RefreshActionCatalog();
         var mappedSnapshot = _session.Current;
         if (!ReferenceEquals(mappedSnapshot, _mappedSnapshot))
@@ -515,10 +779,25 @@ internal sealed class MainWindow : IAsyncDisposable
             _dynamicJson.Text = dynamicSnapshot.Json;
         }
         var snapshot = _model.GetSnapshot();
+        _retryButton.IsEnabled = !_disconnecting &&
+            _session.Current.Status is TelemetryStreamEventKind.Disconnected or TelemetryStreamEventKind.Connecting &&
+            !_watchTask.IsCompleted;
+        if (_catalogDirty || !ReferenceEquals(snapshot.ProtocolFrame, _catalogSnapshot?.ProtocolFrame))
+        {
+            _catalogSnapshot = snapshot;
+            _catalogDirty = false;
+            _catalogRows.Clear();
+            _catalogRows.AddRange(FieldCatalogModel.Read(snapshot.ProtocolFrame, _catalogSurface).Where(row =>
+                _catalogFilter.Length == 0 || row.Id.Contains(_catalogFilter, StringComparison.OrdinalIgnoreCase) ||
+                row.Label.Contains(_catalogFilter, StringComparison.OrdinalIgnoreCase) ||
+                row.Value.Contains(_catalogFilter, StringComparison.OrdinalIgnoreCase)));
+            _catalogView.Invalidate();
+        }
         var age = snapshot.LastFrameAt is { } at ? $"{(DateTimeOffset.UtcNow - at).TotalSeconds:0.0}s ago" : "never";
         var stale = snapshot.StaleSections == TelemetrySections.None ? "" : $"  •  stale: {snapshot.StaleSections}";
+        var retry = snapshot.RetryDelay is { } delay ? $"  |  retry delay: {delay.TotalSeconds:0.0}s" : "";
         _status.Text = $"{_address}  •  {snapshot.Status}  •  {snapshot.FrameCount} frames, last {age}  •  " +
-                       $"{_actions.Count} actions ({_actionSource}){stale}";
+                       $"{_actions.Count} actions ({_actionSource}){stale}{retry}  |  life: {snapshot.Life.Sequence} ({snapshot.Life.Last?.ToString() ?? "none"})";
         if (snapshot.Version == _shownVersion) return;
         _shownVersion = snapshot.Version;
 
@@ -604,10 +883,10 @@ internal sealed class MainWindow : IAsyncDisposable
         try
         {
             await using var updates = _session.WatchAsync(_stop.Token).GetAsyncEnumerator(_stop.Token);
-            if (!await updates.MoveNextAsync()) return;
-            await _session.StartAsync(_stop.Token);
+            if (!await updates.MoveNextAsync().ConfigureAwait(false)) return;
+            await _session.StartAsync(_stop.Token).ConfigureAwait(false);
             ApplySessionUpdate(updates.Current);
-            while (await updates.MoveNextAsync())
+            while (await updates.MoveNextAsync().ConfigureAwait(false))
             {
                 ApplySessionUpdate(updates.Current);
             }
@@ -617,8 +896,17 @@ internal sealed class MainWindow : IAsyncDisposable
         }
         catch (Exception ex)
         {
-            _model.StreamStopped($"Stream stopped: {ex.Message}");
-            _dynamic.StreamStopped(ex.Message);
+            if (_session.Current.Status == TelemetryStreamEventKind.Unauthenticated)
+            {
+                _authenticationRejected = true;
+                _model.Apply(_session.Current);
+                _dynamic.StreamStopped("Authentication rejected; change the passphrase.");
+            }
+            else
+            {
+                _model.StreamStopped($"Stream stopped: {ex.Message}");
+                _dynamic.StreamStopped(ex.Message);
+            }
         }
         finally
         {
@@ -629,9 +917,10 @@ internal sealed class MainWindow : IAsyncDisposable
     private void ApplySessionUpdate(TelemetrySessionUpdate update)
     {
         if (_stop.IsCancellationRequested) return;
-        _model.Apply(update.Snapshot);
+        _model.Apply(update);
         _dynamic.Apply(update);
+        if (update.Kind == TelemetryStreamEventKind.Unauthenticated) _authenticationRejected = true;
         if (_actionCatalog.SetConnection(update.Snapshot.Status == TelemetryStreamEventKind.Connected))
-            _ = LoadActionsAsync();
+            _actionCatalog.UseDiscoveredActions(update.Snapshot.Actions);
     }
 }

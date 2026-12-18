@@ -438,7 +438,7 @@ public class GrpcIntegrationTests
             .Features.Get<IServerAddressesFeature>()!.Addresses);
         var state = app.Services.GetRequiredService<BurstState>();
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-        await using var session = new TelemetrySession(new StarCitizenTelemetryOptions { Address = new Uri(address) });
+        await using var session = new TelemetrySession(new StarCitizenTelemetryOptions { Address = new Uri(address), RetryNonAuthenticationErrors = false });
         await using var watcher = session.WatchAsync(timeout.Token).GetAsyncEnumerator(TestContext.Current.CancellationToken);
         Assert.True(await watcher.MoveNextAsync());
         await using var stateWatcher = session.WatchStateAsync(snapshot => snapshot.Status,
@@ -485,7 +485,8 @@ public class GrpcIntegrationTests
         {
             Address = new Uri(address),
             RetryDelay = TimeSpan.FromMilliseconds(10),
-            MaximumRetryDelay = TimeSpan.FromMilliseconds(25)
+            MaximumRetryDelay = TimeSpan.FromMilliseconds(25),
+            RetryJitter = 0
         });
         await using var observer = new SessionObserver(session, timeout.Token);
         await observer.WaitForAsync(_ => true, timeout.Token);
@@ -587,6 +588,161 @@ public class GrpcIntegrationTests
         Assert.Equal("Stopped", dynamicView.GetSnapshot().Status);
         Assert.Empty(dynamicView.GetSnapshot().Json);
         Assert.All(state.Calls, call => Assert.Equal("Bearer test-passphrase", call.Authorization));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task UnaryDeadlinesAndCallerCancellationDoNotRetryActions(bool throughSession)
+    {
+        var builder = WebApplication.CreateSlimBuilder();
+        builder.Logging.ClearProviders();
+        builder.WebHost.ConfigureKestrel(options =>
+            options.Listen(IPAddress.Loopback, 0, listen => listen.Protocols = HttpProtocols.Http2));
+        builder.Services.AddGrpc();
+        builder.Services.AddSingleton<ProtocolState>();
+        await using var app = builder.Build();
+        app.MapGrpcService<ProtocolService>();
+        await app.StartAsync(TestContext.Current.CancellationToken);
+        var address = Assert.Single(app.Services.GetRequiredService<IServer>()
+            .Features.Get<IServerAddressesFeature>()!.Addresses);
+        var state = app.Services.GetRequiredService<ProtocolState>();
+        var options = new StarCitizenTelemetryOptions { Address = new(address), RpcTimeout = TimeSpan.FromSeconds(1) };
+        using var client = throughSession ? null : new StarCitizenTelemetryClient(options, logger: null);
+        await using var session = throughSession ? new TelemetrySession(options) : null;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+
+        Task Request(bool trigger, CancellationToken token) => trigger
+            ? session is null ? client!.TriggerActionAsync("test_action", cancellationToken: token)
+                : session.TriggerActionAsync("test_action", cancellationToken: token)
+            : session is null ? client!.GetActionsAsync(token) : session.GetActionsAsync(token);
+
+        foreach (var trigger in new[] { false, true })
+        {
+            var error = await Assert.ThrowsAsync<RpcException>(() => Request(trigger, timeout.Token));
+            Assert.Equal(StatusCode.DeadlineExceeded, error.StatusCode);
+            Assert.Equal(trigger, await state.UnaryStarted.Reader.ReadAsync(timeout.Token));
+
+            using var canceled = new CancellationTokenSource();
+            var pending = Request(trigger, canceled.Token);
+            Assert.Equal(trigger, await state.UnaryStarted.Reader.ReadAsync(timeout.Token));
+            canceled.Cancel();
+            var cancellation = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending);
+            Assert.Equal(canceled.Token, cancellation.CancellationToken);
+        }
+        Assert.Equal(2, state.DiscoveryCalls);
+        Assert.Equal(2, state.TriggerCalls);
+    }
+
+    [Fact]
+    public async Task SessionCachesContractDetailsWithoutChangingRawFramesAndDeduplicatesOnEachConnection()
+    {
+        var builder = WebApplication.CreateSlimBuilder();
+        builder.Logging.ClearProviders();
+        builder.WebHost.ConfigureKestrel(options =>
+            options.Listen(IPAddress.Loopback, 0, listen => listen.Protocols = HttpProtocols.Http2));
+        builder.Services.AddGrpc();
+        builder.Services.AddSingleton<ProtocolState>();
+        await using var app = builder.Build();
+        app.MapGrpcService<ProtocolService>();
+        await app.StartAsync(TestContext.Current.CancellationToken);
+        var address = Assert.Single(app.Services.GetRequiredService<IServer>()
+            .Features.Get<IServerAddressesFeature>()!.Addresses);
+        var state = app.Services.GetRequiredService<ProtocolState>();
+        var schema = DynamicTelemetrySchema.FromExecutable(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N")));
+        await using var session = new TelemetrySession(new StarCitizenTelemetryOptions
+        {
+            Address = new(address),
+            RetryDelay = TimeSpan.FromMilliseconds(10),
+            AutoDiscoverActions = false
+        }, dynamicSchema: schema);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        await using var observer = new SessionObserver(session, timeout.Token);
+        await session.StartAsync(timeout.Token);
+        var first = new TelemetryStreamResponse
+        {
+            Header = new FrameHeader { Sequence = 42 },
+            Actor = new ActorFrame
+            {
+                State = new ActorState
+                {
+                    TrackedContract = new ActorContract
+                    {
+                        Revision = 7,
+                        Details = new ContractDetails { Title = "Delivery" }
+                    }
+                }
+            },
+            Events = new EventsFrame { Events = { new GameEvent { Type = GameEvent.Types.GameEventType.ActorDowned } } }
+        };
+        await state.Frames.Writer.WriteAsync(first, timeout.Token);
+        var initial = await observer.WaitForAsync(update => update.Frame is not null, timeout.Token);
+        Assert.False(initial.Snapshot.Actor!.State!.TrackedContract!.IsPending);
+        await state.Frames.Writer.WriteAsync(first, timeout.Token);
+        var revisionOnly = first.Clone();
+        revisionOnly.Header.Sequence = 43;
+        revisionOnly.Actor.State.TrackedContract.Revision = 8;
+        revisionOnly.Actor.State.TrackedContract.Details = null;
+        revisionOnly.Events = null;
+        await state.Frames.Writer.WriteAsync(revisionOnly, timeout.Token);
+        var next = await observer.WaitForAsync(update => update.Frame is not null, timeout.Token);
+        Assert.Equal(43ul, next.Frame!.Header!.Sequence);
+        Assert.Empty(next.Frame.Events);
+        Assert.Null(next.Frame.Actor!.State!.TrackedContract!.Details);
+        Assert.Equal("Delivery", next.Snapshot.Actor!.State!.TrackedContract!.Details!.Title);
+        Assert.True(next.Snapshot.Actor.State.TrackedContract.IsPending);
+        Assert.Equal(7u, next.Snapshot.Actor.State.TrackedContract.DetailsRevision);
+        var dynamicActor = Assert.IsAssignableFrom<IReadOnlyDictionary<string, object?>>(next.DynamicFrame!["actor"]);
+        var dynamicState = Assert.IsAssignableFrom<IReadOnlyDictionary<string, object?>>(dynamicActor["state"]);
+        var dynamicContract = Assert.IsAssignableFrom<IReadOnlyDictionary<string, object?>>(dynamicState["tracked_contract"]);
+        Assert.False(dynamicContract.ContainsKey("details"));
+
+        await state.Frames.Writer.WriteAsync(null, timeout.Token);
+        await observer.WaitForAsync(update => update.Snapshot.Status == TelemetryStreamEventKind.Disconnected, timeout.Token);
+        await state.Frames.Writer.WriteAsync(revisionOnly, timeout.Token);
+        var reconnected = await observer.WaitForAsync(update => update.Frame is not null, timeout.Token);
+        Assert.Equal(43ul, reconnected.Frame!.Header!.Sequence);
+        Assert.Null(reconnected.Snapshot.Actor!.State!.TrackedContract!.Details);
+        Assert.True(reconnected.Snapshot.Actor.State.TrackedContract.IsPending);
+    }
+
+    internal sealed class ProtocolState
+    {
+        public int DiscoveryCalls;
+        public int TriggerCalls;
+        public Channel<bool> UnaryStarted { get; } = Channel.CreateUnbounded<bool>();
+        public Channel<TelemetryStreamResponse?> Frames { get; } = Channel.CreateUnbounded<TelemetryStreamResponse?>();
+    }
+
+    internal sealed class ProtocolService(ProtocolState state) : GameTelemetryService.GameTelemetryServiceBase
+    {
+        public override async Task TelemetryStream(TelemetryStreamRequest request,
+            IServerStreamWriter<TelemetryStreamResponse> responseStream, ServerCallContext context)
+        {
+            await foreach (var frame in state.Frames.Reader.ReadAllAsync(context.CancellationToken))
+            {
+                if (frame is null) throw new RpcException(new Status(StatusCode.Unavailable, "test disconnect"));
+                await responseStream.WriteAsync(frame);
+            }
+        }
+
+        public override async Task<ListTriggerableActionsResponse> ListTriggerableActions(
+            ListTriggerableActionsRequest request, ServerCallContext context)
+        {
+            Interlocked.Increment(ref state.DiscoveryCalls);
+            state.UnaryStarted.Writer.TryWrite(false);
+            await Task.Delay(Timeout.InfiniteTimeSpan, context.CancellationToken);
+            return new();
+        }
+
+        public override async Task<TriggerGameActionResponse> TriggerGameAction(
+            TriggerGameActionRequest request, ServerCallContext context)
+        {
+            Interlocked.Increment(ref state.TriggerCalls);
+            state.UnaryStarted.Writer.TryWrite(true);
+            await Task.Delay(Timeout.InfiniteTimeSpan, context.CancellationToken);
+            return new();
+        }
     }
 
     internal sealed class TestState

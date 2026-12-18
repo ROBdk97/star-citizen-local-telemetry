@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using ROBdk97.ScLocalTelemetry.Client;
+using ROBdk97.ScLocalTelemetry.Actions;
 using ROBdk97.ScLocalTelemetry.Dynamic;
 using ROBdk97.ScLocalTelemetry.Models;
 using ROBdk97.ScLocalTelemetry.Protocol;
@@ -69,6 +70,12 @@ public sealed record TelemetrySnapshot(
 
     /// <summary>The most recent non-expired game section.</summary>
     public GameTelemetry? Game { get; init; }
+
+    /// <summary>Actions discovered on this connection; null before discovery, after disconnect or when unsupported.</summary>
+    public ValueList<GameAction>? Actions { get; init; }
+
+    /// <summary>Cumulative lifecycle state, retained across reconnects and explicit session stop/start.</summary>
+    public TelemetryLifeEvents Life { get; init; } = new(0, null);
 }
 
 /// <summary>
@@ -92,6 +99,8 @@ internal sealed class SharedTelemetryStream : IObservable<TelemetrySnapshot>, ID
     private Task? _runTask;
     private volatile bool _disposed;
     private TelemetrySnapshot _snapshot = Empty();
+    private TrackedContractTelemetry? _trackedContract;
+    private ulong? _lastSequence;
 
     /// <summary>Creates a shared stream with a configurable section expiry.</summary>
     /// <param name="client">The caller-owned telemetry client.</param>
@@ -163,6 +172,8 @@ internal sealed class SharedTelemetryStream : IObservable<TelemetrySnapshot>, ID
             _running = null;
             _observers.Clear();
             _updated.Clear();
+            _trackedContract = null;
+            _lastSequence = null;
             _snapshot = Empty();
         }
 
@@ -228,13 +239,21 @@ internal sealed class SharedTelemetryStream : IObservable<TelemetrySnapshot>, ID
                 if (update.Kind == TelemetryStreamEventKind.Disconnected)
                 {
                     _updated.Clear();
+                    _trackedContract = null;
+                    _lastSequence = null;
                     snapshot = ClearSnapshot(snapshot, TelemetryStreamEventKind.Disconnected, update.Reason, update.RetryDelay);
                 }
                 else if (update.Frame is { } frame)
                 {
+                    if (frame.Header is { } header && _lastSequence == header.Sequence) return;
+                    _lastSequence = frame.Header?.Sequence;
                     var now = _time.GetTimestamp();
                     var refreshed = TelemetrySections.None;
                     var invalidated = InvalidatedSections(frame.Events);
+                    if (invalidated.HasFlag(TelemetrySections.Actor)) _trackedContract = null;
+                    var actor = frame.Actor is { } incomingActor && !invalidated.HasFlag(TelemetrySections.Actor)
+                        ? MergeContract(incomingActor)
+                        : null;
                     if (frame.Vehicle is not null && !invalidated.HasFlag(TelemetrySections.Vehicle)) { _updated[nameof(snapshot.Vehicle)] = now; refreshed |= TelemetrySections.Vehicle; }
                     if (frame.Weapons is not null && !invalidated.HasFlag(TelemetrySections.Weapons)) { _updated[nameof(snapshot.Weapons)] = now; refreshed |= TelemetrySections.Weapons; }
                     if (frame.Actor is not null && !invalidated.HasFlag(TelemetrySections.Actor)) { _updated[nameof(snapshot.Actor)] = now; refreshed |= TelemetrySections.Actor; }
@@ -264,7 +283,7 @@ internal sealed class SharedTelemetryStream : IObservable<TelemetrySnapshot>, ID
                         Header = frame.Header,
                         Vehicle = invalidated.HasFlag(TelemetrySections.Vehicle) ? null : frame.Vehicle ?? snapshot.Vehicle,
                         Weapons = invalidated.HasFlag(TelemetrySections.Weapons) ? null : frame.Weapons ?? snapshot.Weapons,
-                        Actor = invalidated.HasFlag(TelemetrySections.Actor) ? null : frame.Actor ?? snapshot.Actor,
+                        Actor = invalidated.HasFlag(TelemetrySections.Actor) ? null : actor ?? snapshot.Actor,
                         ForceFeedback = invalidated.HasFlag(TelemetrySections.ForceFeedback) ? null : frame.ForceFeedback ?? snapshot.ForceFeedback,
                         Turret = invalidated.HasFlag(TelemetrySections.Turret) ? null : frame.Turret ?? snapshot.Turret,
                         Game = frame.Game ?? snapshot.Game,
@@ -273,11 +292,27 @@ internal sealed class SharedTelemetryStream : IObservable<TelemetrySnapshot>, ID
                 }
                 if (update.Kind is TelemetryStreamEventKind.Connecting or TelemetryStreamEventKind.Connected)
                     snapshot = snapshot with { Status = update.Kind, Reason = null, RetryDelay = null };
+                if (update.Kind is TelemetryStreamEventKind.Connected or TelemetryStreamEventKind.ActionsDiscovered)
+                    snapshot = snapshot with { Actions = received.Actions };
                 _snapshot = snapshot;
                 observers = [.. _observers];
             }
             Notify(observers, snapshot, received);
         }
+    }
+
+    private ActorTelemetry MergeContract(ActorTelemetry actor)
+    {
+        var incoming = actor.State?.TrackedContract;
+        if (incoming is null || incoming.Revision == 0)
+            _trackedContract = null;
+        else if (incoming.Details is null && _trackedContract is { Details: not null } previous)
+            _trackedContract = incoming with { Details = previous.Details, DetailsRevision = previous.DetailsRevision };
+        else
+            _trackedContract = incoming;
+        return actor.State is { } state && !ReferenceEquals(state.TrackedContract, _trackedContract)
+            ? actor with { State = state with { TrackedContract = _trackedContract } }
+            : actor;
     }
 
     internal void Expire(CancellationTokenSource lifetime, long now)
@@ -338,6 +373,8 @@ internal sealed class SharedTelemetryStream : IObservable<TelemetrySnapshot>, ID
                 lifetime = _running;
                 _running = null;
                 _updated.Clear();
+                _trackedContract = null;
+                _lastSequence = null;
                 _snapshot = Empty();
             }
         }
@@ -358,6 +395,8 @@ internal sealed class SharedTelemetryStream : IObservable<TelemetrySnapshot>, ID
                 observers = [.. _observers];
                 _observers.Clear();
                 _updated.Clear();
+                _trackedContract = null;
+                _lastSequence = null;
                 _snapshot = Empty();
             }
             foreach (var observer in observers)
@@ -454,7 +493,11 @@ internal sealed class SharedTelemetryStream : IObservable<TelemetrySnapshot>, ID
 }
 
 internal sealed record SharedTelemetryUpdate(TelemetryStreamEvent Event,
-    IReadOnlyDictionary<string, object?>? DynamicFrame, DynamicTelemetrySchema? DynamicSchema);
+    IReadOnlyDictionary<string, object?>? DynamicFrame, DynamicTelemetrySchema? DynamicSchema)
+{
+    internal Sc.Game.Telemetry.V1.TelemetryStreamResponse? ProtocolFrame { get; init; }
+    internal ValueList<GameAction>? Actions { get; init; }
+}
 
 internal static class TelemetryClock
 {

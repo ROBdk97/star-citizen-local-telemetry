@@ -1,10 +1,10 @@
 namespace ROBdk97.ScLocalTelemetry.Models;
 
-/// <summary>Force-feedback values for controllers. Ranges are not documented by the game.</summary>
-/// <param name="Angular">Rotational feedback per axis.</param>
-/// <param name="Linear">Linear feedback per axis.</param>
-/// <param name="Gunfire">Gunfire vibration intensity.</param>
-/// <param name="StickShaker">Stick shaker intensity.</param>
+/// <summary>Force-feedback values for controllers, with intensities in the 0-1 range.</summary>
+/// <param name="Angular">Rotational feedback: X pitch, Y roll, Z yaw.</param>
+/// <param name="Linear">Linear feedback: X lateral, Y longitudinal, Z vertical.</param>
+/// <param name="Gunfire">Gunfire vibration intensity from 0 to 1.</param>
+/// <param name="StickShaker">Stick shaker intensity from 0 to 1.</param>
 public sealed record ForceFeedbackTelemetry(FeedbackAxes? Angular, FeedbackAxes? Linear, float Gunfire, float StickShaker);
 
 /// <summary>Feedback for each axis.</summary>
@@ -14,8 +14,8 @@ public sealed record ForceFeedbackTelemetry(FeedbackAxes? Angular, FeedbackAxes?
 public sealed record FeedbackAxes(AxisFeedback? X, AxisFeedback? Y, AxisFeedback? Z);
 
 /// <summary>Feedback for one axis.</summary>
-/// <param name="Resistance">Resistance (spring force).</param>
-/// <param name="Damping">Damping.</param>
+/// <param name="Resistance">Resistance (spring force), from 0 to 1.</param>
+/// <param name="Damping">Damping, from 0 to 1.</param>
 public sealed record AxisFeedback(float Resistance, float Damping);
 
 /// <summary>State of the turret the player is operating.</summary>

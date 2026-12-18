@@ -1,0 +1,91 @@
+#nullable enable
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters.<Clone>$() -> ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters!
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters.Deconstruct(out long StreamOpens, out long FramesSent, out long FramesCorrupted, out long RejectedCalls, out System.Collections.Generic.IReadOnlyList<System.DateTimeOffset>! DiscoveryCalls, out System.Collections.Generic.IReadOnlyList<ROBdk97.ScLocalTelemetry.Testing.TelemetryMockTrigger!>! Triggers) -> void
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters.DiscoveryCalls.get -> System.Collections.Generic.IReadOnlyList<System.DateTimeOffset>!
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters.DiscoveryCalls.init -> void
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters.Equals(ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters? other) -> bool
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters.FramesCorrupted.get -> long
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters.FramesCorrupted.init -> void
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters.FramesSent.get -> long
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters.FramesSent.init -> void
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters.RejectedCalls.get -> long
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters.RejectedCalls.init -> void
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters.StreamOpens.get -> long
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters.StreamOpens.init -> void
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters.TelemetryMockCounters(long StreamOpens, long FramesSent, long FramesCorrupted, long RejectedCalls, System.Collections.Generic.IReadOnlyList<System.DateTimeOffset>! DiscoveryCalls, System.Collections.Generic.IReadOnlyList<ROBdk97.ScLocalTelemetry.Testing.TelemetryMockTrigger!>! Triggers) -> void
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters.Triggers.get -> System.Collections.Generic.IReadOnlyList<ROBdk97.ScLocalTelemetry.Testing.TelemetryMockTrigger!>!
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters.Triggers.init -> void
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.<Clone>$() -> ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions!
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.Actions.get -> System.Collections.Generic.IReadOnlyList<ROBdk97.ScLocalTelemetry.Actions.GameAction!>!
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.Actions.init -> void
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.AfterFrames.get -> ROBdk97.ScLocalTelemetry.Testing.TelemetryMockStreamEnd
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.AfterFrames.init -> void
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.CorruptFrameIndices.get -> System.Collections.Generic.IReadOnlyCollection<int>!
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.CorruptFrameIndices.init -> void
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.DiscoveryFailure.get -> Grpc.Core.StatusCode?
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.DiscoveryFailure.init -> void
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.Equals(ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions? other) -> bool
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.FailureMessage.get -> string!
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.FailureMessage.init -> void
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.FrameInterval.get -> System.TimeSpan
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.FrameInterval.init -> void
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.Frames.get -> System.Collections.Generic.IReadOnlyList<Sc.Game.Telemetry.V1.TelemetryStreamResponse!>!
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.Frames.init -> void
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.HangDiscovery.get -> bool
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.HangDiscovery.init -> void
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.HangTriggers.get -> bool
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.HangTriggers.init -> void
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.Passphrase.get -> string?
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.Passphrase.init -> void
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.StreamFailure.get -> Grpc.Core.StatusCode
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.StreamFailure.init -> void
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.SuccessfulDiscoveriesBeforeFailure.get -> int?
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.SuccessfulDiscoveriesBeforeFailure.init -> void
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.TelemetryMockOptions() -> void
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.TriggerFailure.get -> Grpc.Core.StatusCode?
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.TriggerFailure.init -> void
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.TriggerResult.get -> ROBdk97.ScLocalTelemetry.Actions.ActionStatus
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.TriggerResult.init -> void
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.TriggerResults.get -> System.Collections.Generic.IReadOnlyDictionary<string!, ROBdk97.ScLocalTelemetry.Actions.ActionStatus>!
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.TriggerResults.init -> void
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockServer
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockServer.Address.get -> System.Uri!
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockServer.Configure(ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions! options) -> void
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockServer.Counters.get -> ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters!
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockServer.DisposeAsync() -> System.Threading.Tasks.ValueTask
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockServer.WaitForAsync(System.Func<ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters!, bool>! predicate, System.TimeSpan timeout, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters!>!
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockStreamEnd
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockStreamEnd.Abort = 2 -> ROBdk97.ScLocalTelemetry.Testing.TelemetryMockStreamEnd
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockStreamEnd.Complete = 1 -> ROBdk97.ScLocalTelemetry.Testing.TelemetryMockStreamEnd
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockStreamEnd.Freeze = 0 -> ROBdk97.ScLocalTelemetry.Testing.TelemetryMockStreamEnd
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockStreamEnd.Hang = 3 -> ROBdk97.ScLocalTelemetry.Testing.TelemetryMockStreamEnd
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockTrigger
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockTrigger.<Clone>$() -> ROBdk97.ScLocalTelemetry.Testing.TelemetryMockTrigger!
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockTrigger.ActionName.get -> string!
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockTrigger.ActionName.init -> void
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockTrigger.Deconstruct(out System.DateTimeOffset ReceivedAt, out string! ActionName, out uint? HoldMilliseconds) -> void
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockTrigger.Equals(ROBdk97.ScLocalTelemetry.Testing.TelemetryMockTrigger? other) -> bool
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockTrigger.HoldMilliseconds.get -> uint?
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockTrigger.HoldMilliseconds.init -> void
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockTrigger.ReceivedAt.get -> System.DateTimeOffset
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockTrigger.ReceivedAt.init -> void
+ROBdk97.ScLocalTelemetry.Testing.TelemetryMockTrigger.TelemetryMockTrigger(System.DateTimeOffset ReceivedAt, string! ActionName, uint? HoldMilliseconds) -> void
+override ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.ToString() -> string!
+override ROBdk97.ScLocalTelemetry.Testing.TelemetryMockTrigger.Equals(object? obj) -> bool
+override ROBdk97.ScLocalTelemetry.Testing.TelemetryMockTrigger.GetHashCode() -> int
+override ROBdk97.ScLocalTelemetry.Testing.TelemetryMockTrigger.ToString() -> string!
+static ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters.operator !=(ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters? left, ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters? right) -> bool
+static ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters.operator ==(ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters? left, ROBdk97.ScLocalTelemetry.Testing.TelemetryMockCounters? right) -> bool
+static ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.operator !=(ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions? left, ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions? right) -> bool
+static ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions.operator ==(ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions? left, ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions? right) -> bool
+static ROBdk97.ScLocalTelemetry.Testing.TelemetryMockServer.ReplayAsync(System.IO.Stream! capture, ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions? options = null, long maximumCaptureBytes = 67108864, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Testing.TelemetryMockServer!>!
+static ROBdk97.ScLocalTelemetry.Testing.TelemetryMockServer.StartAsync(ROBdk97.ScLocalTelemetry.Testing.TelemetryMockOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ROBdk97.ScLocalTelemetry.Testing.TelemetryMockServer!>!
+static ROBdk97.ScLocalTelemetry.Testing.TelemetryMockTrigger.operator !=(ROBdk97.ScLocalTelemetry.Testing.TelemetryMockTrigger? left, ROBdk97.ScLocalTelemetry.Testing.TelemetryMockTrigger? right) -> bool
+static ROBdk97.ScLocalTelemetry.Testing.TelemetryMockTrigger.operator ==(ROBdk97.ScLocalTelemetry.Testing.TelemetryMockTrigger? left, ROBdk97.ScLocalTelemetry.Testing.TelemetryMockTrigger? right) -> bool

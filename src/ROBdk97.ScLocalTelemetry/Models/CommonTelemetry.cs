@@ -1,7 +1,8 @@
 namespace ROBdk97.ScLocalTelemetry.Models;
 
-/// <summary>A setting that can be switched on and that may or may not currently be in effect.</summary>
-/// <param name="Enabled">Whether the setting is switched on.</param>
+/// <summary>A setting's reported enablement or availability and whether it is currently in effect.</summary>
+/// <remarks>The flags are distinct. Their enabled-state interpretation can depend on the setting; do not substitute one for the other.</remarks>
+/// <param name="Enabled">The game's enabled/available flag.</param>
 /// <param name="Active">Whether the setting is currently in effect.</param>
 public sealed record Availability(bool Enabled, bool Active);
 

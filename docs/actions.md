@@ -192,16 +192,38 @@ one of two named actions; it is not an axis/setpoint command.
 Speed Limiter is mapped only as enabled/disabled. No numeric limiter speed or
 scan-focus level is exposed by the bundled schema. For holdable actions, pass
 the desired `TimeSpan` to `TriggerActionAsync` or `TriggerKnownActionAsync`.
+Null or zero is a normal tap; the game clamps longer holds to **10 seconds**.
+The low-level method preserves the requested wire duration rather than silently
+clamping it locally. Negative durations and durations exceeding `uint.MaxValue`
+milliseconds are rejected before sending.
 
 ## Results and retries
 
 Every trigger returns an `ActionResult`. Check `IsSuccess`: the game can reject
 an action, for example when the player isn't seated. A rejection is reported in
 `Status` (and sometimes `Message`), not as an exception.
+`RateLimited` can mean the same action was triggered within 200 ms or still has a
+hold pending. `Filtered` means the current game context blocked it, for example
+a menu, cutscene or incapacitation.
 
 Triggers are never retried. If a call fails in transit, it's unknown whether
 the game performed the action. Confirm through telemetry where possible, for
 example `Vehicle.LightsOn` after `SetLightsAsync`.
+
+### RPC deadlines and cancellation
+
+Action discovery and each trigger have a **five-second deadline** by default,
+including calls through a session. Set `StarCitizenTelemetryOptions.RpcTimeout`
+before constructing the client/session to change it, or set it to `null` to
+disable the deadline. A non-null value must be positive and no longer than
+`int.MaxValue` milliseconds. Connection options are captured at construction.
+Telemetry streams have no such deadline.
+
+A deadline expiry throws `RpcException` with `StatusCode.DeadlineExceeded`.
+Caller cancellation throws `OperationCanceledException`. **Neither proves that a
+trigger was not executed**; do not automatically retry it. A discovery-and-trigger
+helper makes two requests, each with its own deadline, while the caller token
+can bound the entire operation.
 
 `TriggerKnownActionAsync` first fetches the advertised actions. It throws
 `ArgumentException` if the game doesn't advertise the action, or if a hold is

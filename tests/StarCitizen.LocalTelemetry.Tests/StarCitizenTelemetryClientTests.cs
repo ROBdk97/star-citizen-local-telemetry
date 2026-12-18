@@ -2,6 +2,7 @@ using Grpc.Core;
 using Sc.Game.Telemetry.V1;
 using ROBdk97.ScLocalTelemetry;
 using ROBdk97.ScLocalTelemetry.Client;
+using ROBdk97.ScLocalTelemetry.Dynamic;
 using ROBdk97.ScLocalTelemetry.Models;
 using ROBdk97.ScLocalTelemetry.Streaming;
 using ROBdk97.ScLocalTelemetry.Actions;
@@ -248,6 +249,78 @@ public class StarCitizenTelemetryClientTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new StarCitizenTelemetryClient(options, logger: null));
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData(" leading")]
+    [InlineData("trailing ")]
+    [InlineData("line\nbreak")]
+    [InlineData("tab\tcharacter")]
+    [InlineData("control\u0000character")]
+    [InlineData("delete\u007fcharacter")]
+    [InlineData("non-ascii\u00e9")]
+    public void RejectsInvalidPassphrasesBeforeOpeningAChannel(string passphrase)
+    {
+        var options = new StarCitizenTelemetryOptions { Passphrase = passphrase };
+        Assert.Throws<ArgumentException>(() => new StarCitizenTelemetryClient(options, logger: null));
+        var schema = DynamicTelemetrySchema.FromExecutable(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N")));
+        Assert.Throws<ArgumentException>(() => DynamicTelemetryClient.Create(options, schema));
+        Assert.Throws<ArgumentException>(() => new TelemetrySession(options));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("words with internal spaces")]
+    [InlineData("!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~")]
+    public async Task AcceptsOptionalAndPrintableAsciiPassphrases(string? passphrase)
+    {
+        passphrase = passphrase is null ? null : (passphrase + new string('x', 128))[..128];
+        using var client = new StarCitizenTelemetryClient(new StarCitizenTelemetryOptions { Passphrase = passphrase }, logger: null);
+        var schema = DynamicTelemetrySchema.FromExecutable(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N")));
+        using var dynamicClient = DynamicTelemetryClient.Create(new StarCitizenTelemetryOptions { Passphrase = passphrase }, schema);
+        await using var session = new TelemetrySession(new StarCitizenTelemetryOptions { Passphrase = passphrase });
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(250)]
+    [InlineData(-1)]
+    public async Task UnaryDeadlinesAreConfigurableAndCapturedWithoutLimitingStreams(int milliseconds)
+    {
+        var options = new StarCitizenTelemetryOptions();
+        if (milliseconds != 0)
+            options.RpcTimeout = milliseconds < 0 ? null : TimeSpan.FromMilliseconds(milliseconds);
+        var expected = options.RpcTimeout;
+        var invoker = new FakeCallInvoker();
+        invoker.Streams.Enqueue(new FakeStream(new TelemetryStreamResponse()));
+        using var client = CreateClient(invoker, options);
+        options.RpcTimeout = TimeSpan.FromMinutes(1);
+        var before = DateTime.UtcNow;
+        await client.ReadTelemetryAsync(TestContext.Current.CancellationToken).ToListAsync(
+            cancellationToken: TestContext.Current.CancellationToken);
+        await client.GetActionsAsync(TestContext.Current.CancellationToken);
+        await client.TriggerActionAsync("test_action", cancellationToken: TestContext.Current.CancellationToken);
+        var after = DateTime.UtcNow;
+        Assert.Null(invoker.Calls[0].Deadline);
+        Assert.All(invoker.Calls.Skip(1), call =>
+        {
+            if (expected is { } timeout)
+                Assert.InRange(call.Deadline!.Value, before + timeout, after + timeout);
+            else
+                Assert.Null(call.Deadline);
+        });
+        Assert.Equal(1, invoker.TriggerCalls);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(2147483648d)]
+    public void RejectsInvalidUnaryTimeouts(double milliseconds)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new StarCitizenTelemetryClient(
+            new StarCitizenTelemetryOptions { RpcTimeout = TimeSpan.FromMilliseconds(milliseconds) }, logger: null));
+    }
+
     [Fact]
     public async Task FramesAreMappedToCSharpModels()
     {
@@ -483,14 +556,14 @@ public class StarCitizenTelemetryClientTests
         public int TriggerCalls { get; private set; }
         public TriggerGameActionRequest? LastTrigger { get; private set; }
         public bool FailTrigger { get; init; }
-        public List<(string Method, Metadata? Headers)> Calls { get; } = [];
+        public List<(string Method, Metadata? Headers, DateTime? Deadline)> Calls { get; } = [];
 
         public override AsyncServerStreamingCall<TResponse> AsyncServerStreamingCall<TRequest, TResponse>(
             Method<TRequest, TResponse> method, string? host, CallOptions options, TRequest request)
         {
             Assert.Equal("TelemetryStream", method.Name);
             StreamCalls++;
-            Calls.Add((method.Name, options.Headers));
+            Calls.Add((method.Name, options.Headers, options.Deadline));
             var reader = (IAsyncStreamReader<TResponse>)(object)Streams.Dequeue();
             return new(reader, Task.FromResult(new Metadata()), () => Status.DefaultSuccess,
                 () => new Metadata(), () => { });
@@ -499,7 +572,7 @@ public class StarCitizenTelemetryClientTests
         public override AsyncUnaryCall<TResponse> AsyncUnaryCall<TRequest, TResponse>(
             Method<TRequest, TResponse> method, string? host, CallOptions options, TRequest request)
         {
-            Calls.Add((method.Name, options.Headers));
+            Calls.Add((method.Name, options.Headers, options.Deadline));
             object response;
             if (method.Name == "ListTriggerableActions")
             {

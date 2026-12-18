@@ -1,5 +1,5 @@
 #if !NET
-// APIs missing from .NET Standard 2.1, so the same source builds for both targets.
+// APIs missing from .NET Standard 2.1, so the same source builds for all targets.
 using System.Runtime.CompilerServices;
 
 namespace System.Runtime.CompilerServices

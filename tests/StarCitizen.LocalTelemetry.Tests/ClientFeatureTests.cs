@@ -85,7 +85,7 @@ public class ClientFeatureTests
     [InlineData(0)]
     [InlineData(-1)]
     public void OptionsRejectNonPositiveRetryDelay(int milliseconds) =>
-        Assert.Throws<ArgumentException>(() => new StarCitizenTelemetryClient(
+        Assert.Throws<ArgumentOutOfRangeException>(() => new StarCitizenTelemetryClient(
             new StarCitizenTelemetryOptions { RetryDelay = TimeSpan.FromMilliseconds(milliseconds) }, null));
 
     [Fact]

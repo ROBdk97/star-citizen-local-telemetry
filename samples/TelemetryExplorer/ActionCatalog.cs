@@ -55,6 +55,15 @@ internal sealed class ActionCatalogModel
         return connected;
     }
 
+    public void UseDiscoveredActions(IReadOnlyList<GameAction>? actions)
+    {
+        lock (_gate)
+        {
+            if (!_state.Connected || _state.Loading) return;
+            _state = new(new(actions ?? [], actions is null ? "unavailable" : "from game", null), true, false);
+        }
+    }
+
     public async Task RefreshAsync(
         Func<CancellationToken, Task<IReadOnlyList<GameAction>>> getActions, CancellationToken cancellationToken)
     {

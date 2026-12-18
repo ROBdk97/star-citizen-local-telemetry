@@ -21,7 +21,11 @@ public enum TelemetryStreamEventKind
     /// </summary>
     SchemaMismatch,
     /// <summary>The session stopped after a non-recoverable error.</summary>
-    Faulted
+    Faulted,
+    /// <summary>The game rejected authentication; no automatic retry follows.</summary>
+    Unauthenticated,
+    /// <summary>The shared session refreshed its connection's advertised actions.</summary>
+    ActionsDiscovered
 }
 
 /// <summary>An event yielded by <see cref="ITelemetryClient.ObserveTelemetryAsync"/>.</summary>

@@ -5,7 +5,8 @@ This is an experimental, unofficial project. Issues and pull requests are welcom
 ## Prerequisites
 
 - Windows (the Telemetry Explorer sample, which the tests reference, is a Windows app).
-- The .NET 10 and .NET 11 SDKs (the compatibility smoke tests target both).
+- The .NET 10 and .NET 11 SDKs. The compatibility smoke also targets .NET 8
+  deliberately, using a self-contained executable so no global .NET 8 install is needed.
 - Star Citizen with local telemetry enabled, only for updating the schema or action catalog
   and for manual testing. The tests don't need the game.
 
@@ -18,15 +19,21 @@ dotnet test --solution .\ROBdk97.ScLocalTelemetry.slnx -c Release --filter-metho
 dotnet format .\ROBdk97.ScLocalTelemetry.slnx --verify-no-changes
 ```
 
-CI also checks both updater scripts, a .NET 10 consumer of the netstandard
-build, package validation and a Native AOT consumer:
+CI also checks both updater scripts, .NET Standard 2.1/.NET 8, .NET 10 and .NET 11 consumers and mock
+networking, both NuGet packages' validation, and a Native AOT consumer:
 
 ```powershell
 .\tools\Test-UpdateProto.ps1
 .\tools\Test-UpdateActions.ps1
+dotnet publish .\tests\CompatibilitySmoke\CompatibilitySmoke.csproj -c Release -f net8.0 -r win-x64 --self-contained true
+dotnet run --project .\tests\TestingSmoke\TestingSmoke.csproj -c Release -f net10.0 --no-build --no-restore -- --test-legacy "$PWD\tests\CompatibilitySmoke\bin\Release\net8.0\win-x64\publish\CompatibilitySmoke.exe"
 dotnet run --project .\tests\CompatibilitySmoke\CompatibilitySmoke.csproj -c Release -f net10.0 --no-build --no-restore
+dotnet run --project .\tests\TestingSmoke\TestingSmoke.csproj -c Release -f net10.0 --no-build --no-restore
+dotnet run --project .\tests\TestingSmoke\TestingSmoke.csproj -c Release -f net11.0 --no-build --no-restore
 dotnet publish .\tests\CompatibilitySmoke\CompatibilitySmoke.csproj -c Release -f net11.0 -r win-x64 -p:PublishAot=true -p:TargetFrameworks=net11.0
 .\tests\CompatibilitySmoke\bin\Release\net11.0\win-x64\publish\CompatibilitySmoke.exe
+dotnet publish .\tests\TestingSmoke\TestingSmoke.csproj -c Release -f net11.0 -r win-x64 -p:PublishAot=true -p:TargetFrameworks=net11.0
+.\tests\TestingSmoke\bin\Release\net11.0\win-x64\publish\TestingSmoke.exe
 ```
 
 Native AOT publishing needs the Windows C++ build tools and SDK. The publish
@@ -40,17 +47,18 @@ needs XML documentation, and the public API must match the API files below.
 - Tests must never trigger a gameplay action in the real game, and must not change
   the game's `user.cfg` or environment variables. Use the fake call invoker in
   `StarCitizenTelemetryClientTests` or the in-process gRPC service in
-  `GrpcIntegrationTests`.
+  `GrpcIntegrationTests`, or the optional `TelemetryMockServer` (see
+  [offline testing](docs/testing.md)).
 - Add tests for behaviour you add or fix, preferably in the existing test files.
 
 ## Public API
 
-`src\ROBdk97.ScLocalTelemetry\PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt`
+Each package's `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt`
 list the public API, checked by `Microsoft.CodeAnalysis.PublicApiAnalyzers`. After
 adding, removing or changing a public member, update the files with:
 
 ```powershell
-dotnet format analyzers .\src\ROBdk97.ScLocalTelemetry\ROBdk97.ScLocalTelemetry.csproj --diagnostics RS0016 RS0017 --severity info
+dotnet format analyzers .\ROBdk97.ScLocalTelemetry.slnx --include-generated --diagnostics RS0016 RS0017 --severity info
 ```
 
 Inspect the generated API diff rather than treating the fixer as approval to
@@ -89,20 +97,27 @@ The library version and game build number are independent.
 ### Prepare a candidate without publishing
 
 1. Choose an unused version and date the matching section in `CHANGELOG.md`.
-   Include breaking changes and link their migration instructions.
+   Include breaking changes and link their migration instructions. Update the
+   release-tag URLs in the root `README.md` and the core project's
+   `PackageReleaseNotes` to the new `v<version>` tag. Those links become live
+   only when the reviewed commit is tagged and pushed.
 2. Promote pending API entries to `PublicAPI.Shipped.txt`, applying intentional
    removals as described above. Keep the nullable directive in `PublicAPI.Unshipped.txt`.
 3. Run the build, tests, format check, updater checks and compatibility checks.
 4. Build a package with the intended version, without creating a tag:
 
    ```powershell
-   $version = "0.4.0-preview.1"
+   $version = "1.0.0"
    dotnet pack .\src\ROBdk97.ScLocalTelemetry\ROBdk97.ScLocalTelemetry.csproj -c Release -p:MinVerVersionOverride=$version -o .\artifacts
+   dotnet pack .\src\ROBdk97.ScLocalTelemetry.Testing\ROBdk97.ScLocalTelemetry.Testing.csproj -c Release -p:MinVerVersionOverride=$version -o .\artifacts
    ```
 
-5. Inspect the `.nupkg` and `.snupkg`: confirm the version, both target frameworks,
-   README, XML documentation and symbols. Try the package from a temporary local
-   feed in a consumer app before publishing.
+5. Inspect both packages' `.nupkg` and `.snupkg`: confirm matching versions,
+   READMEs, XML documentation and symbols. The core package must contain
+   `netstandard2.1`, `net10.0` and `net11.0`; the testing package contains the
+   two modern targets. Verify the
+   testing package depends on the matching core package. Try both from a
+   temporary local feed in a consumer app before publishing.
 
 The override is only for local candidate validation. It does not create a tag,
 publish a package or change the project's versioning policy.
@@ -110,11 +125,15 @@ publish a package or change the project's versioning policy.
 ### Publish the reviewed commit
 
 When publishing is explicitly intended, commit the reviewed files, then create
-and push the matching tag, for example `v0.4.0-preview.1`.
+and push the matching tag, for example `v1.0.0` for a stable release.
 The workflow rebuilds that tagged commit; it does not publish your local
 candidate artifacts.
 
-The release workflow runs CI, publishes the package to NuGet.org using
+Ensure the publishing account and Trusted Publishing policy permit both
+`ROBdk97.ScLocalTelemetry` and `ROBdk97.ScLocalTelemetry.Testing`, including
+first publication of the companion package.
+
+The release workflow runs CI, publishes both packages to NuGet.org using
 [Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing),
 and creates a GitHub release with the packages attached; tags containing `-` are
 marked as prereleases. Release notes include the matching changelog section when present, a

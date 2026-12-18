@@ -22,6 +22,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\samples\TelemetryExplorer\TelemetryExplorer.csproj" />
     <ProjectReference Include="..\..\src\ROBdk97.ScLocalTelemetry\ROBdk97.ScLocalTelemetry.csproj" />
+    <ProjectReference Include="..\..\src\ROBdk97.ScLocalTelemetry.Testing\ROBdk97.ScLocalTelemetry.Testing.csproj" />
     <ProjectReference Include="..\..\tools\GameActionsGenerator\GameActionsGenerator.csproj" />
   </ItemGroup>
 

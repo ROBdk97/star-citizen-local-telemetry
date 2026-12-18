@@ -30,6 +30,8 @@ public sealed partial class StarCitizenTelemetryClient : ITelemetryClient, IDisp
     private readonly string _address;
     private readonly string? _passphrase;
     private readonly TimeSpan _retryDelay;
+    private readonly TimeSpan? _rpcTimeout;
+    private readonly TimeSpan _connectionTimeout;
     private readonly bool _detectSchemaMismatches;
     private readonly ConcurrentDictionary<SchemaMismatch, byte> _seenMismatches = new();
     private readonly ConcurrentQueue<SchemaMismatch> _mismatches = new();
@@ -50,29 +52,20 @@ public sealed partial class StarCitizenTelemetryClient : ITelemetryClient, IDisp
     /// <summary>Creates a client. No connection is made until a method is called.</summary>
     /// <param name="options">The client settings.</param>
     /// <param name="logger">Receives connection and schema messages; <see langword="null"/> to disable logging.</param>
-    /// <exception cref="ArgumentException"><paramref name="options"/> has no address or a non-positive retry delay.</exception>
+    /// <exception cref="ArgumentException"><paramref name="options"/> has an invalid address, passphrase, retry delay or RPC timeout.</exception>
     public StarCitizenTelemetryClient(StarCitizenTelemetryOptions options, ILogger? logger)
     {
         ArgumentNullException.ThrowIfNull(options);
-        if (options.Address is null)
-        {
-            throw new ArgumentException("The address is required.", nameof(options));
-        }
-
-        if (!IsValidRetryDelay(options.RetryDelay))
-        {
-            throw new ArgumentException("The retry delay must be positive.", nameof(options));
-        }
-
-        TelemetryAuthentication.ValidatePassphrase(options.Passphrase, nameof(options));
-
-        _channel = GrpcChannel.ForAddress(options.Address);
+        options = options.Copy();
+        _channel = TelemetryTransport.CreateChannel(options);
         _client = new Proto.GameTelemetryService.GameTelemetryServiceClient(_channel);
         _time = TimeProvider.System;
         _logger = logger ?? NullLogger.Instance;
         _address = options.Address.ToString();
         _passphrase = options.Passphrase;
         _retryDelay = options.RetryDelay;
+        _rpcTimeout = options.RpcTimeout;
+        _connectionTimeout = options.ConnectionTimeout;
         _detectSchemaMismatches = options.DetectSchemaMismatches;
     }
 
@@ -89,6 +82,8 @@ public sealed partial class StarCitizenTelemetryClient : ITelemetryClient, IDisp
         _address = options.Address.ToString();
         _passphrase = options.Passphrase;
         _retryDelay = options.RetryDelay;
+        _rpcTimeout = options.RpcTimeout;
+        _connectionTimeout = options.ConnectionTimeout;
         _detectSchemaMismatches = options.DetectSchemaMismatches;
     }
 
@@ -98,11 +93,26 @@ public sealed partial class StarCitizenTelemetryClient : ITelemetryClient, IDisp
     /// </summary>
     public IReadOnlyCollection<SchemaMismatch> SchemaMismatches => _mismatches.ToArray();
 
+    internal GrpcChannel Channel => _channel ?? throw new InvalidOperationException("The injected client has no owned channel.");
+    private Task ConnectAsync(CancellationToken cancellationToken) => _channel is null ? Task.CompletedTask
+        : TelemetryTransport.ConnectAsync(_channel, _connectionTimeout, cancellationToken);
+
     /// <inheritdoc/>
     /// <remarks>Each enumeration opens its own gRPC stream. Use <see cref="ObserveTelemetryAsync"/> for long-running readers.</remarks>
     public async IAsyncEnumerable<TelemetryFrame> ReadTelemetryAsync(
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
+        await foreach (var message in ReadProtocolTelemetryAsync(cancellationToken).ConfigureAwait(false))
+            yield return message.ToModel(_time.GetLocalNow());
+    }
+
+    /// <summary>Streams lossless, mutable protobuf messages, including optional presence and unknown fields. Does not reconnect or suppress duplicates.</summary>
+    /// <param name="cancellationToken">Stops reading.</param>
+    /// <returns>Original protobuf responses, suitable for captures and protocol-level tools.</returns>
+    public async IAsyncEnumerable<Proto.TelemetryStreamResponse> ReadProtocolTelemetryAsync(
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        await ConnectAsync(cancellationToken).ConfigureAwait(false);
         using var call = _client.TelemetryStream(
             new Proto.TelemetryStreamRequest(), headers: CreateRequestHeaders(), cancellationToken: cancellationToken);
 
@@ -121,7 +131,7 @@ public sealed partial class StarCitizenTelemetryClient : ITelemetryClient, IDisp
             if (!hasNext) yield break;
             var message = call.ResponseStream.Current;
             CheckSchema(message);
-            yield return message.ToModel(_time.GetLocalNow());
+            yield return message;
         }
     }
 
@@ -206,9 +216,11 @@ public sealed partial class StarCitizenTelemetryClient : ITelemetryClient, IDisp
     /// <inheritdoc/>
     public async Task<IReadOnlyList<GameAction>> GetActionsAsync(CancellationToken cancellationToken = default)
     {
+        await ConnectAsync(cancellationToken).ConfigureAwait(false);
         using var call = _client.ListTriggerableActionsAsync(
-            new Proto.ListTriggerableActionsRequest(), headers: CreateRequestHeaders(), cancellationToken: cancellationToken);
-        var response = await call.ResponseAsync.ConfigureAwait(false);
+            new Proto.ListTriggerableActionsRequest(), headers: CreateRequestHeaders(),
+            deadline: CreateRpcDeadline(), cancellationToken: cancellationToken);
+        var response = await ReadUnaryResponseAsync(call.ResponseAsync, cancellationToken).ConfigureAwait(false);
         CheckSchema(response);
         return response.Actions.Select(action => action.ToModel()).ToArray();
     }
@@ -233,9 +245,10 @@ public sealed partial class StarCitizenTelemetryClient : ITelemetryClient, IDisp
         }
 
         Log.TriggeringAction(_logger, actionName, hold);
+        await ConnectAsync(cancellationToken).ConfigureAwait(false);
         using var call = _client.TriggerGameActionAsync(
-            request, headers: CreateRequestHeaders(), cancellationToken: cancellationToken);
-        var response = await call.ResponseAsync.ConfigureAwait(false);
+            request, headers: CreateRequestHeaders(), deadline: CreateRpcDeadline(), cancellationToken: cancellationToken);
+        var response = await ReadUnaryResponseAsync(call.ResponseAsync, cancellationToken).ConfigureAwait(false);
         CheckSchema(response);
         var result = response.ToModel();
         Log.ActionResult(_logger, actionName, result.Status, result.Message);
@@ -246,6 +259,17 @@ public sealed partial class StarCitizenTelemetryClient : ITelemetryClient, IDisp
     public void Dispose() => _channel?.Dispose();
 
     private Metadata? CreateRequestHeaders() => TelemetryAuthentication.CreateHeaders(_passphrase);
+
+    private DateTime? CreateRpcDeadline() => _rpcTimeout is { } timeout ? _time.GetUtcNow().UtcDateTime + timeout : null;
+
+    private static async Task<T> ReadUnaryResponseAsync<T>(Task<T> response, CancellationToken cancellationToken)
+    {
+        try { return await response.ConfigureAwait(false); }
+        catch (RpcException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw new OperationCanceledException(cancellationToken);
+        }
+    }
 
     private static bool IsValidRetryDelay(TimeSpan delay) =>
         delay > TimeSpan.Zero && delay.TotalMilliseconds <= int.MaxValue;
