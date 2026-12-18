@@ -16,6 +16,21 @@ public class GameActionsGeneratorTests
     }
 
     [Fact]
+    public void MovedActionsAreGeneratedOnlyInTheirReportedCategory()
+    {
+        var rendered = GameActionsWriter.Render(GameActions.Known);
+        var start = rendered.IndexOf("public static class SpaceshipGeneral", StringComparison.Ordinal);
+        var end = rendered.IndexOf("    }\n", start, StringComparison.Ordinal);
+        var general = rendered[start..end];
+        foreach (var action in GameActions.Known.Where(action => action.Category == GameActions.SeatGeneral.Category))
+        {
+            Assert.DoesNotContain($"= \"{action.Name}\";", general);
+            Assert.Contains($"= \"{action.Name}\";", rendered);
+        }
+        Assert.DoesNotContain("Compatibility alias", rendered);
+    }
+
+    [Fact]
     public void VersionProvenanceIsExplicitAndIndependentOfCatalogComparison()
     {
         GameAction[] actions = [new("v_test", "test", false)];

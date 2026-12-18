@@ -527,7 +527,11 @@ public class GrpcIntegrationTests
         var address = Assert.Single(app.Services.GetRequiredService<IServer>()
             .Features.Get<IServerAddressesFeature>()!.Addresses);
         var state = app.Services.GetRequiredService<TestState>();
-        using var client = new StarCitizenTelemetryClient(new Uri(address));
+        using var client = new StarCitizenTelemetryClient(new StarCitizenTelemetryOptions
+        {
+            Address = new Uri(address),
+            Passphrase = "test-passphrase"
+        }, logger: null);
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
 
         await using (var frames = client.ReadTelemetryWithReconnectAsync(TimeSpan.FromMilliseconds(10), timeout.Token)
@@ -551,14 +555,20 @@ public class GrpcIntegrationTests
         Assert.Equal(1, state.TriggerCalls);
 
         var schema = DynamicTelemetrySchema.FromExecutable(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N")));
-        using var dynamicClient = new DynamicTelemetryClient(schema, new Uri(address));
+        using var dynamicClient = DynamicTelemetryClient.Create(
+            new StarCitizenTelemetryOptions { Address = new Uri(address), Passphrase = "test-passphrase" },
+            schema);
         await using var raw = dynamicClient.ReadTelemetryAsync(timeout.Token).GetAsyncEnumerator(timeout.Token);
         Assert.True(await raw.MoveNextAsync());
         var vehicle = Assert.IsAssignableFrom<IReadOnlyDictionary<string, object?>>(raw.Current["vehicle"]);
         var vehicleState = Assert.IsAssignableFrom<IReadOnlyDictionary<string, object?>>(vehicle["state"]);
         Assert.Equal("second", vehicleState["name"]);
 
-        await using var sharedSession = new TelemetrySession(new StarCitizenTelemetryOptions { Address = new Uri(address) });
+        await using var sharedSession = new TelemetrySession(new StarCitizenTelemetryOptions
+        {
+            Address = new Uri(address),
+            Passphrase = "test-passphrase"
+        });
         using var dynamicView = new DynamicTelemetryModel();
         dynamicView.Start("test", _ => Task.FromResult(schema), sharedSession);
         while (sharedSession.DynamicSchema is null) await Task.Delay(10, timeout.Token);
@@ -576,6 +586,7 @@ public class GrpcIntegrationTests
         dynamicView.Stop();
         Assert.Equal("Stopped", dynamicView.GetSnapshot().Status);
         Assert.Empty(dynamicView.GetSnapshot().Json);
+        Assert.All(state.Calls, call => Assert.Equal("Bearer test-passphrase", call.Authorization));
     }
 
     internal sealed class TestState
@@ -583,6 +594,7 @@ public class GrpcIntegrationTests
         public int StreamCalls;
         public int TriggerCalls;
         public TriggerGameActionRequest? LastAction;
+        public List<(string Method, string? Authorization)> Calls { get; } = [];
     }
 
     internal sealed class SessionState
@@ -695,6 +707,7 @@ public class GrpcIntegrationTests
         public override async Task TelemetryStream(TelemetryStreamRequest request,
             IServerStreamWriter<TelemetryStreamResponse> responseStream, ServerCallContext context)
         {
+            Capture("TelemetryStream", context);
             var call = Interlocked.Increment(ref state.StreamCalls);
             await responseStream.WriteAsync(new TelemetryStreamResponse
             {
@@ -709,18 +722,25 @@ public class GrpcIntegrationTests
         }
 
         public override Task<ListTriggerableActionsResponse> ListTriggerableActions(
-            ListTriggerableActionsRequest request, ServerCallContext context) =>
-            Task.FromResult(new ListTriggerableActionsResponse
+            ListTriggerableActionsRequest request, ServerCallContext context)
+        {
+            Capture("ListTriggerableActions", context);
+            return Task.FromResult(new ListTriggerableActionsResponse
             {
                 Actions = { new TriggerableAction { ActionName = "test_lights", Category = "lights" } }
             });
+        }
 
         public override Task<TriggerGameActionResponse> TriggerGameAction(
             TriggerGameActionRequest request, ServerCallContext context)
         {
+            Capture("TriggerGameAction", context);
             Interlocked.Increment(ref state.TriggerCalls);
             state.LastAction = request.Clone();
             return Task.FromResult(new TriggerGameActionResponse { Status = TriggerGameActionStatus.Ok });
         }
+
+        private void Capture(string method, ServerCallContext context) =>
+            state.Calls.Add((method, context.RequestHeaders.SingleOrDefault(header => header.Key == "authorization")?.Value));
     }
 }

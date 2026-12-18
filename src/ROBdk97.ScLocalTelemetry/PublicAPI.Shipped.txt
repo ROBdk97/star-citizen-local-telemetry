@@ -1,4 +1,111 @@
 #nullable enable
+ROBdk97.ScLocalTelemetry.Actions.GameToggle.GetStateFromSections(ROBdk97.ScLocalTelemetry.Models.VehicleTelemetry? vehicle, ROBdk97.ScLocalTelemetry.Models.TurretTelemetry? turret, ROBdk97.ScLocalTelemetry.Models.WeaponsTelemetry? weapons) -> bool?
+ROBdk97.ScLocalTelemetry.Actions.GameToggle.GetStateFromSnapshot(ROBdk97.ScLocalTelemetry.Streaming.TelemetrySnapshot! snapshot) -> bool?
+ROBdk97.ScLocalTelemetry.Actions.GameToggle.OffStateLabel.get -> string!
+ROBdk97.ScLocalTelemetry.Actions.GameToggle.OnStateLabel.get -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.Player.ToggleEquipHelmet = "toggleEquipHelmet" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerChoice.Category = "player_choice" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerChoice.PcPitInventory = "pc_pit_inventory" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerInputOpticalTracking.Category = "player_input_optical_tracking" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerInputOpticalTracking.FoipCyclechannel = "foip_cyclechannel" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerInputOpticalTracking.FoipViewownplayer = "foip_viewownplayer" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerInputOpticalTracking.HeadtrackEnabled = "headtrack_enabled" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerInputOpticalTracking.HeadtrackRecenterDevice = "headtrack_recenter_device" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerInputOpticalTracking.HmdRecenter = "hmd_recenter" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerInputOpticalTracking.HmdTheaterModeToggle = "hmd_theater_mode_toggle" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.PlayerInputOpticalTracking.HmdToggle = "hmd_toggle" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SeatGeneral.CloseAllDoors = "v_close_all_doors" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SeatGeneral.LockAllDoors = "v_lock_all_doors" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SeatGeneral.LockAllPorts = "v_lock_all_ports" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SeatGeneral.OpenAllDoors = "v_open_all_doors" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SeatGeneral.ToggleAllDoorlocks = "v_toggle_all_doorlocks" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SeatGeneral.ToggleAllDoors = "v_toggle_all_doors" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SeatGeneral.ToggleAllPortlocks = "v_toggle_all_portlocks" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SeatGeneral.UnlockAllDoors = "v_unlock_all_doors" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SeatGeneral.UnlockAllPorts = "v_unlock_all_ports" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMining.Category = "spaceship_mining" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMining.JettisonVolatileCargo = "v_jettison_volatile_cargo" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMining.MiningUseConsumable1 = "v_mining_use_consumable1" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMining.MiningUseConsumable2 = "v_mining_use_consumable2" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMining.MiningUseConsumable3 = "v_mining_use_consumable3" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMining.MiningUsePermanentModifier = "v_mining_use_permanent_modifier" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMining.ToggleMiningLaserType = "v_toggle_mining_laser_type" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.AtcLoadingAreaRequest = "v_atc_loading_area_request" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsCommandOff = "v_ifcs_command_off" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsCommandOn = "v_ifcs_command_on" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsCommandToggle = "v_ifcs_command_toggle" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsCoreOff = "v_ifcs_core_off" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsCoreOn = "v_ifcs_core_on" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsCoreToggle = "v_ifcs_core_toggle" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsGravityCompensationOff = "v_ifcs_gravity_compensation_off" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsGravityCompensationOn = "v_ifcs_gravity_compensation_on" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsGravityCompensationToggle = "v_ifcs_gravity_compensation_toggle" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsSpeedLimiterDown = "v_ifcs_speed_limiter_down" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsSpeedLimiterOff = "v_ifcs_speed_limiter_off" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsSpeedLimiterOn = "v_ifcs_speed_limiter_on" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsSpeedLimiterToggle = "v_ifcs_speed_limiter_toggle" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsSpeedLimiterUp = "v_ifcs_speed_limiter_up" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsStabilityOff = "v_ifcs_stability_off" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsStabilityOn = "v_ifcs_stability_on" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsStabilityToggle = "v_ifcs_stability_toggle" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsThrottleSetNormal = "v_ifcs_throttle_set_normal" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsThrottleSetSticky = "v_ifcs_throttle_set_sticky" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsThrottleSwapMode = "v_ifcs_throttle_swap_mode" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsWindCompensationOff = "v_ifcs_wind_compensation_off" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsWindCompensationOn = "v_ifcs_wind_compensation_on" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.IfcsWindCompensationToggle = "v_ifcs_wind_compensation_toggle" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipSalvage.Category = "spaceship_salvage" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipSalvage.SalvageCycleModifiersFocused = "v_salvage_cycle_modifiers_focused" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipSalvage.SalvageCycleModifiersLeft = "v_salvage_cycle_modifiers_left" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipSalvage.SalvageCycleModifiersRight = "v_salvage_cycle_modifiers_right" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipSalvage.SalvageCycleModifiersStructural = "v_salvage_cycle_modifiers_structural" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipSalvage.SalvageDecreaseBeamSpacing = "v_salvage_decrease_beam_spacing" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipSalvage.SalvageFocusAllHeads = "v_salvage_focus_all_heads" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipSalvage.SalvageFocusDisintegrate = "v_salvage_focus_disintegrate" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipSalvage.SalvageFocusFracture = "v_salvage_focus_fracture" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipSalvage.SalvageFocusLeft = "v_salvage_focus_left" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipSalvage.SalvageFocusRight = "v_salvage_focus_right" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipSalvage.SalvageIncreaseBeamSpacing = "v_salvage_increase_beam_spacing" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipSalvage.SalvageResetGimbal = "v_salvage_reset_gimbal" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipSalvage.SalvageToggleBeamSpacingAxis = "v_salvage_toggle_beam_spacing_axis" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipSalvage.SalvageToggleGimbalMode = "v_salvage_toggle_gimbal_mode" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipSalvage.TractorBeamVehicleDecreaseDistance = "tractor_beam_vehicle_decrease_distance" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipSalvage.TractorBeamVehicleIncreaseDistance = "tractor_beam_vehicle_increase_distance" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipScanning.Category = "spaceship_scanning" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipScanning.DecScanFocusLevel = "v_dec_scan_focus_level" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipScanning.IncScanFocusLevel = "v_inc_scan_focus_level" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipScanning.ScanningTriggerScan = "v_scanning_trigger_scan" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipWeapons.Category = "spaceship_weapons" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipWeapons.WeaponGimbalsStateSetLocked = "v_weapon_gimbals_state_set_locked" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipWeapons.WeaponGimbalsStateSetUnlocked = "v_weapon_gimbals_state_set_unlocked" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipWeapons.WeaponGimbalsStateToggle = "v_weapon_gimbals_state_toggle" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipWeapons.WeaponPipCombinationTypeSetCombinedWeaponGroup = "v_weapon_pip_combination_type_set_combined_weapon_group" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipWeapons.WeaponPipCombinationTypeSetSingle = "v_weapon_pip_combination_type_set_single" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipWeapons.WeaponPipCombinationTypeToggle = "v_weapon_pip_combination_type_toggle" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipWeapons.WeaponPipFadeOff = "v_weapon_pip_fade_off" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipWeapons.WeaponPipFadeOn = "v_weapon_pip_fade_on" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipWeapons.WeaponPipFadeToggle = "v_weapon_pip_fade_toggle" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipWeapons.WeaponPipPrecLineOff = "v_weapon_pip_prec_line_off" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipWeapons.WeaponPipPrecLineOn = "v_weapon_pip_prec_line_on" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipWeapons.WeaponPipPrecLineToggle = "v_weapon_pip_prec_line_toggle" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipWeapons.WeaponPipSetLag = "v_weapon_pip_set_lag" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipWeapons.WeaponPipSetLead = "v_weapon_pip_set_lead" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipWeapons.WeaponPipToggleLeadLag = "v_weapon_pip_toggle_lead_lag" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipWeapons.WeaponStaggeredFireOff = "v_weapon_staggered_fire_off" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipWeapons.WeaponStaggeredFireOn = "v_weapon_staggered_fire_on" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipWeapons.WeaponStaggeredFireToggle = "v_weapon_staggered_fire_toggle" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipWeapons.WeaponUiScaleOff = "v_weapon_ui_scale_off" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipWeapons.WeaponUiScaleOn = "v_weapon_ui_scale_on" -> string!
+const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipWeapons.WeaponUiScaleToggle = "v_weapon_ui_scale_toggle" -> string!
+ROBdk97.ScLocalTelemetry.Client.StarCitizenTelemetryOptions.Passphrase.get -> string?
+ROBdk97.ScLocalTelemetry.Client.StarCitizenTelemetryOptions.Passphrase.set -> void
+ROBdk97.ScLocalTelemetry.GameActions.PlayerChoice
+ROBdk97.ScLocalTelemetry.GameActions.PlayerInputOpticalTracking
+ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMining
+ROBdk97.ScLocalTelemetry.GameActions.SpaceshipSalvage
+ROBdk97.ScLocalTelemetry.GameActions.SpaceshipScanning
+ROBdk97.ScLocalTelemetry.GameActions.SpaceshipWeapons
+static ROBdk97.ScLocalTelemetry.Dynamic.DynamicTelemetryClient.Create(ROBdk97.ScLocalTelemetry.Client.StarCitizenTelemetryOptions! options, ROBdk97.ScLocalTelemetry.Dynamic.DynamicTelemetrySchema! schema) -> ROBdk97.ScLocalTelemetry.Dynamic.DynamicTelemetryClient!
 const ROBdk97.ScLocalTelemetry.GameActions.LightsController.Category = "lights_controller" -> string!
 const ROBdk97.ScLocalTelemetry.GameActions.LightsController.Lights = "v_lights" -> string!
 const ROBdk97.ScLocalTelemetry.GameActions.LightsController.LightsOff = "v_lights_off" -> string!
@@ -64,17 +171,8 @@ const ROBdk97.ScLocalTelemetry.GameActions.SeatGeneral.SetScanMode = "v_set_scan
 const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipDocking.Category = "spaceship_docking" -> string!
 const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipDocking.ToggleDockingRequest = "v_toggle_docking_request" -> string!
 const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipGeneral.Category = "spaceship_general" -> string!
-const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipGeneral.CloseAllDoors = "v_close_all_doors" -> string!
 const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipGeneral.FlightReady = "v_flightready" -> string!
-const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipGeneral.LockAllDoors = "v_lock_all_doors" -> string!
-const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipGeneral.LockAllPorts = "v_lock_all_ports" -> string!
-const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipGeneral.OpenAllDoors = "v_open_all_doors" -> string!
 const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipGeneral.SelfDestruct = "v_self_destruct" -> string!
-const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipGeneral.ToggleAllDoorlocks = "v_toggle_all_doorlocks" -> string!
-const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipGeneral.ToggleAllDoors = "v_toggle_all_doors" -> string!
-const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipGeneral.ToggleAllPortlocks = "v_toggle_all_portlocks" -> string!
-const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipGeneral.UnlockAllDoors = "v_unlock_all_doors" -> string!
-const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipGeneral.UnlockAllPorts = "v_unlock_all_ports" -> string!
 const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.AtcRequest = "v_atc_request" -> string!
 const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.Category = "spaceship_movement" -> string!
 const ROBdk97.ScLocalTelemetry.GameActions.SpaceshipMovement.DeployLandingSystem = "v_deploy_landing_system" -> string!

@@ -2,18 +2,16 @@
 
 The game advertises actions through `ListTriggerableActions`. The checked-in
 `GameActions` class is a generated snapshot, not a promise that a running game
-supports those actions. Its historical file header identifies PTU `5.0.202.10025`;
-that label is not independently verified and is not a statement about the current LIVE build. The class is in the
-`ROBdk97.ScLocalTelemetry` namespace. Its nested category classes expose a
+supports those actions. The current snapshot contains 191 actions from the PTU
+endpoint; its header records the supplied version `5.0.205.26720`, which the
+service does not verify. The class is in the `ROBdk97.ScLocalTelemetry`
+namespace. Its nested category classes expose a
 `Category` constant and action-name constants; `GameActions.Known` contains
 the catalog as `GameAction` records (`Name`, `Category`, `Holdable`).
 
-Telemetry streaming working does not establish that action discovery or
-triggering works on a particular build. Do not assume actions can be triggered
-on LIVE. `GetActionsAsync` queries the running game, but that RPC may itself be
-unimplemented; either discovery or triggering can throw
-`Grpc.Core.RpcException` with `StatusCode.Unimplemented`. Catch and report that
-case rather than treating the checked-in catalog as evidence of LIVE support.
+Query the running game with `GetActionsAsync` before offering actions. If
+discovery fails, do not substitute the bundled catalog or assume its actions
+are available.
 
 > Triggering an action changes the game, as if the player pressed the key binding.
 > Only trigger actions in response to an explicit user request.
@@ -22,24 +20,39 @@ case rather than treating the checked-in catalog as evidence of LIVE support.
 `ROBdk97.ScLocalTelemetry.Actions`. `ITelemetryClient` and
 `StarCitizenTelemetryClient` are in `ROBdk97.ScLocalTelemetry.Client`.
 
+## Choose the right catalog
+
+| API | Purpose |
+|---|---|
+| `client.GetActionsAsync()` | Ask the connected game which actions it advertises. Use this to decide which buttons to enable. |
+| `GameActions.Known` and its constants | A generated reference snapshot of action names and categories. It is not a fallback for failed discovery. |
+| `GameToggles.Known` | Pairs of named actions with telemetry readers and display labels. Check their target action against the advertised catalog before sending it. |
+
 ## Categories
 
 | Class | Game category | Actions |
 |---|---|---:|
 | `LightsController` | `lights_controller` | 3 |
-| `Player` | `player` | 4 |
+| `Player` | `player` | 5 |
+| `PlayerChoice` | `player_choice` | 1 |
 | `PlayerEmotes` | `player_emotes` | 34 |
-| `SeatGeneral` | `seat_general` | 17 |
+| `PlayerInputOpticalTracking` | `player_input_optical_tracking` | 7 |
+| `SeatGeneral` | `seat_general` | 26 |
 | `SpaceshipDocking` | `spaceship_docking` | 1 |
-| `SpaceshipGeneral` | `spaceship_general` | 11 |
-| `SpaceshipMovement` | `spaceship_movement` | 27 |
+| `SpaceshipGeneral` | `spaceship_general` | 2 |
+| `SpaceshipMining` | `spaceship_mining` | 6 |
+| `SpaceshipMovement` | `spaceship_movement` | 51 |
 | `SpaceshipPower` | `spaceship_power` | 12 |
 | `SpaceshipQuantum` | `spaceship_quantum` | 1 |
 | `SpaceshipRadar` | `spaceship_radar` | 1 |
+| `SpaceshipSalvage` | `spaceship_salvage` | 16 |
+| `SpaceshipScanning` | `spaceship_scanning` | 3 |
 | `SpaceshipTargetHailing` | `spaceship_target_hailing` | 1 |
+| `SpaceshipWeapons` | `spaceship_weapons` | 21 |
 
-In the checked-in snapshot, only `v_invoke_ping` (`SpaceshipRadar.InvokePing`)
-is holdable.
+In this snapshot, the holdable actions are `foip_viewownplayer`,
+`v_ifcs_speed_limiter_down`, `v_ifcs_speed_limiter_up`, `v_invoke_ping` and
+`v_scanning_trigger_scan`.
 
 Constant names usually derive from action names: the `v_` prefix is removed,
 as is `emote_` in `player_emotes`, and the rest is converted to PascalCase
@@ -49,8 +62,11 @@ suffixes.
 
 ## Helpers
 
-These are extension methods on `ITelemetryClient`; they return the game's
-`ActionResult` and accept an optional `CancellationToken`.
+These extension methods on `ITelemetryClient` return the game's `ActionResult`
+and accept an optional `CancellationToken`. They send a known action name
+directly; they do not first check discovery. Use `TriggerKnownActionAsync` for
+an individual action with an advertised-catalog check, or discover once and
+enable only the actions your app can use.
 
 | Helper | Actions |
 |---|---|
@@ -74,43 +90,108 @@ These are extension methods on `ITelemetryClient`; they return the game's
 
 ## State-aware toggles
 
-`GameToggles.Known` lists action pairs with corresponding states in the bundled
-typed telemetry models. Each `GameToggle` has `Id`, `Name`, `Category`,
-`OnAction`, and `OffAction` properties, plus `GetState(vehicle, turret)` and
-`SetAsync(client, on)`. `Category` is a presentation group, not the action's
-game-reported category. The mappings use the bundled model and action snapshot;
-they are not refreshed from the running game.
+`GameToggles.Known` contains 27 telemetry-backed action pairs. Save `Id` in
+application settings; use `Name` and `Category` to present the selection.
+`Category` is a UI group, not necessarily the game's action category.
 
-A state is `null` when the relevant section is missing, the game reports an
-unknown state, or a component is transitioning. Frames can be partial: pass the
-latest sections and clear them when disconnecting or leaving the vehicle.
+Each reader returns `bool?`. A `true` selects `OnAction` and `OnStateLabel`;
+`false` selects `OffAction` and `OffStateLabel`. Most labels are On/Off, but
+mode pairs use their actual values: NAV/SCM, Lag/Lead, Single/Combined and
+Open/Closed. These values belong in the state display, not in the mapping name.
 
-| ID | Reported on state |
+The table describes the meaning of the boolean state, including mappings whose
+default display labels are still On/Off.
+
+| ID | Name | `true` means | `false` means |
+|---|---|---|---|
+| `lights` | Exterior Lights | On | Off |
+| `gear` | Landing Gear | Fully deployed | Fully retracted |
+| `vtol` | VTOL | Fully deployed | Fully retracted |
+| `decoupled` | Decoupled | Decoupled | Coupled |
+| `gsafe` | G-Safe | Enabled | Disabled |
+| `proximity` | Proximity Assist | Enabled | Disabled |
+| `mastermode` | Master Mode | NAV | SCM |
+| `power` | Vehicle Power | Powerplants on | Powerplants off |
+| `shields` | Shield Power | Shield generators on | Shield generators off |
+| `weapons` | Weapon Power | On | Off |
+| `engines` | Thruster Power | On | Off |
+| `doors` | Doors | Open | Closed |
+| `locks` | Door Locks | Locked | Unlocked |
+| `nightvision` | Light Amplification | On | Off |
+| `speedlimiter` | Speed Limiter | Enabled | Disabled |
+| `gravitycompensation` | Gravity Compensation | Enabled | Disabled |
+| `stability` | Stability Assist | Enabled | Disabled |
+| `ifcscore` | IFCS Core | Enabled | Disabled |
+| `ifcscommand` | IFCS Command | Enabled | Disabled |
+| `windcompensation` | Wind Compensation | Enabled | Disabled |
+| `gimbalslocked` | Gimbal Lock | Locked | Unlocked |
+| `lagpips` | Pip Mode | Lag | Lead |
+| `singlepips` | Pip Combination | Single | Combined weapon-group |
+| `fadingpips` | Fading Pips | On | Off |
+| `precisionlines` | Precision Lines | On | Off |
+| `staggeredfire` | Staggered Fire | On | Off |
+| `magnifiedweaponui` | Magnified Weapon UI | On | Off |
+
+Flight assists read `Availability.Enabled`, not whether the assist is currently
+`Active`. Light Amplification reads flight settings first, then turret telemetry
+when the flight setting is unavailable.
+
+### Read and display the state
+
+| Reader | Use it when |
 |---|---|
-| `lights` | Exterior lights on |
-| `gear`, `vtol` | Fully deployed |
-| `decoupled` | Coupled setting disabled |
-| `gsafe`, `proximity` | Setting enabled (not necessarily active) |
-| `mastermode` | NAV; SCM is off, other modes are unknown |
-| `power`, `shields`, `weapons`, `engines` | Powerplants, shield generators, weapons or engines powered, respectively |
-| `doors`, `locks` | Doors open or locked, respectively |
-| `nightvision` | Flight light amplification; turret light amplification if flight settings are unavailable |
+| `GetStateFromSnapshot(session.Current)` | You use a shared session. Includes weapon settings and stale-section handling. |
+| `GetStateFromSections(vehicle, turret, weapons)` | Your app keeps its own latest sections. |
+| `GetState(vehicle, turret)` | You use the original vehicle/turret reader. Weapon-setting mappings return `null` because this method has no weapon data. |
 
-This is a partial example, not a standalone program. The host application must
-provide `latestVehicle`, `latestTurret`, `client`, and `cancellationToken`.
+`null` means **Unknown**, not Off: a section may be missing or stale, or the game
+may report a transitioning or unrecognized state. Master modes other than NAV/SCM
+are unknown for this mapping. If you manage sections yourself, clear them when
+they become stale or the player disconnects or leaves the seat.
+
+### Request the opposite state
+
+The following fragment belongs in a button handler. It assumes a started
+`TelemetrySession session` and `CancellationToken ct`; the
+[session example](telemetry.md#unified-session) shows how to create them.
+It discovers actions, reads the latest snapshot, then sends at most one request.
 
 ```csharp
 using ROBdk97.ScLocalTelemetry.Actions;
-using ROBdk97.ScLocalTelemetry.Client;
 
-var lights = GameToggles.Known.Single(toggle => toggle.Id == "lights");
-bool? state = lights.GetState(latestVehicle, latestTurret);
-if (state.HasValue) // In response to an explicit user request.
-    await lights.SetAsync(client, !state.Value, cancellationToken);
+var toggle = GameToggles.Known.Single(item => item.Id == "mastermode");
+var actions = await session.GetActionsAsync(ct);
+bool? state = toggle.GetStateFromSnapshot(session.Current);
+Console.WriteLine($"{toggle.Name}: " + (state switch
+{
+    true => toggle.OnStateLabel,
+    false => toggle.OffStateLabel,
+    null => "Unknown"
+}));
+if (state is { } on)
+{
+    var target = on ? toggle.OffAction : toggle.OnAction;
+    if (actions.Any(action => action.Name == target))
+    {
+        var result = await toggle.SetAsync(session.Client, !on, ct);
+        Console.WriteLine($"{result.Status}: {result.Message}");
+    }
+}
 ```
 
-`SetAsync` requests the selected action; it does not guarantee that the reported
-state changes. Read telemetry again to confirm the result.
+`SetAsync(client, true)` requests `OnAction`; `false` requests `OffAction`.
+It does not check discovery or update telemetry optimistically. Refresh the
+display from telemetry and disable toggling when state is unknown.
+
+## Values and hold duration
+
+The trigger RPC accepts an action name and an optional hold duration, not an
+arbitrary numeric value. A mapped value such as NAV or Lag works by selecting
+one of two named actions; it is not an axis/setpoint command.
+
+Speed Limiter is mapped only as enabled/disabled. No numeric limiter speed or
+scan-focus level is exposed by the bundled schema. For holdable actions, pass
+the desired `TimeSpan` to `TriggerActionAsync` or `TriggerKnownActionAsync`.
 
 ## Results and retries
 

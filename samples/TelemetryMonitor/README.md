@@ -6,6 +6,10 @@ prints the vehicle name and light state whenever either changes. It also has an
 optional `--shared` mode that uses `TelemetrySession` for a merged snapshot and
 independent watcher.
 
+Set `SC_GAME_TELEMETRY_PASSPHRASE` in the process environment to the value copied
+from the game's FOIP telemetry options before starting the sample. It uses the
+same setting in both modes.
+
 ```powershell
 dotnet run --project .\samples\TelemetryMonitor\TelemetryMonitor.csproj
 ```

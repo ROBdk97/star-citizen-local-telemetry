@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/ROBdk97/star-citizen-local-telemetry/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ROBdk97/star-citizen-local-telemetry/actions/workflows/ci.yml)
 [![NuGet](https://img.shields.io/nuget/vpre/ROBdk97.ScLocalTelemetry)](https://www.nuget.org/packages/ROBdk97.ScLocalTelemetry)
-[![License](https://img.shields.io/github/license/ROBdk97/star-citizen-local-telemetry)](LICENSE)
+[![License](https://img.shields.io/github/license/ROBdk97/star-citizen-local-telemetry)](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/LICENSE)
 ![Targets](https://img.shields.io/badge/targets-.NET%20Standard%202.1%20%7C%20.NET%2011-blue)
 
 An experimental, unofficial .NET library for the local gRPC telemetry service
@@ -25,7 +25,7 @@ C# records, and discover and trigger in-game actions.
 - **Actions**: a bundled catalog of known actions, discovery of actions advertised
   by the running game, and typed helpers such as `SetLightsAsync` and
   `SetLandingGearAsync`.
-- **Setup**: find the game installation and enable telemetry for a channel.
+- **Game discovery**: find installed game channels and their executable versions.
 - **Schema checks**: warns when the game sends data that the bundled schema
   doesn't describe, instead of silently dropping it.
 - **App-friendly**: `ITelemetryClient` for testing, `ILogger` logging and
@@ -37,12 +37,17 @@ C# records, and discover and trigger in-game actions.
 - .NET Core 3.0+ or .NET 5+ (the package targets `netstandard2.1` and `net11.0`).
   .NET Framework isn't supported: its HTTP stack can't connect to the game's
   unencrypted HTTP/2 endpoint.
-- Windows, for the setup API and the game itself.
+- Windows, for the desktop sample and the game itself.
 - A game build that has the telemetry service. `TelemetrySchema.BundledGameVersion`
   identifies the executable used for the bundled schema; it is not a game-version
   support guarantee.
 
 ## Getting started
+
+The examples below use the current PTU service and the `0.4` API. For a desktop
+UI instead of code, run
+[Telemetry Explorer](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/samples/TelemetryExplorer/README.md):
+paste the game's passphrase, connect, then inspect telemetry or select an action.
 
 ### 1. Add the package
 
@@ -58,21 +63,13 @@ Upgrading from an earlier version? See the
 
 ### 2. Enable telemetry in the game
 
-The game needs the user environment variable `GRPC_CLIENT_SERVER_ENABLED=true` and
-`server.game.telemetry.enabled = 1` in the channel's `user.cfg`. The library can set
-both (it backs up `user.cfg` first):
-
-```csharp
-using ROBdk97.ScLocalTelemetry.Setup;
-
-var result = await TelemetrySetup.EnableAsync("PTU");
-if (result.RestartRequired)
-    Console.WriteLine("Restart the RSI Launcher and the game.");
-```
-
-With the environment variable set, you can also toggle telemetry in-game with the
-console command `server.game.telemetry.enabled 1` (or `0`), or use the Setup tab of the
-[Telemetry Explorer](#samples). See [docs/setup.md](docs/setup.md).
+In the game options, open **FOIP** and enable **Game Telemetry**. Enable **Game
+Telemetry Actions** only if the app should trigger actions; **Game Telemetry Debug
+Info** is optional. Keep **Local Services Access** set to **Local Only** unless you
+specifically need access from another PC. Select **Game Telemetry Passphrase** to
+copy it, then provide that value to the app. The
+[setup guide](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/docs/setup.md)
+shows the settings, connection steps and troubleshooting.
 
 ### 3. Read telemetry
 
@@ -80,7 +77,10 @@ console command `server.game.telemetry.enabled 1` (or `0`), or use the Setup tab
 using ROBdk97.ScLocalTelemetry.Client;
 using ROBdk97.ScLocalTelemetry.Streaming;
 
-using var client = new StarCitizenTelemetryClient(); // http://127.0.0.1:2942
+var passphrase = Environment.GetEnvironmentVariable("SC_GAME_TELEMETRY_PASSPHRASE")
+    ?? throw new InvalidOperationException("Set SC_GAME_TELEMETRY_PASSPHRASE from the game's telemetry options.");
+using var client = new StarCitizenTelemetryClient(
+    new StarCitizenTelemetryOptions { Passphrase = passphrase }, logger: null);
 using var stop = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) => { e.Cancel = true; stop.Cancel(); };
 
@@ -92,56 +92,60 @@ await foreach (var vehicle in client.ReadTelemetryWithReconnectAsync(cancellatio
 you can start your app first. Each frame contains only the sections the game sent;
 missing ones are `null`. For connection status, use `ObserveTelemetryAsync`; for
 only changed sections, `ObserveChanges()`. See
-[docs/telemetry.md](docs/telemetry.md) for the stream behaviour and every field.
+[telemetry reference](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/docs/telemetry.md)
+for stream behaviour and field descriptions.
 
 ### Choosing a telemetry API
 
 | Need | Entry point | What you receive |
 |---|---|---|
-| Frames, snapshots and optional dynamic data together | `TelemetrySession` | Explicitly start it with `StartAsync`; each `WatchAsync` consumer gets independent updates from one reconnecting stream. See [the session example](docs/telemetry.md#unified-session). |
+| Frames, snapshots and optional dynamic data together | `TelemetrySession` | Explicitly start it with `StartAsync`; each `WatchAsync` consumer gets independent updates from one reconnecting stream. See [the session example](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/docs/telemetry.md#unified-session). |
 | Individual messages | `ReadTelemetryAsync` or `ReadTelemetryWithReconnectAsync` | Typed partial frames; the latter reconnects. |
 | Connection status or changed sections | `ObserveTelemetryAsync` or `ObserveChanges()` | Connection events or changed portions of partial frames, respectively. |
 | Fields not yet mapped to typed models | `DynamicTelemetryClient` | Schema-driven dictionaries on a separate stream without automatic reconnect. |
 | Discover or trigger actions | `GetActionsAsync` and action helpers | Available commands and their results; actions are not telemetry streams. |
 
 Use `TelemetrySession` when combining views, or the typed client for a simple
-stream. Dynamic decoding is optional. See [docs/telemetry.md](docs/telemetry.md) and
-[docs/actions.md](docs/actions.md) for examples and lifecycle details.
+stream. Dynamic decoding is optional. See the
+[telemetry reference](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/docs/telemetry.md)
+and [action guide](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/docs/actions.md)
+for examples and lifecycle details.
 
 ### 4. Trigger actions
 
-**Compatibility note:** Triggering actions currently does not work on LIVE.
-
-This continues the earlier telemetry example and uses its existing `client` and
-`stop` variables. Add these imports alongside the earlier imports at the top of
-the same source file.
+Send actions from a button handler or another explicit user request, not from
+the telemetry-reading loop. This fragment uses the configured `client` and
+`stop` from above; add these imports alongside the earlier imports.
 
 ```csharp
 using ROBdk97.ScLocalTelemetry;
 using ROBdk97.ScLocalTelemetry.Actions;
-using ROBdk97.ScLocalTelemetry.Models;
 
-// Actions change the game. Only send them in response to a user request.
-var result = await client.SetLightsAsync(true, stop.Token);
-await client.SetMasterModeAsync(MasterMode.Navigation, stop.Token);
-await client.TriggerKnownActionAsync(GameActions.LightsController.LightsOff, cancellationToken: stop.Token);
+// Checks the advertised catalog before requesting this action.
+var result = await client.TriggerKnownActionAsync(
+    GameActions.LightsController.LightsOn, cancellationToken: stop.Token);
 Console.WriteLine(result.IsSuccess ? "OK" : $"{result.Status}: {result.Message}");
 ```
 
 Actions are never retried: after a transport failure it's unknown whether the
-game applied them. See [docs/actions.md](docs/actions.md) for all actions, helpers
-and result semantics.
+game applied them. Typed helpers such as `SetLightsAsync` send their action names
+directly; discover supported actions before offering them in a UI. See the
+[action guide](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/docs/actions.md)
+for helpers, the 27 state-aware mappings and result semantics.
 
 ## Using it in an app
 
-Register the client with dependency injection; it logs through
-`ILogger<StarCitizenTelemetryClient>`:
+Register the client in your host's existing `IServiceCollection`; it uses the
+host's `ILogger<StarCitizenTelemetryClient>` when logging is configured:
 
 ```csharp
-services.AddLogging();
+using Microsoft.Extensions.DependencyInjection;
+using ROBdk97.ScLocalTelemetry.Client;
+
 services.AddStarCitizenTelemetry(options =>
 {
     options.Address = new Uri("http://127.0.0.1:2942");
+    options.Passphrase = Environment.GetEnvironmentVariable("SC_GAME_TELEMETRY_PASSPHRASE");
     options.RetryDelay = TimeSpan.FromSeconds(5);
 });
 ```
@@ -156,7 +160,7 @@ action helpers are extension methods on the interface, so they work with a fake 
 
 ## Schema checks
 
-The bundled schema was extracted from `StarCitizen.exe` `5.0.203.46557` (PTU).
+The bundled schema was extracted from `StarCitizen.exe` `5.0.205.26720` (PTU).
 That identifies the schema source, not a supported-game-version range.
 
 After a patch the game may add or change fields. The client compares every
@@ -171,14 +175,16 @@ field path):
 Set `DetectSchemaMismatches = false` in the options to turn this off.
 `TelemetrySchema.CheckGameVersion(channel)` compares an installed game's version
 with the one the schema was taken from; a different version doesn't necessarily
-mean a different schema. To update the schema, see [tools/README.md](tools/README.md).
+mean a different schema. To update it, see the
+[tool guide](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/tools/README.md).
 
 ## Samples
 
-- [`samples/TelemetryExplorer`](samples/TelemetryExplorer/README.md): a Windows
-  desktop app with stale-aware typed snapshots and a dynamic raw telemetry view;
-  it also triggers advertised actions and configures telemetry for installed channels.
-- `samples/TelemetryMonitor`: a minimal read-only console app.
+- [Telemetry Explorer](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/samples/TelemetryExplorer/README.md):
+  a Windows desktop app with passphrase entry, live fields, dynamic raw data and
+  mapped-action buttons that request the opposite of the reported state.
+- [Telemetry Monitor](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/samples/TelemetryMonitor/README.md):
+  a minimal read-only console app. Set `SC_GAME_TELEMETRY_PASSPHRASE` before running it.
 
 ![Telemetry Explorer](https://raw.githubusercontent.com/ROBdk97/star-citizen-local-telemetry/main/docs/images/telemetry-explorer.png)
 
@@ -190,17 +196,25 @@ dotnet run --project .\samples\TelemetryMonitor -- --shared
 
 ## Security
 
-The game's endpoint is unencrypted and unauthenticated, and it can trigger
-gameplay actions. Keep it on the loopback address (`127.0.0.1`).
+The game's endpoint uses plaintext HTTP/2. Keep **Local Services Access** set to
+**Local Only** and use the loopback address (`127.0.0.1`). The passphrase is sent
+as bearer authentication but does not encrypt traffic; do not expose the service
+to untrusted networks. Triggering actions can change gameplay.
 
 ## Documentation
 
-- [docs/setup.md](docs/setup.md): finding the game and enabling telemetry.
-- [docs/telemetry.md](docs/telemetry.md): stream behaviour, models and fields.
-- [docs/actions.md](docs/actions.md): actions, helpers and trigger semantics.
-- [docs/migration.md](docs/migration.md): upgrading from the old namespace.
-- [tools/README.md](tools/README.md): updating the schema and actions after a patch.
-- [CHANGELOG.md](CHANGELOG.md): release notes.
+- [Setup](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/docs/setup.md):
+  enable telemetry, connect an app and troubleshoot.
+- [Telemetry](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/docs/telemetry.md):
+  choose an API and understand partial frames, snapshots and fields.
+- [Actions](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/docs/actions.md):
+  discover commands, display mapped states and request changes.
+- [Migration](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/docs/migration.md):
+  update moved action constants, namespaces and session APIs.
+- [Tools](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/tools/README.md):
+  refresh schemas and actions after a patch.
+- [Changelog](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/CHANGELOG.md):
+  release notes and breaking changes.
 - All public types and members have XML documentation.
 
 ## Contributing
@@ -209,7 +223,7 @@ Library sources under `src\ROBdk97.ScLocalTelemetry` are grouped by responsibili
 and matching namespaces: `Client` connects to the game, `Streaming` observes and
 combines frames, `Models` contains typed data grouped by domain, `Dynamic` decodes
 schema-driven data, `Actions` handles game commands, `Protocol` maps and inspects
-protobuf data, and `Setup` configures the game.
+protobuf data, and `Setup` locates game installations.
 
 ```powershell
 dotnet build .\ROBdk97.ScLocalTelemetry.slnx -c Release
@@ -217,16 +231,18 @@ dotnet test --solution .\ROBdk97.ScLocalTelemetry.slnx -c Release
 ```
 
 The tests use a fake service and never touch the game. See
-[CONTRIBUTING.md](CONTRIBUTING.md) for the format check, public API files, schema
-updates and releases.
+[contributor guide](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/CONTRIBUTING.md)
+for the format check, public API files, schema updates and releases.
 
 ## Versioning
 
-Versions follow [SemVer](https://semver.org) and come from git tags (`v0.2.0` →
-`0.2.0`); untagged builds are `0.0.0-preview.0`. The library version is independent
-of the game version. While on `0.x`, a minor version may contain breaking changes,
-and a patch only refreshes the schema or actions or fixes bugs. Releases whose
-schema exists only on the PTU are prereleases (`-preview.N`).
+Versions follow [SemVer](https://semver.org) and come from git tags through MinVer
+(`v0.4.0-preview.1` produces `0.4.0-preview.1`). Untagged build versions depend on
+the available tag history; release preparation can use `MinVerVersionOverride`
+without creating a tag. The library version is independent of the game version.
+While on `0.x`, a minor version may contain breaking changes, and a patch only
+refreshes the schema or actions or fixes bugs. Releases whose schema exists only
+on the PTU are prereleases (`-preview.N`).
 
 ## Acknowledgements
 
@@ -235,4 +251,4 @@ initial information that sparked this project and set its development in motion.
 
 Thanks to [Purzifal](https://github.com/Purzifal) for
 [sc_make_proto](https://github.com/Purzifal/sc_make_proto), which extracts the
-telemetry schema from the running game.
+telemetry schema from game executables.

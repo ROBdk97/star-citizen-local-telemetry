@@ -1,8 +1,6 @@
 using System.Runtime.Versioning;
 using Aprillz.MewUI;
-using ROBdk97.ScLocalTelemetry;
 using ROBdk97.ScLocalTelemetry.Client;
-using ROBdk97.ScLocalTelemetry.Streaming;
 using TelemetryExplorer;
 
 var address = StarCitizenTelemetryClient.DefaultAddress;
@@ -19,14 +17,14 @@ if (!OperatingSystem.IsWindows())
     return 1;
 }
 
-await using var session = new TelemetrySession(new StarCitizenTelemetryOptions { Address = address! });
-Run(session, address!);
+var passphrase = Environment.GetEnvironmentVariable("SC_GAME_TELEMETRY_PASSPHRASE");
+await using var mainWindow = new MainWindow(address!, passphrase);
+Run(mainWindow);
 return 0;
 
 [SupportedOSPlatform("windows")]
-static void Run(TelemetrySession session, Uri address)
+static void Run(MainWindow mainWindow)
 {
-    var mainWindow = new MainWindow(session, address);
     Application.Create()
         .UseWin32()
         .UseDirect2D()

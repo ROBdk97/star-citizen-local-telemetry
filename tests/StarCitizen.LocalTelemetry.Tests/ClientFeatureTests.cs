@@ -158,9 +158,22 @@ public class ClientFeatureTests
     [InlineData("shields", GameActions.SpaceshipPower.PowerSetShieldsOn, GameActions.SpaceshipPower.PowerSetShieldsOff)]
     [InlineData("weapons", GameActions.SpaceshipPower.PowerSetWeaponsOn, GameActions.SpaceshipPower.PowerSetWeaponsOff)]
     [InlineData("engines", GameActions.SpaceshipPower.PowerSetThrustersOn, GameActions.SpaceshipPower.PowerSetThrustersOff)]
-    [InlineData("doors", GameActions.SpaceshipGeneral.OpenAllDoors, GameActions.SpaceshipGeneral.CloseAllDoors)]
-    [InlineData("locks", GameActions.SpaceshipGeneral.LockAllDoors, GameActions.SpaceshipGeneral.UnlockAllDoors)]
+    [InlineData("doors", GameActions.SeatGeneral.OpenAllDoors, GameActions.SeatGeneral.CloseAllDoors)]
+    [InlineData("locks", GameActions.SeatGeneral.LockAllDoors, GameActions.SeatGeneral.UnlockAllDoors)]
     [InlineData("nightvision", GameActions.SeatGeneral.LightAmplificationOn, GameActions.SeatGeneral.LightAmplificationOff)]
+    [InlineData("speedlimiter", GameActions.SpaceshipMovement.IfcsSpeedLimiterOn, GameActions.SpaceshipMovement.IfcsSpeedLimiterOff)]
+    [InlineData("gravitycompensation", GameActions.SpaceshipMovement.IfcsGravityCompensationOn, GameActions.SpaceshipMovement.IfcsGravityCompensationOff)]
+    [InlineData("stability", GameActions.SpaceshipMovement.IfcsStabilityOn, GameActions.SpaceshipMovement.IfcsStabilityOff)]
+    [InlineData("ifcscore", GameActions.SpaceshipMovement.IfcsCoreOn, GameActions.SpaceshipMovement.IfcsCoreOff)]
+    [InlineData("ifcscommand", GameActions.SpaceshipMovement.IfcsCommandOn, GameActions.SpaceshipMovement.IfcsCommandOff)]
+    [InlineData("windcompensation", GameActions.SpaceshipMovement.IfcsWindCompensationOn, GameActions.SpaceshipMovement.IfcsWindCompensationOff)]
+    [InlineData("gimbalslocked", GameActions.SpaceshipWeapons.WeaponGimbalsStateSetLocked, GameActions.SpaceshipWeapons.WeaponGimbalsStateSetUnlocked)]
+    [InlineData("lagpips", GameActions.SpaceshipWeapons.WeaponPipSetLag, GameActions.SpaceshipWeapons.WeaponPipSetLead)]
+    [InlineData("singlepips", GameActions.SpaceshipWeapons.WeaponPipCombinationTypeSetSingle, GameActions.SpaceshipWeapons.WeaponPipCombinationTypeSetCombinedWeaponGroup)]
+    [InlineData("fadingpips", GameActions.SpaceshipWeapons.WeaponPipFadeOn, GameActions.SpaceshipWeapons.WeaponPipFadeOff)]
+    [InlineData("precisionlines", GameActions.SpaceshipWeapons.WeaponPipPrecLineOn, GameActions.SpaceshipWeapons.WeaponPipPrecLineOff)]
+    [InlineData("staggeredfire", GameActions.SpaceshipWeapons.WeaponStaggeredFireOn, GameActions.SpaceshipWeapons.WeaponStaggeredFireOff)]
+    [InlineData("magnifiedweaponui", GameActions.SpaceshipWeapons.WeaponUiScaleOn, GameActions.SpaceshipWeapons.WeaponUiScaleOff)]
     public void ToggleCatalogMapsActions(string id, string onAction, string offAction)
     {
         var toggle = Assert.Single(GameToggles.Known, item => item.Id == id);
@@ -185,6 +198,7 @@ public class ClientFeatureTests
         Assert.False(Get("mastermode").GetState(vehicle));
         Assert.Null(Get("power").GetState(vehicle));
         Assert.True(Get("nightvision").GetState(null, new TurretTelemetry(true)));
+        Assert.True(Get("nightvision").GetStateFromSections(null, new TurretTelemetry(true), null));
         Assert.Null(Get("lights").GetState(null));
         Assert.Null(Get("mastermode").GetState(vehicle with { MasterMode = new MasterModeStatus(MasterMode.Stealth, false) }));
     }
@@ -210,6 +224,83 @@ public class ClientFeatureTests
         Assert.False(Get("shields").GetState(vehicle));
         Assert.False(Get("nightvision").GetState(vehicle, new TurretTelemetry(true)));
     }
+
+    [Theory]
+    [InlineData("speedlimiter")]
+    [InlineData("gravitycompensation")]
+    [InlineData("stability")]
+    [InlineData("ifcscore")]
+    [InlineData("ifcscommand")]
+    [InlineData("windcompensation")]
+    public void FlightTogglesReadTheirEnabledSettingNotActive(string id)
+    {
+        var toggle = Assert.Single(GameToggles.Known, item => item.Id == id);
+        var vehicle = new VehicleTelemetry("Test", "", "", VehicleType.Spaceship, false,
+            null, null, null, null, null, 0, null);
+        Assert.Null(toggle.GetState(null));
+        Assert.Null(toggle.GetState(vehicle));
+        foreach (var enabled in new[] { true, false })
+        {
+            var value = new Availability(enabled, !enabled);
+            var settings = new FlightSettings(null, null, null, null, null, false,
+                null, null, null, null, null, false, false, false, false, null, false, null, false);
+            Assert.Null(toggle.GetState(vehicle with { Flight = new(false, null, null, null, settings, null) }));
+            settings = id switch
+            {
+                "speedlimiter" => settings with { SpeedLimiter = value },
+                "gravitycompensation" => settings with { GravityCompensation = value },
+                "stability" => settings with { Stability = value },
+                "ifcscore" => settings with { Core = value },
+                "ifcscommand" => settings with { CommandBehaviour = value },
+                "windcompensation" => settings with { WindCompensation = value },
+                _ => throw new InvalidOperationException()
+            };
+            vehicle = vehicle with { Flight = new(false, null, null, null, settings, null) };
+            Assert.Equal(enabled, toggle.GetState(vehicle));
+            Assert.Equal(enabled, toggle.GetStateFromSections(vehicle, null, null));
+            Assert.Equal(toggle.GetState(vehicle), toggle.GetStateFromSnapshot(ToggleSnapshot(vehicle: vehicle)));
+        }
+    }
+
+    [Theory]
+    [InlineData("gimbalslocked")]
+    [InlineData("lagpips")]
+    [InlineData("singlepips")]
+    [InlineData("fadingpips")]
+    [InlineData("precisionlines")]
+    [InlineData("staggeredfire")]
+    [InlineData("magnifiedweaponui")]
+    public void WeaponTogglesReadOnlyTheirReportedSetting(string id)
+    {
+        var toggle = Assert.Single(GameToggles.Known, item => item.Id == id);
+        var weapons = new WeaponsTelemetry(null, 0, "", ValueList<Weapon>.Empty, ValueList<Countermeasure>.Empty);
+        Assert.Null(toggle.GetState(null));
+        Assert.Null(toggle.GetStateFromSections(null, null, null));
+        Assert.Null(toggle.GetStateFromSections(null, null, weapons));
+        Assert.Null(toggle.GetStateFromSnapshot(ToggleSnapshot()));
+        Assert.Null(toggle.GetStateFromSnapshot(ToggleSnapshot(weapons: weapons)));
+        foreach (var enabled in new[] { true, false })
+        {
+            var settings = new WeaponSettings(!enabled, !enabled, !enabled, !enabled, !enabled, !enabled, !enabled, !enabled);
+            settings = id switch
+            {
+                "gimbalslocked" => settings with { GimbalsLocked = enabled },
+                "lagpips" => settings with { UseLagPips = enabled },
+                "singlepips" => settings with { UseSinglePips = enabled },
+                "fadingpips" => settings with { UseFadingPips = enabled },
+                "precisionlines" => settings with { PrecisionLines = enabled },
+                "staggeredfire" => settings with { StaggeredFire = enabled },
+                "magnifiedweaponui" => settings with { MagnifiedUi = enabled },
+                _ => throw new InvalidOperationException()
+            };
+            var reportedWeapons = weapons with { Settings = settings };
+            Assert.Equal(enabled, toggle.GetStateFromSections(null, null, reportedWeapons));
+            Assert.Equal(enabled, toggle.GetStateFromSnapshot(ToggleSnapshot(weapons: reportedWeapons)));
+        }
+    }
+
+    private static TelemetrySnapshot ToggleSnapshot(VehicleTelemetry? vehicle = null, WeaponsTelemetry? weapons = null) =>
+        new(TelemetryStreamEventKind.Connected, null, null, vehicle, weapons, null, null, null, ValueList<GameEventType>.Empty);
 
     private static TelemetryStreamResponse FrameWithUnknownData()
     {

@@ -5,10 +5,9 @@ using System.Text.RegularExpressions;
 namespace ROBdk97.ScLocalTelemetry.Setup;
 
 /// <summary>
-/// Enables or disables the game's local telemetry service. This needs the user environment variable
-/// <see cref="EnvironmentVariable"/> set to <c>true</c>, and <see cref="ConsoleVariable"/> set to <c>1</c> in the
-/// channel's <c>user.cfg</c>. Restart the RSI Launcher and the game afterwards. The environment variable
-/// methods are Windows-only; the <c>user.cfg</c> methods work anywhere.
+/// Enables or disables the game's local telemetry service using its startup configuration. Newer builds can
+/// instead be configured from the in-game Game Telemetry options. The environment variable methods are
+/// Windows-only; the <c>user.cfg</c> methods work anywhere.
 /// </summary>
 public static class TelemetrySetup
 {
@@ -18,7 +17,9 @@ public static class TelemetrySetup
     /// <summary>The console variable that enables telemetry.</summary>
     public const string ConsoleVariable = "server.game.telemetry.enabled";
 
-    private static readonly Regex CvarLineRegexInstance = new(@"^(?<lead>\s*)server\.game\.telemetry\.enabled(?<sep>\s*=\s*|\s+)(?<value>[^\s;#]*)(?<rest>.*)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex CvarLineRegexInstance = new(
+        @"^(?<lead>\s*)server\.game\.telemetry\.enabled(?<sep>\s*=\s*|\s+)(?<value>[^\s;#]*)(?<rest>.*)$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static Regex CvarLineRegex() => CvarLineRegexInstance;
 
     /// <summary>
@@ -39,7 +40,7 @@ public static class TelemetrySetup
         Enable(await ResolveChannelAsync(channelName, installPath, cancellationToken).ConfigureAwait(false));
 
     /// <summary>
-    /// Finds the installation and disables telemetry for a channel by setting <see cref="ConsoleVariable"/><c>=0</c>.
+    /// Finds the installation and disables telemetry for a channel.
     /// </summary>
     /// <param name="channelName">The channel folder name, for example <c>PTU</c> or <c>LIVE</c>.</param>
     /// <param name="installPath">The StarCitizen folder, or <see langword="null"/> to find it.</param>
@@ -98,7 +99,7 @@ public static class TelemetrySetup
         return new(channel, IsEnvironmentVariableEnabled(), ReadUserCfg(channel.UserCfgPath));
     }
 
-    /// <summary>Sets the environment variable and enables the console variable in the channel's <c>user.cfg</c>.</summary>
+    /// <summary>Sets the environment variable and enables telemetry in the channel's <c>user.cfg</c>.</summary>
     /// <param name="channel">The channel to enable telemetry for.</param>
     /// <returns>What was changed.</returns>
     [SupportedOSPlatform("windows")]
@@ -108,7 +109,7 @@ public static class TelemetrySetup
         return UpdateConfiguration(channel, true, true, SetEnvironmentVariable, WriteUserCfg);
     }
 
-    /// <summary>Disables the console variable in the channel's <c>user.cfg</c>.</summary>
+    /// <summary>Disables telemetry in the channel's <c>user.cfg</c>.</summary>
     /// <param name="channel">The channel to disable telemetry for.</param>
     /// <param name="removeEnvironmentVariable">
     /// Also removes the user environment variable. It applies to every channel, so the default keeps it.
@@ -172,7 +173,8 @@ public static class TelemetrySetup
         bool? value = null;
         foreach (var line in File.ReadLines(userCfgPath))
         {
-            if (CvarLineRegex().Match(line) is { Success: true } match) value = IsTrue(match.Groups["value"].Value);
+            if (CvarLineRegex().Match(line) is { Success: true } match)
+                value = IsTrue(match.Groups["value"].Value);
         }
 
         return value;
@@ -220,6 +222,7 @@ public static class TelemetrySetup
             changed = true;
         }
 
+        if (changed) text = string.Join("\n", lines);
         if (!found)
         {
             if (!enabled) return new(false, null);

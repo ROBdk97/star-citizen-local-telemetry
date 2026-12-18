@@ -2,6 +2,14 @@ using ROBdk97.ScLocalTelemetry.Client;
 using ROBdk97.ScLocalTelemetry.Protocol;
 using ROBdk97.ScLocalTelemetry.Streaming;
 
+var passphrase = Environment.GetEnvironmentVariable("SC_GAME_TELEMETRY_PASSPHRASE");
+if (string.IsNullOrEmpty(passphrase))
+{
+    Console.Error.WriteLine("Set SC_GAME_TELEMETRY_PASSPHRASE from the game's telemetry options.");
+    return 2;
+}
+var options = new StarCitizenTelemetryOptions { Passphrase = passphrase };
+
 using var stop = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) =>
 {
@@ -11,7 +19,7 @@ Console.CancelKeyPress += (_, e) =>
 
 if (args.Contains("--shared", StringComparer.Ordinal))
 {
-    await using var session = new TelemetrySession();
+    await using var session = new TelemetrySession(options);
     await session.StartAsync(stop.Token);
     try
     {
@@ -27,10 +35,10 @@ if (args.Contains("--shared", StringComparer.Ordinal))
     {
         Console.WriteLine("Stopped.");
     }
-    return;
+    return 0;
 }
 
-using var client = new StarCitizenTelemetryClient();
+using var client = new StarCitizenTelemetryClient(options, logger: null);
 string? lastName = null;
 bool? lastLights = null;
 try
@@ -69,3 +77,4 @@ catch (OperationCanceledException) when (stop.IsCancellationRequested)
 {
     Console.WriteLine("Stopped.");
 }
+return 0;

@@ -28,6 +28,7 @@ public sealed partial class StarCitizenTelemetryClient : ITelemetryClient, IDisp
     private readonly TimeProvider _time;
     private readonly ILogger _logger;
     private readonly string _address;
+    private readonly string? _passphrase;
     private readonly TimeSpan _retryDelay;
     private readonly bool _detectSchemaMismatches;
     private readonly ConcurrentDictionary<SchemaMismatch, byte> _seenMismatches = new();
@@ -63,11 +64,14 @@ public sealed partial class StarCitizenTelemetryClient : ITelemetryClient, IDisp
             throw new ArgumentException("The retry delay must be positive.", nameof(options));
         }
 
+        TelemetryAuthentication.ValidatePassphrase(options.Passphrase, nameof(options));
+
         _channel = GrpcChannel.ForAddress(options.Address);
         _client = new Proto.GameTelemetryService.GameTelemetryServiceClient(_channel);
         _time = TimeProvider.System;
         _logger = logger ?? NullLogger.Instance;
         _address = options.Address.ToString();
+        _passphrase = options.Passphrase;
         _retryDelay = options.RetryDelay;
         _detectSchemaMismatches = options.DetectSchemaMismatches;
     }
@@ -83,6 +87,7 @@ public sealed partial class StarCitizenTelemetryClient : ITelemetryClient, IDisp
         _time = time ?? TimeProvider.System;
         _logger = logger ?? NullLogger.Instance;
         _address = options.Address.ToString();
+        _passphrase = options.Passphrase;
         _retryDelay = options.RetryDelay;
         _detectSchemaMismatches = options.DetectSchemaMismatches;
     }
@@ -98,7 +103,8 @@ public sealed partial class StarCitizenTelemetryClient : ITelemetryClient, IDisp
     public async IAsyncEnumerable<TelemetryFrame> ReadTelemetryAsync(
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        using var call = _client.TelemetryStream(new Proto.TelemetryStreamRequest(), cancellationToken: cancellationToken);
+        using var call = _client.TelemetryStream(
+            new Proto.TelemetryStreamRequest(), headers: CreateRequestHeaders(), cancellationToken: cancellationToken);
 
         while (true)
         {
@@ -143,7 +149,7 @@ public sealed partial class StarCitizenTelemetryClient : ITelemetryClient, IDisp
             string? reason = null;
             var connected = false;
             using (var call = _client.TelemetryStream(
-                       new Proto.TelemetryStreamRequest(), cancellationToken: cancellationToken))
+                       new Proto.TelemetryStreamRequest(), headers: CreateRequestHeaders(), cancellationToken: cancellationToken))
             {
                 while (true)
                 {
@@ -201,7 +207,7 @@ public sealed partial class StarCitizenTelemetryClient : ITelemetryClient, IDisp
     public async Task<IReadOnlyList<GameAction>> GetActionsAsync(CancellationToken cancellationToken = default)
     {
         using var call = _client.ListTriggerableActionsAsync(
-            new Proto.ListTriggerableActionsRequest(), cancellationToken: cancellationToken);
+            new Proto.ListTriggerableActionsRequest(), headers: CreateRequestHeaders(), cancellationToken: cancellationToken);
         var response = await call.ResponseAsync.ConfigureAwait(false);
         CheckSchema(response);
         return response.Actions.Select(action => action.ToModel()).ToArray();
@@ -227,7 +233,8 @@ public sealed partial class StarCitizenTelemetryClient : ITelemetryClient, IDisp
         }
 
         Log.TriggeringAction(_logger, actionName, hold);
-        using var call = _client.TriggerGameActionAsync(request, cancellationToken: cancellationToken);
+        using var call = _client.TriggerGameActionAsync(
+            request, headers: CreateRequestHeaders(), cancellationToken: cancellationToken);
         var response = await call.ResponseAsync.ConfigureAwait(false);
         CheckSchema(response);
         var result = response.ToModel();
@@ -237,6 +244,8 @@ public sealed partial class StarCitizenTelemetryClient : ITelemetryClient, IDisp
 
     /// <summary>Closes the underlying gRPC channel.</summary>
     public void Dispose() => _channel?.Dispose();
+
+    private Metadata? CreateRequestHeaders() => TelemetryAuthentication.CreateHeaders(_passphrase);
 
     private static bool IsValidRetryDelay(TimeSpan delay) =>
         delay > TimeSpan.Zero && delay.TotalMilliseconds <= int.MaxValue;

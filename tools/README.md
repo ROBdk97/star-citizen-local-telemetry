@@ -49,10 +49,9 @@ cannot be combined with these channel options: its channel provenance is not ver
 `-ExportPath` also requires `-Channel`; it writes a new file without overwriting
 an existing one or changing the bundled schema.
 
-Replacing the bundled schema still requires the action RPCs used by the library.
-Some builds, including the LIVE executable inspected here, expose telemetry
-without those RPCs. The script refuses to apply such a schema, because doing so
-would break the action client; use `-ExportPath` to inspect it separately.
+Replacing the bundled schema requires all RPCs used by the library. Exporting
+requires only `TelemetryStream`; use `-ExportPath` to inspect a schema without
+changing the library.
 
 To use your own sc_make_proto checkout and Python instead:
 
@@ -118,8 +117,8 @@ bundled proto first.
 # or if the game can't be reached.
 .\tools\Update-Actions.ps1 -Check
 
-# Check actions advertised by the running LIVE channel.
-.\tools\Update-Actions.ps1 -Channel LIVE -Check
+# Check actions advertised by the running PTU channel.
+.\tools\Update-Actions.ps1 -Channel PTU -Check
 
 # Rewrite GameActions.cs.
 .\tools\Update-Actions.ps1
@@ -140,6 +139,10 @@ belongs to another channel. A remote endpoint cannot be verified this way: omit
 `-Channel` for remote addresses. The listener could change after the check.
 The generated header records the selected channel as unverified by the service.
 Without `-Channel`, the script connects to the configured endpoint as before.
+For builds that require a telemetry passphrase, set
+`SC_GAME_TELEMETRY_PASSPHRASE` in the process environment before running the
+script. The generator sends it as a bearer token; it is not accepted as a
+command-line argument, so it won't be recorded in the process command line.
 
 On Windows, for a loopback address, the script tries to identify the
 single process listening on that port and reads its `StarCitizen.exe` file
@@ -163,5 +166,3 @@ RS0016/RS0017 on the library, then reports changes to `GameActions.cs` and
 
 After regenerating, run the tests. `GameActionsGeneratorTests` checks that the
 catalog body matches its generator output, independently of its source header.
-The existing catalog retains its historical `5.0.202.10025 (PTU)` header until
-it can be regenerated from a game that advertises actions.

@@ -18,8 +18,20 @@ dotnet test --solution .\ROBdk97.ScLocalTelemetry.slnx -c Release --filter-metho
 dotnet format .\ROBdk97.ScLocalTelemetry.slnx --verify-no-changes
 ```
 
-CI runs the build, format check, tests, compatibility smoke tests and pack for
-every pull request.
+CI also checks both updater scripts, a .NET 10 consumer of the netstandard
+build, package validation and a Native AOT consumer:
+
+```powershell
+.\tools\Test-UpdateProto.ps1
+.\tools\Test-UpdateActions.ps1
+dotnet run --project .\tests\CompatibilitySmoke\CompatibilitySmoke.csproj -c Release -f net10.0 --no-build --no-restore
+dotnet publish .\tests\CompatibilitySmoke\CompatibilitySmoke.csproj -c Release -f net11.0 -r win-x64 -p:PublishAot=true -p:TargetFrameworks=net11.0
+.\tests\CompatibilitySmoke\bin\Release\net11.0\win-x64\publish\CompatibilitySmoke.exe
+```
+
+Native AOT publishing needs the Windows C++ build tools and SDK. The publish
+command restores runtime-specific assets; if you subsequently build without
+`--no-restore`, the SDK restores the normal multi-target assets again as needed.
 The library builds with warnings as errors where they matter: every public member
 needs XML documentation, and the public API must match the API files below.
 
@@ -41,8 +53,9 @@ adding, removing or changing a public member, update the files with:
 dotnet format analyzers .\src\ROBdk97.ScLocalTelemetry\ROBdk97.ScLocalTelemetry.csproj --diagnostics RS0016 RS0017 --severity info
 ```
 
-Run it again if the build still reports RS0016 or RS0017. Removing or changing a
-shipped member is a breaking change; mention it in `CHANGELOG.md`. On release, move
+Inspect the generated API diff rather than treating the fixer as approval to
+remove shipped members. Removing or changing a shipped member is a breaking
+change; document the migration in `CHANGELOG.md`. On release, move
 new `Unshipped` entries to `Shipped`. For each `*REMOVED*` entry, remove the
 corresponding old entry from `Shipped` and omit the marker from the new baseline.
 
@@ -70,12 +83,36 @@ See [tools/README.md](tools/README.md).
 
 ## Versioning and releases
 
-Versions come from git tags via MinVer; see [README.md](README.md#versioning) for
-the policy. To release:
+Versions come from git tags via MinVer; see [README.md](README.md#versioning).
+The library version and game build number are independent.
 
-1. Rename `## [Unreleased]` in `CHANGELOG.md` to the new version and date.
-2. Move the `PublicAPI.Unshipped.txt` entries to `PublicAPI.Shipped.txt`.
-3. Commit, then tag and push: `git tag v0.1.0-preview.1` and `git push origin v0.1.0-preview.1`.
+### Prepare a candidate without publishing
+
+1. Choose an unused version and date the matching section in `CHANGELOG.md`.
+   Include breaking changes and link their migration instructions.
+2. Promote pending API entries to `PublicAPI.Shipped.txt`, applying intentional
+   removals as described above. Keep the nullable directive in `PublicAPI.Unshipped.txt`.
+3. Run the build, tests, format check, updater checks and compatibility checks.
+4. Build a package with the intended version, without creating a tag:
+
+   ```powershell
+   $version = "0.4.0-preview.1"
+   dotnet pack .\src\ROBdk97.ScLocalTelemetry\ROBdk97.ScLocalTelemetry.csproj -c Release -p:MinVerVersionOverride=$version -o .\artifacts
+   ```
+
+5. Inspect the `.nupkg` and `.snupkg`: confirm the version, both target frameworks,
+   README, XML documentation and symbols. Try the package from a temporary local
+   feed in a consumer app before publishing.
+
+The override is only for local candidate validation. It does not create a tag,
+publish a package or change the project's versioning policy.
+
+### Publish the reviewed commit
+
+When publishing is explicitly intended, commit the reviewed files, then create
+and push the matching tag, for example `v0.4.0-preview.1`.
+The workflow rebuilds that tagged commit; it does not publish your local
+candidate artifacts.
 
 The release workflow runs CI, publishes the package to NuGet.org using
 [Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing),
