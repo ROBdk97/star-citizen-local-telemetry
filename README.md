@@ -26,8 +26,8 @@ C# records, and discover and trigger in-game actions.
   APIs, plus lossless streaming and Rust-SDK-compatible capture files.
 - **Field catalog**: schema-derived paths, labels, units and enum metadata,
   derived readings, configurable formatting, thresholds and action bindings.
-- **Offline testing**: optional `ROBdk97.ScLocalTelemetry.Testing` package with a
-  real loopback gRPC server, capture replay, authentication and fault injection.
+- **Offline testing**: a source-only mock server project with loopback gRPC,
+  capture replay, authentication and fault injection.
 - **Dynamic telemetry**: optionally decode fields using descriptors recovered
   from a selected game executable or installation channel, with a bundled fallback.
 - **Actions**: a bundled catalog of known actions, discovery of actions advertised
@@ -49,7 +49,7 @@ C# records, and discover and trigger in-game actions.
   including .NET Core 3.0+ and .NET 5+, with an HTTP/2-capable platform.
   This does not extend Microsoft's support lifetime for those runtimes.
   .NET Framework isn't supported.
-- Only the optional mock-server package requires .NET 10+ and ASP.NET Core.
+- The source-only mock server project requires .NET 10+ and ASP.NET Core.
 - Windows, for the desktop sample and the game itself.
 - A game build that has the telemetry service. `TelemetrySchema.BundledGameVersion`
   identifies the executable used for the bundled schema; it is not a game-version
@@ -121,7 +121,7 @@ for stream behaviour and field descriptions.
 | Fields not yet mapped to typed models | `DynamicTelemetryClient` | Schema-driven dictionaries on a separate stream without automatic reconnect. |
 | Original protobuf, recording or protocol tools | `ReadProtocolTelemetryAsync`, `TelemetryCapture` | Unknown fields and optional presence preserved; no automatic reconnect or deduplication. |
 | Display metadata and formatted readings | `TelemetryFieldCatalog` | Schema paths, derived readings, units, enums, thresholds and action bindings. |
-| Integration tests without a game | `TelemetryMockServer` in the optional testing package | Real HTTP/2, replay and configurable failure scenarios. |
+| Integration tests without a game | `TelemetryMockServer` in the source-only testing project | Real HTTP/2, replay and configurable failure scenarios. |
 | Discover or trigger actions | `GetActionsAsync` and action helpers | Available commands and their results; actions are not telemetry streams. |
 
 Use `TelemetrySession` when combining views, or the typed client for a simple
