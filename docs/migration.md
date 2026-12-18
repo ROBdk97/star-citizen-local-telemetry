@@ -8,8 +8,8 @@ Use the sections that apply to the version you are upgrading from.
 
 **The main package retains .NET Standard 2.1 support.** NuGet selects
 `netstandard2.1` on older compatible runtimes, or the dedicated `net10.0` /
-`net11.0` asset on newer runtimes. Only the optional mock-server package
-requires .NET 10+ and ASP.NET Core.
+`net11.0` asset on newer runtimes. The source-only mock-server project requires
+.NET 10+ and ASP.NET Core.
 
 Connection timeout implementation is target-specific: modern builds bound
 TCP/TLS connection establishment; the compatibility build bounds waiting for
@@ -32,7 +32,8 @@ Low-level reconnecting client methods retain their original retry policy.
 The new protobuf API is in `Sc.Game.Telemetry.V1`; the typed records remain in
 `ROBdk97.ScLocalTelemetry.Models`. Alias colliding names when importing both.
 The [SDK guide](sdk.md) covers protocol streaming, capture/replay and fields.
-The optional testing package requires the ASP.NET Core shared framework.
+The mock server is available as a project in the source repository, not a
+separate NuGet package.
 
 ### Configure the passphrase
 

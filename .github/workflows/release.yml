@@ -30,8 +30,8 @@ jobs:
       - name: Check package version matches tag
         run: |
           ls artifacts
-          for package in ROBdk97.ScLocalTelemetry ROBdk97.ScLocalTelemetry.Testing; do
-            expected="$package.${GITHUB_REF_NAME#v}.nupkg"
+          for extension in nupkg snupkg; do
+            expected="ROBdk97.ScLocalTelemetry.${GITHUB_REF_NAME#v}.$extension"
             test -f "artifacts/$expected" || { echo "::error::Expected artifacts/$expected"; exit 1; }
           done
 
@@ -43,7 +43,7 @@ jobs:
 
       - name: Publish to nuget.org
         run: >
-          dotnet nuget push "artifacts/*.nupkg"
+          dotnet nuget push "artifacts/ROBdk97.ScLocalTelemetry.${GITHUB_REF_NAME#v}.nupkg"
           --source https://api.nuget.org/v3/index.json
           --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}"
           --skip-duplicate
@@ -67,5 +67,7 @@ jobs:
           } > notes.md
           args=()
           [[ "$version" == *-* ]] && args+=(--prerelease)
-          gh release create "$GITHUB_REF_NAME" artifacts/* --title "$GITHUB_REF_NAME" \
+          gh release create "$GITHUB_REF_NAME" \
+            "artifacts/ROBdk97.ScLocalTelemetry.$version.nupkg" \
+            "artifacts/ROBdk97.ScLocalTelemetry.$version.snupkg" --title "$GITHUB_REF_NAME" \
             --verify-tag --notes-file notes.md --generate-notes "${args[@]}"

@@ -30,8 +30,8 @@ and testing APIs informed by the official 5.0.0 SDK. See the
 - **Field catalog:** `TelemetryFieldCatalog` provides schema-derived fields,
   derived readings, formatting rules, enum metadata, thresholds and action
   bindings.
-- **Testing:** the optional `ROBdk97.ScLocalTelemetry.Testing` package provides a
-  loopback HTTP/2 mock server with capture replay, credential rotation,
+- **Testing:** the source-only `ROBdk97.ScLocalTelemetry.Testing` project provides
+  a loopback HTTP/2 mock server with capture replay, credential rotation,
   configurable faults, counters and wait helpers. See the
   [testing guide](docs/testing.md).
 - **Sessions:** cached action discovery, `ActionsDiscovered`, durable `Life`
@@ -73,7 +73,7 @@ and testing APIs informed by the official 5.0.0 SDK. See the
   remains `RpcException` with `DeadlineExceeded`. Triggers are never retried.
 - The core package retains `netstandard2.1` and `net11.0` and adds a dedicated
   `net10.0` asset. On `netstandard2.1`, the connection timeout bounds waiting for
-  initial HTTP response headers. The optional testing package requires .NET 10+
+  initial HTTP response headers. The source-only testing project requires .NET 10+
   and ASP.NET Core.
 - Passphrases must be 1-128 printable ASCII characters without leading or
   trailing spaces. `null` continues to omit authentication for legacy services.

@@ -1,10 +1,11 @@
 # Testing without the game
 
-`ROBdk97.ScLocalTelemetry.Testing` is an optional .NET 10/.NET 11 package. It
-hosts a real HTTP/2 gRPC service on a free **loopback-only** port and never
-connects to Star Citizen. Install the matching version alongside the main
-package. The test server requires the ASP.NET Core shared framework; the main
-library does not gain that dependency.
+The repository's `ROBdk97.ScLocalTelemetry.Testing` project hosts a real HTTP/2
+gRPC service on a free **loopback-only** port and never connects to Star Citizen.
+It is not published as a NuGet package. To use it in your own tests, reference
+`src\ROBdk97.ScLocalTelemetry.Testing\ROBdk97.ScLocalTelemetry.Testing.csproj`
+from a checkout. The project requires .NET 10 or .NET 11 and the ASP.NET Core
+shared framework; the main package does not gain that dependency.
 
 ```csharp
 using ROBdk97.ScLocalTelemetry.Client;

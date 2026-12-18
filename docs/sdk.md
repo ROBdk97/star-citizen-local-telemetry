@@ -17,14 +17,14 @@ and [Rust SDK](https://github.com/cig-oss/starcitizen-sdk).
 | Reconnecting stream and watch channels | `TelemetrySession.WatchAsync`, `WatchStateAsync`, `Current`, `ReconnectNow` |
 | Cached actions, lifecycle and contract state | `Snapshot.Actions`, `Snapshot.Life`, revision-aware tracked-contract details |
 | Field accessors, formatting and action bindings | `TelemetryFieldCatalog`, `TelemetryField`, `TelemetryDisplayRules`, `GameToggles` |
-| Capture files, replay and mock transport | `TelemetryCapture`; optional `TelemetryMockServer` |
+| Capture files, replay and mock transport | `TelemetryCapture`; `TelemetryMockServer` in the source-only testing project |
 
 Additional .NET features include typed immutable models, dependency injection,
 structured logging, partial-section expiry/invalidation, descriptor extraction
 from an installed game, runtime-schema dynamic decoding and schema-drift reports.
 Optional local profile credential lookup is documented in the [setup guide](setup.md#library-console-sample-and-tools).
 The [telemetry reference](telemetry.md) explains watch queues and retry policy;
-[offline testing](testing.md) covers the optional testing package.
+[offline testing](testing.md) covers the source-only testing project.
 
 ## Choose typed, dynamic or protobuf data
 

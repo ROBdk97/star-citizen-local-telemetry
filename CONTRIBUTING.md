@@ -20,7 +20,7 @@ dotnet format .\ROBdk97.ScLocalTelemetry.slnx --verify-no-changes
 ```
 
 CI also checks both updater scripts, .NET Standard 2.1/.NET 8, .NET 10 and .NET 11 consumers and mock
-networking, both NuGet packages' validation, and a Native AOT consumer:
+networking, core NuGet package validation, and Native AOT consumers:
 
 ```powershell
 .\tools\Test-UpdateProto.ps1
@@ -53,7 +53,7 @@ needs XML documentation, and the public API must match the API files below.
 
 ## Public API
 
-Each package's `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt`
+The core and source-only testing projects' `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt`
 list the public API, checked by `Microsoft.CodeAnalysis.PublicApiAnalyzers`. After
 adding, removing or changing a public member, update the files with:
 
@@ -109,15 +109,12 @@ The library version and game build number are independent.
    ```powershell
    $version = "1.0.0"
    dotnet pack .\src\ROBdk97.ScLocalTelemetry\ROBdk97.ScLocalTelemetry.csproj -c Release -p:MinVerVersionOverride=$version -o .\artifacts
-   dotnet pack .\src\ROBdk97.ScLocalTelemetry.Testing\ROBdk97.ScLocalTelemetry.Testing.csproj -c Release -p:MinVerVersionOverride=$version -o .\artifacts
    ```
 
-5. Inspect both packages' `.nupkg` and `.snupkg`: confirm matching versions,
-   READMEs, XML documentation and symbols. The core package must contain
-   `netstandard2.1`, `net10.0` and `net11.0`; the testing package contains the
-   two modern targets. Verify the
-   testing package depends on the matching core package. Try both from a
-   temporary local feed in a consumer app before publishing.
+5. Inspect the `.nupkg` and `.snupkg`: confirm matching versions, the README,
+   XML documentation and symbols. The package must contain `netstandard2.1`,
+   `net10.0` and `net11.0`. Try it from a temporary local feed in a consumer app
+   before publishing. The testing project is not packaged.
 
 The override is only for local candidate validation. It does not create a tag,
 publish a package or change the project's versioning policy.
@@ -129,11 +126,10 @@ and push the matching tag, for example `v1.0.0` for a stable release.
 The workflow rebuilds that tagged commit; it does not publish your local
 candidate artifacts.
 
-Ensure the publishing account and Trusted Publishing policy permit both
-`ROBdk97.ScLocalTelemetry` and `ROBdk97.ScLocalTelemetry.Testing`, including
-first publication of the companion package.
+Ensure the publishing account and Trusted Publishing policy permit
+`ROBdk97.ScLocalTelemetry`.
 
-The release workflow runs CI, publishes both packages to NuGet.org using
+The release workflow runs CI, publishes the package to NuGet.org using
 [Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing),
 and creates a GitHub release with the packages attached; tags containing `-` are
 marked as prereleases. Release notes include the matching changelog section when present, a
