@@ -1,5 +1,6 @@
 using ROBdk97.ScLocalTelemetry.Actions;
 using System.Text;
+using System.Xml;
 
 namespace GameActionsGenerator;
 
@@ -53,15 +54,15 @@ public static class GameActionsWriter
         sb.Append("public static class GameActions\n{\n");
         foreach (var category in categories)
         {
-            sb.Append($"    /// <summary>Actions in the <c>{category.Key}</c> category.</summary>\n");
+            sb.Append($"    /// <summary>Actions in the <c>{EscapeXmlText(category.Key)}</c> category.</summary>\n");
             sb.Append($"    public static class {category.Class}\n    {{\n");
             sb.Append("        /// <summary>The category name the game reports.</summary>\n");
-            sb.Append($"        public const string Category = \"{category.Key}\";\n");
+            sb.Append($"        public const string Category = {StringLiteral(category.Key)};\n");
             foreach (var (member, action) in category.Actions)
             {
                 var holdable = action.Holdable ? " Holdable." : "";
-                sb.Append($"        /// <summary>The <c>{action.Name}</c> action.{holdable}</summary>\n");
-                sb.Append($"        public const string {member} = \"{action.Name}\";\n");
+                sb.Append($"        /// <summary>The <c>{EscapeXmlText(action.Name)}</c> action.{holdable}</summary>\n");
+                sb.Append($"        public const string {member} = {StringLiteral(action.Name)};\n");
             }
             sb.Append("    }\n\n");
         }
@@ -113,6 +114,63 @@ public static class GameActionsWriter
         }
 
         return members;
+    }
+
+    private static string StringLiteral(string value)
+    {
+        var sb = new StringBuilder(value.Length + 2).Append('"');
+        foreach (var character in value)
+        {
+            switch (character)
+            {
+                case '"': sb.Append("\\\""); break;
+                case '\\': sb.Append("\\\\"); break;
+                case '\0': sb.Append("\\0"); break;
+                case '\a': sb.Append("\\a"); break;
+                case '\b': sb.Append("\\b"); break;
+                case '\f': sb.Append("\\f"); break;
+                case '\n': sb.Append("\\n"); break;
+                case '\r': sb.Append("\\r"); break;
+                case '\t': sb.Append("\\t"); break;
+                case '\v': sb.Append("\\v"); break;
+                default:
+                    if (char.IsControl(character) || character is '\u2028' or '\u2029')
+                        sb.Append("\\u").Append(((int)character).ToString("x4"));
+                    else
+                        sb.Append(character);
+                    break;
+            }
+        }
+
+        return sb.Append('"').ToString();
+    }
+
+    private static string EscapeXmlText(string value)
+    {
+        var sb = new StringBuilder(value.Length);
+        foreach (var character in value)
+        {
+            if (character is '\r' or '\n' or '\t')
+            {
+                sb.Append(character switch { '\r' => "&#xD;", '\n' => "&#xA;", _ => "&#x9;" });
+            }
+            else if (!XmlConvert.IsXmlChar(character))
+            {
+                sb.Append('\uFFFD');
+            }
+            else
+            {
+                sb.Append(character switch
+                {
+                    '&' => "&amp;",
+                    '<' => "&lt;",
+                    '>' => "&gt;",
+                    _ => character.ToString()
+                });
+            }
+        }
+
+        return sb.ToString();
     }
 
     internal static string MemberName(string category, string actionName)

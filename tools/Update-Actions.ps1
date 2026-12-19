@@ -18,8 +18,11 @@
 
 .EXAMPLE
     .\tools\Update-Actions.ps1 -Channel LIVE -Check
+
+.EXAMPLE
+    .\tools\Update-Actions.ps1 -WhatIf
 #>
-[CmdletBinding()]
+[CmdletBinding(SupportsShouldProcess)]
 param(
     [string] $Address = 'http://127.0.0.1:2942',
     [ValidateSet('LIVE', 'PTU', 'EPTU', 'TECH-PREVIEW', 'HOTFIX')]
@@ -54,13 +57,18 @@ else {
 }
 if ($Check) { $arguments += '--check' }
 
-dotnet run -c Release --project $generator -- @arguments
-$exitCode = $LASTEXITCODE
-if ($exitCode -eq 0 -and -not $Check) {
-    # GameActions constants are public API: record added (RS0016) and removed (RS0017) ones.
-    $library = Join-Path $repoRoot 'src\ROBdk97.ScLocalTelemetry\ROBdk97.ScLocalTelemetry.csproj'
-    dotnet format analyzers $library --diagnostics RS0016 RS0017 --severity info
+if ($Check -or $PSCmdlet.ShouldProcess($output, 'Regenerate game actions and update public API records')) {
+    dotnet run -c Release --project $generator -- @arguments
     $exitCode = $LASTEXITCODE
-    git -C $repoRoot --no-pager diff --stat -- $output (Join-Path $repoRoot 'src\ROBdk97.ScLocalTelemetry\PublicAPI.Unshipped.txt')
+    if ($exitCode -eq 0 -and -not $Check) {
+        # GameActions constants are public API: record added (RS0016) and removed (RS0017) ones.
+        $library = Join-Path $repoRoot 'src\ROBdk97.ScLocalTelemetry\ROBdk97.ScLocalTelemetry.csproj'
+        dotnet format analyzers $library --diagnostics RS0016 RS0017 --severity info
+        $exitCode = $LASTEXITCODE
+        git -C $repoRoot --no-pager diff --stat -- $output (Join-Path $repoRoot 'src\ROBdk97.ScLocalTelemetry\PublicAPI.Unshipped.txt')
+    }
+}
+else {
+    $exitCode = 0
 }
 exit $exitCode

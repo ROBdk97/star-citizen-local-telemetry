@@ -8,6 +8,16 @@ When releasing, rename `Unreleased` to the version being tagged, for example
 `## [0.1.0-preview.1] - 2025-01-31`. The release workflow uses that section as the
 GitHub release notes.
 
+## [1.0.1] - 2026-12-19
+
+### Changed
+
+- Updated the bundled telemetry schema version to `StarCitizen.exe`
+  `5.0.205.33738` (LIVE).
+- Refreshed the 191-action catalog and recorded its user-supplied game version.
+- Escaped action names in generated source and added `-WhatIf` support to the
+  action updater.
+
 ## [1.0.0] - 2026-12-18
 
 First stable release of the unofficial .NET client. It supports the current

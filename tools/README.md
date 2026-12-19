@@ -122,11 +122,15 @@ bundled proto first.
 
 # Rewrite GameActions.cs.
 .\tools\Update-Actions.ps1
+
+# Preview without running the generator or formatter.
+.\tools\Update-Actions.ps1 -WhatIf
 ```
 
 | Parameter | Default | Purpose |
 |---|---|---|
 | `-Check` | off | Compare only. Lists added (`+`), removed (`-`) and changed (`~`) actions. |
+| `-WhatIf` | off | Skip the generator and formatter so no source files are changed. |
 | `-Address` | `http://127.0.0.1:2942` | The game's telemetry endpoint. |
 | `-Channel` | unspecified | Require the local listener to belong to this installed channel. |
 | `-Version` | automatic, if available | Supply a game version manually; the service cannot verify it. |

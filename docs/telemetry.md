@@ -6,7 +6,7 @@ Each game message is mapped to a partial `TelemetryFrame`: a missing section is
 Use `TelemetrySession` to merge frames into a snapshot with stale-section expiry;
 the Telemetry Explorer uses one session.
 
-The bundled schema comes from PTU `5.0.205.26720` and matches the declarations in
+The bundled schema comes from LIVE `5.0.205.33738` and matches the declarations in
 the [official 5.0.0 telemetry API](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/api/sc-game-telemetry-v1/).
 The reference below incorporates the published units and revision semantics;
 values remain in wire units rather than being converted for display. Public

@@ -1,6 +1,6 @@
 # Contributing
 
-This is an experimental, unofficial project. Issues and pull requests are welcome.
+This is an unofficial project. Issues and pull requests are welcome.
 
 ## Prerequisites
 
