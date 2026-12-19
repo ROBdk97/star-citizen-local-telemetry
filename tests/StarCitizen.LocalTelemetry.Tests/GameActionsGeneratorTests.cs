@@ -73,6 +73,21 @@ public class GameActionsGeneratorTests
         Assert.Contains("new(NewCategory.NewThing2, NewCategory.Category, true),", text);
     }
 
+    [Fact]
+    public void RenderingEscapesUntrustedNamesInLiteralsAndDocumentation()
+    {
+        const string actionName = "run\"; public const string Pwned = \"true\n";
+        const string category = "cat<&\n";
+
+        var rendered = GameActionsWriter.Render([new(actionName, category, false)]);
+
+        Assert.Contains("Category = \"cat<&\\n\";", rendered);
+        Assert.Contains("= \"run\\\"; public const string Pwned = \\\"true\\n\";", rendered);
+        Assert.Contains("<c>cat&lt;&amp;&#xA;</c>", rendered);
+        Assert.Contains("<c>run\"; public const string Pwned = \"true&#xA;</c>", rendered);
+        Assert.DoesNotContain("\npublic const string Pwned =", rendered);
+    }
+
     private static string FindRepoRoot()
     {
         for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)

@@ -17,14 +17,14 @@
 		<Authors>ROBdk97</Authors>
 		<Copyright>Copyright (c) 2026 ROBdk97</Copyright>
 		<Title>Star Citizen Local Telemetry</Title>
-		<Description>Experimental, unofficial .NET client for Star Citizen's local gRPC telemetry service: stream vehicle, actor, weapon and event telemetry as C# records, and discover and trigger in-game actions. Not affiliated with Cloud Imperium Games or RSI.</Description>
+		<Description>Unofficial .NET client for Star Citizen's local gRPC telemetry service: stream vehicle, actor, weapon and event telemetry as C# records, and discover and trigger in-game actions. Not affiliated with Cloud Imperium Games or RSI.</Description>
 		<PackageTags>star-citizen;telemetry;grpc;gaming;force-feedback</PackageTags>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<PackageProjectUrl>https://github.com/ROBdk97/star-citizen-local-telemetry</PackageProjectUrl>
 		<RepositoryUrl>https://github.com/ROBdk97/star-citizen-local-telemetry</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>
-		<PackageReleaseNotes>See https://github.com/ROBdk97/star-citizen-local-telemetry/blob/v1.0.0/CHANGELOG.md. TelemetrySchema.BundledGameVersion identifies the bundled schema's game build.</PackageReleaseNotes>
+		<PackageReleaseNotes>See https://github.com/ROBdk97/star-citizen-local-telemetry/blob/v1.0.1/CHANGELOG.md. TelemetrySchema.BundledGameVersion identifies the bundled schema's game build.</PackageReleaseNotes>
 		<IncludeSymbols>true</IncludeSymbols>
 		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
 		<PublishRepositoryUrl>true</PublishRepositoryUrl>

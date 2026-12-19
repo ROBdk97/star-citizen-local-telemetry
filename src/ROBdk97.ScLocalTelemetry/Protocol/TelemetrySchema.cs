@@ -11,7 +11,7 @@ public static class TelemetrySchema
     /// schema; the client reports actual differences as <see cref="SchemaMismatch"/>es.
     /// </summary>
     // Updated by tools/Update-Proto.ps1.
-    public static Version BundledGameVersion { get; } = new(5, 0, 205, 26720);
+    public static Version BundledGameVersion { get; } = new(5, 0, 205, 33738);
 
     /// <summary>Compares a channel's <c>StarCitizen.exe</c> file version with <see cref="BundledGameVersion"/>.</summary>
     /// <param name="channel">The installed channel, for example from <see cref="StarCitizenLocator.FindAsync(CancellationToken)"/>.</param>

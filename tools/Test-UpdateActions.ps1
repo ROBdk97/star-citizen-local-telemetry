@@ -90,12 +90,16 @@ function Get-Process {
     [pscustomobject]@{ ProcessName = 'StarCitizen'; Path = $env:ACTION_TEST_EXE }
 }
 function dotnet {
+    $global:actionDotnetCalled = $true
     if ($args -notcontains '--channel' -or $args -notcontains 'LIVE' -or
         $args -notcontains '--executable-version' -or $args -notcontains '--check' -or
         $args -contains '--proto') { $global:LASTEXITCODE = 1; return }
     $global:LASTEXITCODE = 0
     Write-Host 'Channel arguments forwarded to generator.'
 }
+$global:actionDotnetCalled = $false
+& $env:ACTION_TEST_SCRIPT -Channel LIVE -WhatIf
+if ($global:actionDotnetCalled) { throw 'WhatIf must not run the generator or formatter.' }
 & $env:ACTION_TEST_SCRIPT -Channel LIVE -Check
 '@
         $output = & pwsh -NoProfile -Command $command 2>&1
