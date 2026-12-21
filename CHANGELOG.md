@@ -8,6 +8,17 @@ When releasing, rename `Unreleased` to the version being tagged, for example
 `## [0.1.0-preview.1] - 2025-01-31`. The release workflow uses that section as the
 GitHub release notes.
 
+## [1.0.2] - 2026-12-21
+
+### Changed
+
+- Clarified the project's unofficial, independent status and added Star Citizen
+  integration, player-data, support and security reporting guidance.
+
+### Added
+
+- Added `SECURITY.md` with private vulnerability and incident reporting guidance.
+
 ## [1.0.1] - 2026-12-19
 
 ### Changed

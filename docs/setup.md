@@ -1,7 +1,23 @@
 # Setup
 
-The following instructions describe the current PTU telemetry service. For an
-older service, see the [legacy LIVE note](#star-citizen-4103-live-legacy).
+> **Before installation:** this is an unofficial, independently maintained
+> Star Citizen tool. It is not endorsed or supported by Cloud Imperium Games or
+> Roberts Space Industries. Integration requires the Star Citizen developer terms:
+> the developer and user must meet the age requirement, telemetry is player-controlled,
+> gameplay actions require deliberate user input, and the tool must not automate
+> gameplay or expose player data to other parties.
+
+Privacy and support: use
+[GitHub issues](https://github.com/ROBdk97/star-citizen-local-telemetry/issues)
+for support and privacy questions. Never include a passphrase or sensitive telemetry
+in an issue. Report security compromises through
+[GitHub private vulnerability reporting](https://github.com/ROBdk97/star-citizen-local-telemetry/security/advisories/new).
+If the compromise risks Star Citizen, players or RSI systems, report it privately to
+RSI Support within the developer terms' 24-hour window.
+
+The following instructions describe the current PTU telemetry service. Older
+game services may expose a different protocol and are not covered by this setup
+guide.
 
 ## 1. Enable telemetry in the game
 
@@ -130,65 +146,3 @@ a channel folder, or a file or folder inside a channel (such as `Bin64`). Use it
 for a folder entered by the user. A `GameChannel` exposes `ExecutablePath` for
 version checks and dynamic schema extraction. Installation discovery is optional
 for connecting to telemetry; use the in-game FOIP options to enable the service.
-
-## Star Citizen 4.10.3 LIVE (legacy)
-
-The comparison below is based on descriptors extracted from the installed LIVE
-`StarCitizen.exe` file version `4.10.201.48085`, not the current PTU schema.
-
-### Enabling the stream
-
-1. Close the game and fully exit RSI Launcher, including its tray process.
-2. Create or edit `<StarCitizen>\LIVE\user.cfg`, preserving unrelated settings,
-   and add:
-
-   ```ini
-   server.game.telemetry.enabled = 1
-   ```
-
-3. Start RSI Launcher from a PowerShell session with the gRPC server flag set.
-   Adjust the launcher path if necessary:
-
-   ```powershell
-   $env:GRPC_CLIENT_SERVER_ENABLED = "true"
-   Start-Process "C:\Program Files\Roberts Space Industries\RSI Launcher\RSI Launcher.exe"
-   ```
-
-4. Launch LIVE from that launcher. Use this launch method whenever you need
-   telemetry, so the game inherits the flag. The default endpoint is
-   `http://127.0.0.1:2942`.
-
-There are no in-game FOIP telemetry settings, telemetry passphrase or the new
-Local Services Access controls in this version. Use an unauthenticated library
-client (`Passphrase = null`); the current samples' passphrase connection flow
-targets the newer service:
-
-```csharp
-using ROBdk97.ScLocalTelemetry.Client;
-
-using var client = new StarCitizenTelemetryClient(
-    new StarCitizenTelemetryOptions { Passphrase = null }, logger: null);
-await foreach (var frame in client.ReadTelemetryAsync())
-    Console.WriteLine(frame.Vehicle?.Name);
-```
-
-### Capabilities missing compared with the current PTU
-
-- **No actions at all**: the service declares only `TelemetryStream`, not
-  `ListTriggerableActions` or `TriggerGameAction`. Action helpers and mapped-action
-  buttons cannot control this build. A constant alias or bundled action catalog
-  cannot add missing RPCs.
-- **No new player metadata**: player name, crime stat, operator mode, location
-  hierarchy, jurisdiction, armistice status and tracked-contract details.
-- **No extended vehicle data**: hull health, shield readouts, Master Mode state
-  or quantum-travel state, progress, destination, ETA and remaining distance.
-  The original quantum-fuel reading is present.
-- **No game/header sections**: game/menu/loading state, game mode, sequence
-  numbers and frame-header game timestamps.
-- **No new debug statistics**: FPS/frame/GPU timings, VRAM, network/server
-  statistics, shard identity and universe time.
-
-The original Vehicle, Weapons, Actor, Events, ForceFeedback and Turret sections
-are present in the schema. Sections still depend on the player's current context.
-Fields absent from this build must not be interpreted as genuine zero/false
-readings just because a non-optional protobuf scalar decodes to its default.

@@ -9,8 +9,33 @@ An unofficial .NET library for the local gRPC telemetry service
 built into Star Citizen. Stream vehicle, weapon, actor and event telemetry as plain
 C# records, and discover and trigger in-game actions.
 
-> Not affiliated with Cloud Imperium Games or Roberts Space Industries. The
-> telemetry service may change with any game patch; this library is not the official SDK.
+> **Unofficial project:** this repository and its packages are independent of
+> Cloud Imperium Games and Roberts Space Industries. It is not endorsed or supported
+> by either company and is not the official SDK. The telemetry service may change
+> with any game patch.
+
+## Star Citizen developer terms
+
+This project connects to Star Citizen's documented local telemetry interface and
+provides in-game action commands. Use is restricted to the Star Citizen integration
+terms; the player must be at least 18 and of legal age in their jurisdiction.
+Before installing or distributing an application based on this package, explain
+its function and limitations and how it handles the player's telemetry and passphrase.
+
+- Read telemetry and use actions only through the player-controlled local interface.
+- Trigger gameplay actions only after a deliberate user request.
+- Keep telemetry and captures on the player's device unless a user-enabled transfer
+  is documented and justified. Do not sell or pool player data or use it for advertising.
+- Keep the passphrase out of source code, logs, public captures and client builds.
+- Keep the service local unless network access is explicitly required and trusted.
+- Do not automate gameplay, bypass security, modify game state or scrape unofficial services.
+- Public screenshots or forks must be marked unofficial and independent.
+
+Support and privacy questions: open a GitHub issue in
+[`ROBdk97/star-citizen-local-telemetry`](https://github.com/ROBdk97/star-citizen-local-telemetry/issues).
+Do not include passphrases, credentials or sensitive player telemetry in public issues.
+Security reports should use
+[GitHub private vulnerability reporting](https://github.com/ROBdk97/star-citizen-local-telemetry/security/advisories/new).
 
 ## Features
 

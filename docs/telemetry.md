@@ -1,5 +1,10 @@
 # Telemetry reference
 
+> Telemetry is player-controlled. Keep it local, avoid advertising or pooling it,
+> and trigger gameplay actions only after a deliberate user request. For support
+> or privacy questions, use the project issues page; do not post passphrases or
+> sensitive captures. This project is unofficial and independent of CIG and RSI.
+
 Each game message is mapped to a partial `TelemetryFrame`: a missing section is
 `null`, not a command to clear the previous state. A typed section may also be
 `null` when the game sends its wrapper but omits the nested data needed to map it.
