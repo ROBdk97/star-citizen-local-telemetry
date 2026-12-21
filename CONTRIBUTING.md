@@ -1,5 +1,13 @@
 # Contributing
 
+This project is unofficial and independent of Cloud Imperium Games and Roberts
+Space Industries. Contributions must keep the project free, follow the Star Citizen
+developer terms and comply with player-control, privacy and security requirements.
+
+Use [GitHub private vulnerability reporting](https://github.com/ROBdk97/star-citizen-local-telemetry/security/advisories/new)
+for suspected compromises; do not disclose an incident or live credential in a public
+issue or pull request.
+
 This is an unofficial project. Issues and pull requests are welcome.
 
 ## Prerequisites
