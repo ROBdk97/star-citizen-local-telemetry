@@ -24,7 +24,7 @@
 		<PackageProjectUrl>https://github.com/ROBdk97/star-citizen-local-telemetry</PackageProjectUrl>
 		<RepositoryUrl>https://github.com/ROBdk97/star-citizen-local-telemetry</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>
-		<PackageReleaseNotes>See https://github.com/ROBdk97/star-citizen-local-telemetry/blob/v1.0.1/CHANGELOG.md. TelemetrySchema.BundledGameVersion identifies the bundled schema's game build.</PackageReleaseNotes>
+		<PackageReleaseNotes>See https://github.com/ROBdk97/star-citizen-local-telemetry/blob/v1.0.3/CHANGELOG.md. TelemetrySchema.BundledGameVersion identifies the bundled schema's game build.</PackageReleaseNotes>
 		<IncludeSymbols>true</IncludeSymbols>
 		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
 		<PublishRepositoryUrl>true</PublishRepositoryUrl>
