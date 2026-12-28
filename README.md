@@ -207,7 +207,7 @@ action helpers are extension methods on the interface, so they work with a fake 
 
 ## Schema checks
 
-The bundled schema was extracted from `StarCitizen.exe` `5.0.205.33738` (LIVE).
+The bundled schema was extracted from `StarCitizen.exe` `5.0.205.51942` (LIVE).
 That identifies the schema source, not a supported-game-version range.
 
 After a patch the game may add or change fields. The client compares every

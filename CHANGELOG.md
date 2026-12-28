@@ -8,6 +8,13 @@ When releasing, rename `Unreleased` to the version being tagged, for example
 `## [0.1.0-preview.1] - 2025-01-31`. The release workflow uses that section as the
 GitHub release notes.
 
+## [1.0.3] - 2026-12-28
+
+### Changed
+
+- Updated the bundled telemetry schema to `StarCitizen.exe` `5.0.205.51942`
+  (LIVE) and recorded that version in the action catalog header.
+
 ## [1.0.2] - 2026-12-21
 
 ### Changed

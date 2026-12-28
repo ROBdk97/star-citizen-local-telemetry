@@ -3,7 +3,7 @@
 The game advertises actions through `ListTriggerableActions`. The checked-in
 `GameActions` class is a generated snapshot, not a promise that a running game
 supports those actions. The current snapshot contains 191 actions from the local
-endpoint; its header records the supplied version `5.0.205.33738`, which the
+endpoint; its header records the supplied version `5.0.205.51942`, which the
 service does not verify. The class is in the `ROBdk97.ScLocalTelemetry`
 namespace. Its nested category classes expose a
 `Category` constant and action-name constants; `GameActions.Known` contains
